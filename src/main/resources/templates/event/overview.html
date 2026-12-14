@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.event.overview}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <p><span th:text="#{event.code}"></span> <strong id="event-code" th:text="${event.event_code}"></strong></p>
+    <img class="img-fluid rounded mb-3" th:if="${canManage and event.cover_image!=null}"
+        th:src="@{/events/{event}/files/image/{id}(event=${event.id},id=${event.cover_image})}" th:alt="#{event.cover}">
+    <div class="metric-grid">
+        <article class="metric"><small th:text="#{ui.guest.records}">Guest records</small><strong
+                th:text="${attendance.guests}"></strong></article>
+        <article class="metric"><small th:text="#{ui.invited.persons}">Invited persons</small><strong
+                th:text="${attendance.invited}"></strong></article>
+        <article class="metric"><small th:text="#{ui.attendees}">Attendees</small><strong
+                th:text="${attendance.attended}"></strong></article>
+    </div>
+    <div th:if="${canFinance}" class="metric-grid mt-3">
+        <article class="metric accent"><small th:text="#{ui.confirmed.gift.value.usd.equivalent}">Confirmed gift value ·
+                USD equivalent</small><strong th:text="${'$' + totals.equivalent}"></strong></article>
+        <article class="metric"><small th:text="#{ui.original.usd}">Original USD</small><strong
+                th:text="${'$' + totals.usd}"></strong></article>
+        <article class="metric"><small th:text="#{ui.original.khr}">Original KHR</small><strong
+                th:text="${'៛' + totals.khr}"></strong></article>
+        <article class="metric"><small th:text="#{ui.pending.payments}">Pending payments</small><strong
+                th:text="${pending.count}"></strong></article>
+    </div>
+    <div class="two-col mt-3">
+        <section class="panel">
+            <h2 th:text="#{ui.wedding.lifecycle}">Wedding lifecycle</h2>
+            <p th:text="#{ui.draft.preparing.ready.active.reconciling.completed.archived}">Draft → Preparing → Ready →
+                Active → Reconciling → Completed → Archived</p>
+            <div
+                th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY')}">
+                <h3 th:text="#{ui.readiness.checks}">Readiness checks</h3>
+                <p
+                    th:text="#{format.of.checks.complete(${#strings.toString(readyCount)},${#strings.toString(checkCount)})}">
+                </p>
+                <div th:replace="~{fragments/readiness :: checklist}"></div>
+
+
+
+
+
+
+                <form id="operating-procedures" method="post" th:action="@{/events/{id}/readiness(id=${event.id})}">
+                    <label class="d-block"><input type="checkbox" name="backup" value="true"
+                            th:checked="${readiness.backup}"> <span
+                            th:text="#{ui.backup.and.emergency.recording.procedure.reviewed}">Backup and emergency
+                            recording procedure reviewed</span></label>
+                    <label class="d-block"><input type="checkbox" name="verification" value="true"
+                            th:checked="${readiness.verification}"> <span
+                            th:text="#{ui.staff.reviewed.the.payment.verification.procedure}">Staff reviewed the payment
+                            verification procedure</span></label>
+                    <label class="field"><span th:text="#{ui.review.note.or.procedure.reference}">Review note or
+                            procedure reference</span><input required class="form-control" name="evidence"
+                            maxlength="500"></label><button class="btn btn-outline-primary mt-2"
+                        th:text="#{ui.record.readiness.review}">Record readiness review</button>
+                </form>
+            </div>
+            <section th:if="${canManage}" th:insert="~{fragments/readiness :: history}"></section>
+            <div th:if="${event.status == 'RECONCILING' and canReview}">
+                <h3 th:text="#{ui.reconciliation}">Reconciliation</h3>
+                <p th:if="${blockers.custody_receipts>0}"><a
+                        th:href="@{/events/{id}/cash(id=${event.id})} + '#closing-custody'"
+                        th:text="#{shift.outstanding(${#strings.toString(blockers.custody_receipts)})}"></a></p>
+                <p><a th:href="@{/events/{id}/cash(id=${event.id})}"
+                        th:text="#{format.unclosed.shifts(${#strings.toString(blockers.shifts)})}"></a><br>
+                    <a th:href="@{/events/{id}/approvals(id=${event.id})}"
+                        th:text="#{format.payments.adjustments.and.refunds.handovers(${#strings.toString(blockers.payments)},${#strings.toString(blockers.adjustments)},${#strings.toString(blockers.handovers)})}"></a><br>
+                    <a th:href="@{/events/{id}/reports(id=${event.id})}"
+                        th:text="#{ui.review.final.report.and.counted.cash}">Review final report and counted cash</a>
+                </p>
+            </div>
+            <div th:if="${canManage}">
+                <form method="post" th:action="@{/events/{id}/status(id=${event.id})}"
+                    th:if="${event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE' or (eventRole == 'OWNER' and (event.status == 'RECONCILING' or event.status == 'COMPLETED'))}">
+                    <label class="field"><span th:text="#{ui.next.status}">Next status</span><select class="form-select"
+                            name="next">
+                            <option th:if="${event.status == 'DRAFT' or event.status == 'READY'}" value="PREPARING"
+                                th:text="#{ui.continue.preparation}">Continue preparation</option>
+                            <option th:if="${event.status == 'PREPARING'}" value="READY"
+                                th:text="#{ui.confirm.readiness.and.accounting.rate}">Confirm readiness and accounting
+                                rate</option>
+                            <option th:if="${event.status == 'READY'}" value="ACTIVE" th:text="#{ui.activate.event}">
+                                Activate event</option>
+                            <option th:if="${event.status == 'ACTIVE'}" value="RECONCILING"
+                                th:text="#{ui.start.reconciliation}">Start reconciliation</option>
+                            <option th:if="${event.status == 'RECONCILING'}" value="COMPLETED"
+                                th:text="#{ui.complete.wedding}">Complete wedding</option>
+                            <option th:if="${event.status == 'COMPLETED'}" value="ARCHIVED" th:text="#{ui.archive}">
+                                Archive</option>
+                        </select></label>
+                    <label th:if="${event.status == 'COMPLETED'}" class="field"><span
+                            th:text="#{ui.reason}">Reason</span><input class="form-control" name="reason"
+                            maxlength="500" required></label>
+                    <label th:if="${event.status == 'READY'}" class="field"><span
+                            th:text="#{ready.reason}"></span><input class="form-control" name="reason" maxlength="500"
+                            th:placeholder="#{ready.reason.fallback}"></label>
+                    <button class="btn btn-primary mt-3" th:text="#{ui.apply.transition}">Apply transition</button>
+                </form>
+                <details class="mt-3"
+                    th:if="${eventRole == 'OWNER' and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY')}">
+                    <summary th:text="#{ui.cancel.event}">Cancel event</summary>
+                    <form method="post" th:action="@{/events/{id}/status(id=${event.id})}"><input type="hidden"
+                            name="next" value="CANCELLED">
+                        <label class="field"><span th:text="#{ui.cancellation.reason}">Cancellation reason</span><input
+                                class="form-control" name="reason" required maxlength="500"></label><button
+                            class="btn btn-outline-danger" th:text="#{ui.confirm.cancellation}">Confirm
+                            cancellation</button>
+                    </form>
+                </details>
+            </div>
+        </section>
+        <section class="panel" id="event-details">
+            <h2 th:text="#{ui.event.details}">Event details</h2>
+            <p><span th:text="#{event.code}"></span> <strong th:text="${'CND-'+event.id}"></strong></p>
+            <p th:text="${event.venue}"></p>
+            <p th:text="${event.venue_address}"></p>
+            <p th:text="${event.event_contact}"></p>
+            <p th:if="${seesRates}"
+                th:text="${#messages.msg('ui.accounting.rate') + ' ' + event.fx + ' ' + #messages.msg('ui.khr.usd')}">
+            </p>
+            <details
+                th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
+                <summary th:text="#{ui.edit.event}">Edit event</summary>
+                <form method="post" th:action="@{/events/{id}/edit(id=${event.id})}">
+                    <div class="form-grid"><label class="field"><span th:text="#{ui.wedding.name}">Wedding
+                                name</span><input class="form-control" type="text" name="name" th:value="${event.name}"
+                                required></label><label th:if="${event.ceremony_code=='WEDDING'}" class="field"><span
+                                th:text="#{ui.bride}">Bride / កូនក្រមុំ</span><input class="form-control" type="text"
+                                name="bride" th:value="${event.bride}" required></label><label
+                            th:if="${event.ceremony_code=='WEDDING'}" class="field"><span th:text="#{ui.groom}">Groom /
+                                កូនកំលោះ</span><input class="form-control" type="text" name="groom"
+                                th:value="${event.groom}" required></label><label class="field"><span
+                                th:text="#{ui.venue}">Venue</span><input class="form-control" type="text" name="venue"
+                                th:value="${event.venue}" required></label><label class="field"><span
+                                th:text="#{ui.wedding.date}">Wedding date</span><input class="form-control" type="date"
+                                name="date" th:value="${event.event_date}" required></label><label class="field"><span
+                                th:text="#{ui.accounting.rate.khr.per.usd}">Accounting rate (KHR per USD)</span><input
+                                class="form-control" type="number" min="0.0001" step="0.0001" name="fx"
+                                th:value="${event.fx}" required></label><label class="field"><span th:text="#{ui.reason}">Reason</span><input class="form-control" name="auditReason" maxlength="240"></label></div><button class="btn btn-primary mt-3"
+                        th:text="#{ui.update.wedding}">Update wedding</button>
+                </form>
+            </details>
+        </section>
+    </div>
+    <section class="panel mt-3" th:if="${canFinance}">
+        <h2 th:text="#{ui.gifts.by.wedding.side}">Gifts by wedding side</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.side}">Side</th>
+                        <th th:text="#{ui.invited}"></th>
+                        <th th:text="#{ui.attended}"></th>
+                        <th>USD</th>
+                        <th>KHR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${sides}" th:attr="data-side=${r.side}">
+                        <td th:text="${@uiText.code(r.side,#locale)}"></td>
+                        <td data-total="invited" th:text="${r.invited}"></td>
+                        <td data-total="attended" th:text="${r.attended}"></td>
+                        <td data-total="usd" th:text="${r.usd}"></td>
+                        <td data-total="khr" th:text="${r.khr}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(sides)}">
+                        <td colspan="3" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel mt-3" th:each="t : ${ownerTransfers}" id="pending-ownership">
+        <h2 th:text="#{ownership.title}"></h2>
+        <p th:text="#{ownership.explain}"></p>
+        <p th:text="${t.display_name}"></p>
+        <p th:text="${t.reason}"></p>
+        <form method="post" th:action="@{/events/{id}/ownership/{transfer}(id=${event.id},transfer=${t.id})}">
+            <label class="field" th:unless="${eventRole=='OWNER'}"><span th:text="#{ui.current.password}"></span><input
+                    type="password" name="password" autocomplete="current-password" class="form-control"></label>
+            <button class="btn btn-primary" name="action" value="ACCEPTED" th:unless="${eventRole=='OWNER'}"
+                th:text="#{ui.accept.ownership}"></button>
+            <button class="btn btn-outline-secondary" name="action" value="DECLINED" th:unless="${eventRole=='OWNER'}"
+                th:text="#{ui.decline}"></button>
+            <button class="btn btn-outline-secondary" name="action" value="REVOKED" th:if="${eventRole=='OWNER'}"
+                th:text="#{ui.revoke.request}"></button>
+        </form>
+    </section>
+</main>
+
+</html>

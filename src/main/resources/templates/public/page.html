@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.ceremony.guide}, ~{::main})}">
+<main>
+    <section class="panel reading-page" th:if="${document != null}">
+        <h1 th:text="${document.title}"></h1><small th:text="${document.published_at}"></small>
+        <p class="plain-copy" th:text="${document.body}"></p>
+    </section>
+    <section class="panel reading-page" th:if="${document == null and (page == 'privacy-policy' or page == 'terms')}">
+        <h1 th:text="${page == 'terms'} ? #{nav.terms} : #{nav.privacy}"></h1>
+        <p th:text="#{policy.empty}"></p>
+    </section>
+    <section class="panel reading-page" th:if="${page == 'about' and document == null}">
+        <h1 th:text="#{nav.about}"></h1>
+        <p th:text="#{about.body}"></p>
+    </section>
+    <section class="panel reading-page" th:if="${page == 'faq' or page == 'help' or page == 'features'}">
+        <h1 th:text="${page == 'features'} ? #{nav.features} : #{nav.help}"></h1>
+        <form th:if="${page != 'features'}" method="get" class="inline-form"><label class="field"><span
+                    th:text="#{help.search}"></span><input class="form-control" name="q" maxlength="120"
+                    th:value="${q}"></label><button class="btn btn-outline-secondary" th:text="#{search}"></button>
+        </form>
+        <article class="help-topic" th:each="topic : ${topics}">
+            <h2 th:text="${topic[0]}"></h2>
+            <p th:text="${topic[1]}"></p>
+        </article>
+        <p th:if="${topics.isEmpty()}" th:text="#{help.empty}"></p><a th:href="@{/contact}"
+            th:text="#{nav.contact}"></a>
+    </section>
+</main>
+
+</html>

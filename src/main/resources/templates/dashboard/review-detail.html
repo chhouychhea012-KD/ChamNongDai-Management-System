@@ -1,0 +1,64 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{review.details}, ~{::main})}">
+<main>
+    <a th:href="@{/reviews}" th:text="#{review.requests}"></a>
+    <h1 th:text="|${@uiText.code(request.type,#locale)} #${request.id}|"></h1>
+    <p th:text="|${request.maker_name} · ${request.opened} · ${@uiText.code(request.state,#locale)}|"></p>
+    <dl class="panel">
+        <th:block th:each="f : ${fields}">
+            <dt th:text="${@uiText.code(f.key,#locale)}"></dt>
+            <dd th:text="${f.value}"></dd>
+        </th:block>
+    </dl>
+    <section class="panel" th:if="${!decisions.empty}">
+        <h2 th:text="#{review.votes}"></h2>
+        <ol>
+            <li th:each="r : ${decisions}">
+                <span th:text="|${r.display_name} · ${@uiText.code(r.mode,#locale)}|"></span>
+                <span th:if="${r.approved!=null}"
+                    th:text="|${@uiText.code(r.approved?'APPROVED':'REJECTED',#locale)} · ${r.decided_at} · ${r.note ?: ''}|"></span><span
+                    th:text="${r.withdrawal}"></span><span th:if="${r.files!=null and r.files>0}" th:text="#{review.policy.files(${r.files})}"></span>
+            </li>
+        </ol>
+    </section>
+    <section class="panel" th:if="${!posting.empty}">
+        <h2 th:text="#{review.posted}"></h2>
+        <ul>
+            <li th:each="r : ${posting}"
+                th:text="|#${r.id} · ${r.currency} ${r.amount} · ${@uiText.code(r.kind,#locale)} · ${r.created_at}|">
+            </li>
+        </ul>
+    </section>
+    <section class="panel" th:each="v : ${versions}"><h2 th:text="#{review.policy.snapshot}"></h2>
+<p th:text="|#${v.source_version} · ${v.submitted_at} · ${@uiText.code(v.mode,#locale)} · ${v.reviewers ?: ''}|"></p>
+<p th:if="${v.files>0}" th:text="#{review.policy.files(${v.files})}"></p>
+<details><summary th:text="#{audit.before}"></summary><p th:if="${v.before.empty}" th:text="#{audit.unknown}"></p>
+<dl><th:block th:each="f : ${v.before}"><dt th:text="${@uiText.code(f.key,#locale)}"></dt><dd th:text="${f.value}"></dd></th:block></dl></details>
+<details><summary th:text="#{review.revision.original}"></summary><dl><th:block th:each="f : ${v.after}"><dt th:text="${@uiText.code(f.key,#locale)}"></dt><dd th:text="${f.value}"></dd></th:block></dl></details>
+<ul><li th:each="vote : ${v.votes}"><span th:text="|${vote.display_name} · ${@uiText.code(vote.approved?'APPROVED':'REJECTED',#locale)} · ${vote.decided_at} · ${vote.note ?: ''}|"></span>
+<span th:if="${vote.evidence_key!=null}" th:text="|${vote.evidence_key}|"></span><span th:if="${vote.files>0}" th:text="#{review.policy.files(${vote.files})}"></span></li></ul></section>
+<section class="panel" th:if="${!changes.empty}"><h2 th:text="#{review.revision.history}"></h2>
+<article th:each="c : ${changes}"><a th:href="@{/reviews/{e}/{t}/{id}(e=${eid},t=${request.type},id=${c.original_id})}" th:text="|#${c.original_id}|"></a>
+<p th:text="|${c.reviewer} · ${c.created_at} · ${c.reason}|"></p>
+<details><summary th:text="#{review.revision.original}"></summary><dl><th:block th:each="f : ${c.before}"><dt th:text="${@uiText.code(f.key,#locale)}"></dt><dd th:text="${f.value}"></dd></th:block></dl></details>
+<th:block th:if="${c.revised_id!=null}"><a th:href="@{/reviews/{e}/{t}/{id}(e=${eid},t=${request.type},id=${c.revised_id})}" th:text="|#${c.revised_id}|"></a>
+<p th:text="|${c.submitted_at} · ${c.explanation}|"></p><details><summary th:text="#{review.revision.updated}"></summary><dl><th:block th:each="f : ${c.after}"><dt th:text="${@uiText.code(f.key,#locale)}"></dt><dd th:text="${f.value}"></dd></th:block></dl></details></th:block></article></section>
+<form class="panel" method="post" th:if="${canRequestChanges}" th:action="@{/reviews/{e}/{t}/{id}/changes(e=${eid},t=${request.type},id=${request.id})}">
+<label><span th:text="#{review.revision.reason}"></span><textarea name="reason" required maxlength="400"></textarea></label><button th:text="#{review.revision.request}"></button></form>
+<form class="panel" method="post" th:if="${canLinkRevision and (request.type=='BUDGET' or request.type=='EXPENSE')}" th:action="@{/reviews/{e}/{t}/{id}/revise-planning(e=${eid},t=${request.type},id=${request.id})}">
+<label><span th:text="#{review.revision.amount}"></span><input type="number" min="0.01" step="any" name="amount" th:value="${fields.amount}" required></label>
+<label><span th:text="#{review.revision.explanation}"></span><textarea name="explanation" maxlength="240" required></textarea></label><button th:text="#{review.revision.submit}"></button></form>
+<form class="panel" method="post" th:if="${canLinkRevision and request.type=='FINALIZATION'}" th:action="@{/reviews/{e}/FINALIZATION/{id}/revise-final(e=${eid},id=${request.id})}">
+<label><span th:text="#{review.revision.explanation}"></span><textarea name="explanation" maxlength="400" required></textarea></label><button th:text="#{review.revision.submit}"></button></form>
+<form class="panel" method="post" th:if="${canLinkRevision and request.type=='PAPER'}" th:action="@{/reviews/{e}/PAPER/{id}/revise-paper(e=${eid},id=${request.id})}">
+<label>USD <input type="number" min="0" step="0.01" name="usd" th:value="${fields.usd}" required></label>
+<label>KHR <input type="number" min="0" step="1" name="khr" th:value="${fields.khr}" required></label>
+<label><span th:text="#{review.paper.item}"></span><input name="item" maxlength="240" th:value="${fields['item']}"></label>
+<label><span th:text="#{review.paper.rate}"></span><input type="number" min="0.0001" step="0.0001" name="fx" th:value="${fields.recorded_fx}" required></label>
+<label><span th:text="#{review.revision.explanation}"></span><textarea name="explanation" maxlength="400" required></textarea></label><button th:text="#{review.revision.submit}"></button></form>
+<form class="panel" method="post" th:if="${canLinkRevision and request.type!='BUDGET' and request.type!='EXPENSE' and request.type!='FINALIZATION' and request.type!='PAPER'}" th:action="@{/reviews/{e}/{t}/{id}/resubmit(e=${eid},t=${request.type},id=${request.id})}">
+<p th:text="#{review.revision.instruction}"></p><label><span th:text="#{review.revision.identifier}"></span><input type="number" min="1" name="revised" required></label>
+<label><span th:text="#{review.revision.explanation}"></span><textarea name="explanation" maxlength="400" required></textarea></label><button th:text="#{review.revision.link}"></button></form>
+<a th:href="@{${'/events/'+eid+request.route}}" th:text="#{review.open}"></a>
+</main>
+</html>

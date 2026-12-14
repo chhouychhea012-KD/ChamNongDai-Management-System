@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.ceremony.setup}, ~{::main})}">
+<main>
+<p th:if="${owner}"><a th:href="@{/events/{id}/settings(id=${event.id})}" th:text="#{settings.title}"></a></p>
+    <a th:href="@{/events/{id}/team(id=${event.id})}" th:text="#{ui.team.ddf07f}">← Team</a>
+    <h1 th:text="${event.name}"></h1>
+    <div
+        th:with="editable=${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE'}">
+        <section class="panel">
+            <h2 th:text="#{ui.operating.settings}">Operating settings</h2>
+            <p><span th:text="#{ui.event.code}">Event code</span> <strong
+                    th:text="#{format.cnd(${#strings.toString(event.id)})}"></strong></p>
+            <form method="post" th:action="@{/events/{id}/setup/settings(id=${event.id})}">
+                <fieldset
+                    th:disabled="${event.status!='DRAFT' and event.status!='PREPARING' and event.status!='READY'}">
+                    <div class="form-grid">
+                        <label><input name="usd" type="checkbox" value="true" th:checked="${event.accept_usd}"> <span
+                                th:text="#{ui.accept.usd}">Accept USD</span></label>
+                        <label><input name="khr" type="checkbox" value="true" th:checked="${event.accept_khr}"> <span
+                                th:text="#{ui.accept.khr}">Accept KHR</span></label>
+                        <label class="field"><span th:text="#{ui.reporting.currency}">Reporting currency</span><select
+                                name="currency" class="form-select">
+                                <option>USD</option>
+                                <option th:selected="${event.base_currency=='KHR'}">KHR</option>
+                            </select></label>
+                        <label class="field"><span th:text="#{ui.event.language}">Event language</span><select
+                                name="locale" class="form-select">
+                                <option value="en">English</option>
+                                <option value="km" th:selected="${event.event_locale=='km'}">ខ្មែរ</option>
+                            </select></label>
+                        <label><input name="scheduledStations" type="checkbox" value="true"
+                                th:checked="${event.scheduled_stations}"> <span
+                                th:text="#{ui.require.scheduled.station.when.opening.shifts}">Require scheduled station
+                                when opening shifts</span></label>
+                        <label class="field"><span th:text="#{type.start.zone(${event.timezone})}">Start (Phnom Penh)</span><input
+                                class="form-control" type="datetime-local" name="start"
+                                th:value="${event.start_local}"></label><label class="field"><span
+                                th:text="#{type.end.zone(${event.timezone})}">End (Phnom Penh)</span><input class="form-control"
+                                type="datetime-local" name="end" th:value="${event.end_local}"></label>
+                        <label class="field"><span th:text="#{ui.venue.address}">Venue address</span><input
+                                class="form-control" type="text" name="address"
+                                th:value="${event.venue_address}"></label><label class="field"><span
+                                th:text="#{ui.expected.people}">Expected people</span><input class="form-control"
+                                type="number" name="expected" th:value="${event.expected_people}" min="0"
+                                max="10000"></label>
+                    </div>
+                    <button class="btn btn-primary mt-3"
+                        th:if="${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY'}"
+                        th:text="#{ui.save.operating.settings}">Save operating settings</button>
+                </fieldset>
+            </form>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.private.ceremony.profile}">Private ceremony profile</h2><a
+                th:href="@{/events/{e}/files/PROFILE/{target}(e=${event.id},target=${event.id})}"
+                th:text="#{ui.private.ceremony.photos}">Private ceremony photos</a>
+            <form method="post" th:action="@{/events/{id}/setup/profile(id=${event.id})}">
+                <fieldset th:disabled="${!editable}">
+                    <div class="form-grid" th:if="${event.ceremony_code=='WEDDING'}"><label class="field"><span
+                                th:text="#{ui.bride.s.khmer.name}">Bride’s Khmer name</span><input class="form-control"
+                                type="text" name="brideKm" th:value="${event.bride_km}" maxlength="120"></label><label
+                            class="field"><span th:text="#{ui.groom.s.khmer.name}">Groom’s Khmer name</span><input
+                                class="form-control" type="text" name="groomKm" th:value="${event.groom_km}"
+                                maxlength="120"></label><label class="field"><span
+                                th:text="#{ui.parents.names}">Parents’ names</span><input class="form-control"
+                                type="text" name="parents" th:value="${event.family_parents}" maxlength="300"></label>
+                        <label class="field"><span th:text="#{ui.family.story}">Family story</span><textarea
+                                name="story" class="form-control" maxlength="1200"
+                                th:text="${event.family_story}"></textarea></label>
+                    </div>
+                    <div th:unless="${event.ceremony_code=='WEDDING'}"><label class="field"><span
+                                th:text="${(#locale.language=='km'?event.host_label_km:event.host_label_en) ?: #messages.msg('ui.host')}">Host</span><input
+                                class="form-control" type="text" name="host" th:value="${event.host_name}"
+                                required></label></div>
+                    <button class="btn btn-primary mt-3" th:if="${editable}" th:text="#{ui.save.private.profile}">Save
+                        private profile</button>
+                </fieldset>
+            </form>
+        </section>
+        <section class="panel mt-3" th:if="${!#lists.isEmpty(fields)}">
+            <h2 th:text="#{ui.ceremony.fields}">Ceremony fields</h2>
+            <form th:each="c : ${fields}" method="post" th:action="@{/events/{id}/setup/fields(id=${event.id})}"><span
+                    th:if="${c.required}" th:text="#{type.required}"></span><input type="hidden" name="field"
+                    th:value="${c.id}"><label class="field"><span th:text="${c.label}"></span>
+                    <input th:unless="${c.kind=='CHOICE'}"
+                        th:type="${c.kind=='DATE'?'date':(c.kind=='NUMBER'?'number':'text')}" name="value" step="any"
+                        class="form-control" th:value="${c.value}" th:disabled="${!editable}" required>
+                    <select th:if="${c.kind=='CHOICE'}" name="value" class="form-select" th:disabled="${!editable}">
+                        <option th:each="v : ${#strings.arraySplit(c.choices,',')}" th:text="${#strings.trim(v)}"
+                            th:selected="${#strings.trim(v)==c.value}"></option>
+                    </select></label>
+                <button th:if="${editable}" class="btn btn-outline-primary" th:text="#{ui.save.field}">Save
+                    field</button>
+            </form>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.staff.schedule}">Staff schedule</h2>
+            <div id="staffing-gaps" th:if="${!stationGaps.isEmpty()}">
+                <p th:text="#{team.gaps}"></p>
+                <ul>
+                    <li th:each="station : ${stationGaps}" th:text="${station.name}"></li>
+                </ul>
+            </div>
+            <p th:if="${#lists.isEmpty(schedule)}" th:text="#{ui.no.assignments.scheduled}">No assignments scheduled.
+            </p>
+            <article th:each="s : ${schedule}"><strong th:text="${s.display_name+' · '+s.name}"></strong><span
+                    th:if="${s.assigned_role!=null}" th:text="${@uiText.code(s.assigned_role,#locale)}"></span>
+                <p th:text="${s.start_time+' – '+s.end_time}"></p>
+                <p th:text="${s.notes}"></p>
+                <form th:if="${owner and editable}" method="post"
+                    th:action="@{/events/{id}/setup/schedule/remove(id=${event.id})}"><input type="hidden" name="id"
+                        th:value="${s.id}"><button class="btn btn-outline-secondary"
+                        th:text="#{ui.cancel.assignment}">Cancel assignment</button></form>
+            </article>
+            <form th:if="${owner and editable}" method="post"
+                th:action="@{/events/{id}/setup/schedule(id=${event.id})}">
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{ui.staff.member}">Staff member</span><select name="staff"
+                            class="form-select">
+                            <option th:each="u : ${staff}" th:value="${u.id}" th:text="${u.display_name}"></option>
+                        </select></label>
+                    <label class="field"><span th:text="#{ui.station}">Station</span><select name="station"
+                            class="form-select">
+                            <option th:each="s : ${stations}" th:value="${s.id}" th:text="${s.name}"></option>
+                        </select></label>
+                    <label class="field"><span th:text="#{type.start.zone(${event.timezone})}">Start (Phnom Penh)</span><input
+                            class="form-control" type="datetime-local" name="start" required></label><label
+                        class="field"><span th:text="#{type.end.zone(${event.timezone})}">End (Phnom Penh)</span><input
+                            class="form-control" type="datetime-local" name="end" required></label><label
+                        class="field"><span th:text="#{ui.assignment.note}">Assignment note</span><input
+                            class="form-control" type="text" name="notes"></label>
+                </div><button class="btn btn-primary mt-3" th:text="#{ui.schedule.staff}">Schedule staff</button>
+            </form>
+        </section>
+    </div>
+    <section class="panel mt-3" th:if="${owner}">
+        <h2 th:text="#{ui.duplicate.ceremony.setup}">Duplicate ceremony setup</h2>
+        <p th:text="#{ui.start.a.draft.with.these.ceremony.settings.and.guest.groups}">Start a draft with these ceremony
+            settings and guest groups.</p>
+        <form method="post" th:action="@{/events/{id}/duplicate(id=${event.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.new.ceremony.name}">New ceremony
+                        name</span><input class="form-control" name="name" required></label>
+                <label class="field"><span th:text="#{ui.new.date}">New date</span><input class="form-control"
+                        type="date" name="date" required></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.create.draft}">Create draft</button>
+        </form>
+    </section>
+</main>
+
+</html>

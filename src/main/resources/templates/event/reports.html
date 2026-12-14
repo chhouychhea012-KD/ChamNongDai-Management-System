@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.reports}, ~{::main})}">
+<main>
+    <p th:if="${canReview}"><a th:href="@{/events/{e}/reports/catalog(e=${event.id})}" th:text="#{catalog.title}"></a>
+    </p>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <section class="panel">
+        <div class="section-head">
+            <h2 th:text="#{ui.wedding.financial.report}">Wedding financial report</h2>
+            <div class="d-flex gap-2 no-print" th:if="${exportReports}"><a class="btn btn-primary"
+                    th:href="@{${filter.url(giftBase + '/reports/csv',1)}}">CSV</a><a class="btn btn-outline-primary"
+                    th:href="@{${filter.url(giftBase + '/reports/xlsx',1)}}">XLSX</a><a th:if="${pdfAvailable}"
+                    class="btn btn-outline-primary"
+                    th:href="@{${filter.url(giftBase + '/reports/pdf',1)}}">PDF</a><button
+                    class="btn btn-outline-primary" data-print th:text="#{ui.print.pdf}">Print / PDF</button></div>
+        </div>
+        <form method="get" th:action="@{/events/{id}/reports(id=${event.id})}">
+            <div th:replace="~{fragments/gift-filters :: fields}"></div><button class="btn btn-outline-primary"
+                th:text="#{ui.filter}"></button>
+        </form>
+        <p th:if="${filter.lineFilter()}" th:text="#{gift.filters.lines}"></p>
+        <div class="metric-grid">
+            <article class="metric"><small th:text="#{ui.net.usd}">Net USD</small><strong
+                    th:text="${totals.usd}"></strong></article>
+            <article class="metric"><small th:text="#{ui.net.khr}">Net KHR</small><strong
+                    th:text="${totals.khr}"></strong></article>
+            <article class="metric accent"><small th:text="#{ui.usd.equivalent}">USD equivalent</small><strong
+                    th:text="${totals.equivalent}"></strong></article>
+        </div>
+        <p class="mt-3" th:text="#{ui.based.on.confirmed.immutable.ledger.postings.and.transaction.level.exchange}">
+            Based on confirmed immutable ledger postings and transaction-level exchange rates. Cash handovers are
+            excluded.</p>
+        <p th:if="${canFinance}"><a th:href="@{/events/{id}/payments(id=${event.id})}"
+                th:text="#{ui.browse.payments}">Browse payments</a> · <a
+                th:href="@{/events/{id}/ledger(id=${event.id})}" th:text="#{ui.browse.ledger.entries}">Browse ledger
+                entries</a></p>
+        <h3 th:text="#{ui.payment.method.totals}">Payment method totals</h3>
+        <p th:if="${canReview}"><a th:href="@{/events/{id}/bank(id=${event.id})}"
+                th:text="#{ui.bank.accounts.and.statement.reconciliation}">Bank accounts and statement
+                reconciliation</a></p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.method}">Method</th>
+                        <th th:text="#{ui.currency}">Currency</th>
+                        <th th:text="#{ui.net.amount}">Net amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${@uiText.code(r.method,#locale)}"></td>
+                        <td th:text="${r.currency}"></td>
+                        <td th:text="${r.amount}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}">
+                        <td colspan="3" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <h3 th:text="#{ui.complete.gift.book}">Complete gift book</h3>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.gift}">Gift</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.side}">Side</th>
+                        <th>USD</th>
+                        <th>KHR</th>
+                        <th th:text="#{ui.pending}">Pending</th>
+                        <th th:text="#{ui.non.monetary.gifts}">Non-monetary gifts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${gifts}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.giver_name}"></td>
+                        <td th:text="${@uiText.code(r.side,#locale)}"></td>
+                        <td th:text="${r.usd}"></td>
+                        <td th:text="${r.khr}"></td>
+                        <td th:text="${r.pending}"></td>
+                        <td th:text="${r.items}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(gifts)}">
+                        <td colspan="7" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel" th:if="${filter.parameters().isEmpty()}">
+        <h2 th:text="#{ui.cash.at.reconciliation}">Cash at reconciliation</h2>
+        <p
+            th:text="#{format.counted.at.closed.shifts.usd.khr(${#strings.toString(closing.counted_usd)},${#strings.toString(closing.counted_khr)})}">
+        </p>
+        <p
+            th:text="#{format.held.in.central.accounts.usd.khr(${#strings.toString(central.usd)},${#strings.toString(central.khr)})}">
+        </p>
+        <p
+            th:text="#{format.confirmed.external.handovers.usd.khr(${#strings.toString(closing.handed_usd)},${#strings.toString(closing.handed_khr)})}">
+        </p>
+        <p
+            th:text="#{format.count.variances.usd.khr(${#strings.toString(closing.variance_usd)},${#strings.toString(closing.variance_khr)})}">
+        </p>
+        <p th:if="${event.status=='RECONCILING' and !finalTarget.empty and finalTarget.returned}"><a
+                th:href="@{/reviews/{e}/FINALIZATION/{id}(e=${event.id},id=${finalTarget.id})}" th:text="#{review.revision.history}"></a></p>
+        <form th:if="${event.status == 'RECONCILING' and (finalTarget.empty or !finalTarget.returned) and (eventRole == 'FINANCE' or eventRole == 'MANAGER')}"
+            method="post" th:action="@{/events/{id}/reports/review(id=${event.id})}">
+            <input th:if="${!finalTarget.empty}" type="hidden" name="request" th:value="${finalTarget.id}">
+            <input type="hidden" name="ledgerCutoff" th:value="${closing.ledger_cutoff}">
+            <input type="hidden" name="auditCutoff" th:value="${closing.audit_cutoff}"><button class="btn btn-primary"
+                th:text="#{ui.sign.off.on.this.final.report}">Sign off on this final report</button></form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.final.report.versions}">Final report versions</h2>
+        <p th:if="${#lists.isEmpty(snapshots)}" th:text="#{ui.no.final.report.has.been.reviewed}">No final report has
+            been reviewed.</p>
+        <article th:each="r : ${snapshots}">
+            <h3 th:text="#{format.report(${#strings.toString(r.id)},${#strings.toString(r.origin)})}"></h3>
+            <p th:if="${r.prior_report_id != null}"
+                th:text="#{format.supersedes.report.adjustment(${#strings.toString(r.prior_report_id)},${#strings.toString(r.amendment_id)})}">
+            </p>
+            <p
+                th:text="#{format.ledger.cutoff(${#strings.toString(r.reviewed_at)},${#strings.toString(r.ledger_cutoff)})}">
+            </p>
+            <p
+                th:text="#{format.confirmed.usd.khr.usd.equivalent.khr.equivalent(${#strings.toString(r.usd)},${#strings.toString(r.khr)},${#strings.toString(r.usd_equivalent)},${#strings.toString(r.khr_equivalent)})}">
+            </p>
+            <p
+                th:text="#{format.counted.usd.khr.central.usd.khr.handed.over.usd.khr(${#strings.toString(r.counted_usd)},${#strings.toString(r.counted_khr)},${#strings.toString(r.central_usd)},${#strings.toString(r.central_khr)},${#strings.toString(r.handed_usd)},${#strings.toString(r.handed_khr)},${#strings.toString(r.variance_usd)},${#strings.toString(r.variance_khr)})}">
+            </p>
+        </article>
+    </section>
+    <section class="panel" th:if="${!#lists.isEmpty(amendments)}">
+        <h2 th:text="#{ui.post.close.digital.recording.amendments}">Post-close digital recording amendments</h2>
+        <article th:each="a : ${amendments}">
+            <h3
+                th:text="#{format.gift.report(${#strings.toString(a.gift_id)},${#strings.toString(a.prior_report_id)})}">
+            </h3>
+            <p th:text="|${a.delta} ${a.currency} · ${a.reason} · ${@uiText.code(a.status,#locale)}|"></p>
+            <p th:text="${a.decision_reason}"></p>
+            <form method="post" th:if="${a.status == 'PENDING' and (eventRole == 'FINANCE' or eventRole == 'MANAGER')}"
+                th:action="@{/events/{e}/amendments/review(e=${event.id})}"><input type="hidden" name="id"
+                    th:value="${a.id}">
+                <label class="field"><span th:text="#{ui.decision.and.supporting.evidence}">Decision and supporting
+                        evidence</span><input class="form-control" name="reason" required maxlength="500"></label>
+                <button class="btn btn-primary" name="approve" value="true"
+                    th:text="#{ui.approve.and.issue.revised.final.report}">Approve and issue revised final
+                    report</button>
+                <button class="btn btn-outline-danger" name="approve" value="false"
+                    th:text="#{ui.reject}">Reject</button>
+            </form>
+        </article>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.accounting.rate.history}">Accounting rate history</h2>
+        <ul>
+            <li th:each="r : ${rates}"
+                th:text="#{format.khr.per.usd(${#strings.toString(r.effective_at)},${#strings.toString(r.fx)},${#strings.toString(r.source)})}">
+            </li>
+        </ul>
+    </section>
+    <p th:if="${exportReports}"><a th:href="@{${filter.url(giftBase + '/reports/exports',1)}}"
+            th:text="#{ui.queue.a.filtered.workbook}">Queue a filtered workbook</a></p>
+    <p><a th:href="@{/events/{id}/rates(id=${event.id})}" th:text="#{rate.schedule}">Exchange rates and conversion
+            history</a></p>
+</main>
+
+</html>

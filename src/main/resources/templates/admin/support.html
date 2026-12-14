@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.support.inbox}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
+    <div class="page-heading">
+        <h1 th:text="#{ui.support.inbox}">Support inbox</h1>
+        <form class="inline-form" method="get"><label><span th:text="#{ui.status}">Status</span><select name="status"
+                    class="form-select">
+                    <option value="" th:text="#{ui.all}">All</option>
+                    <option th:each="s : ${ { 'OPEN','IN_PROGRESS','RESOLVED' } }" th:value="${s}"
+                        th:text="${@uiText.code(s,#locale)}" th:selected="${status == s}"></option>
+                </select></label><button class="btn btn-outline-secondary" th:text="#{ui.filter}">Filter</button></form>
+    </div>
+    <section class="panel">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th th:text="#{ui.subject}">Subject</th>
+                    <th th:text="#{ui.status}">Status</th>
+                    <th th:text="#{ui.assignee}">Assignee</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a th:href="@{/admin/support/{id}(id=${r.id})}" th:text="${r.subject}"></a></td>
+                    <td th:text="${@uiText.code(r.status,#locale)}"></td>
+                    <td th:text="${r.display_name ?: #messages.msg('ui.unassigned')}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${rows.isEmpty()}" th:text="#{ui.no.matching.requests}">No matching requests.</p><a
+            th:if="${page > 1}" th:href="@{/admin/support(page=${page - 1},status=${status})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/admin/support(page=${page + 1},status=${status})}" th:text="#{ui.next}">Next</a>
+    </section>
+</main>
+
+</html>

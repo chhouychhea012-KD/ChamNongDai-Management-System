@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <section th:fragment="brand" id="workspace-brand" class="panel mb-3">
+    <img th:if="${branding['has_logo']==true}" th:src="@{/workspaces/{id}/logo(id=${space.id})}" width="90"
+      th:alt="${space.name}">
+    <p th:if="${branding['brand_name']}" th:text="${branding['brand_name']}"></p>
+    <p th:if="${branding['business_note']}" th:text="${branding['business_note']}"></p>
+    <details th:if="${space.access_role!='MEMBER' and !space.archived}">
+      <summary th:text="#{space.brand}"></summary>
+      <form method="post" enctype="multipart/form-data" th:action="@{/workspaces/{id}/branding(id=${space.id})}">
+        <label class="field"><span th:text="#{space.brand.name}"></span><input class="form-control" name="brand"
+            maxlength="160" th:value="${branding['brand_name']}"></label>
+        <label class="field" th:if="${space.kind=='BUSINESS'}"><span th:text="#{space.brand.business}"></span><input
+            class="form-control" name="business" maxlength="400" th:value="${branding['business_note']}"></label>
+        <label class="field"><span th:text="#{space.brand.logo}"></span><input class="form-control" type="file"
+            name="logo" accept="image/png,image/jpeg"></label>
+        <label th:if="${branding['has_logo']==true}"><input name="remove" type="checkbox" value="true"> <span
+            th:text="#{space.brand.remove}"></span></label>
+        <button class="btn btn-primary" th:text="#{plan.save}"></button>
+      </form>
+    </details>
+  </section>
+</body>
+
+</html>

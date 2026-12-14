@@ -1,0 +1,35 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.title}, ~{::main})}"><main>
+<h1 th:text="#{settings.title}">Display and operating settings</h1>
+<section class="panel"><h2 th:text="${#messages.msg('settings.scope.'+scope.name)}"></h2>
+<p th:text="#{settings.inherit}"></p>
+<datalist id="setting-zones"><option th:each="z:${zones}" th:value="${z}"></option></datalist>
+<article th:each="v:${values}" class="subpanel mb-3">
+<h3 th:text="${#messages.msg('settings.key.'+v.setting)}"></h3>
+<p><strong th:text="${v.value}"></strong> · <span th:text="${#messages.msg('settings.scope.'+v.source)}"></span></p>
+<form method="post" th:action="${path}" class="inline-form"><input type="hidden" name="setting" th:value="${v.setting}">
+<label class="field"><span th:text="#{settings.new.value}"></span><select name="value" class="form-select" th:unless="${v.setting=='timezone'}">
+<option th:each="o:${v.setting=='locale' ? {'en','km'} : (v.setting=='date_style' ? {'ISO','DMY','MDY'} : {'PLAIN','GROUPED','KHMER'})}"
+ th:value="${o}" th:selected="${v.value==o}" th:text="${o}"></option></select>
+<input th:if="${v.setting=='timezone'}" class="form-control" name="value" list="setting-zones" th:value="${v.value}" required></label>
+<button class="btn btn-primary" th:text="#{ui.save}"></button></form>
+<form method="post" th:action="${path}" class="inline-form" th:if="${v.source==scope.name}"><input type="hidden" name="setting" th:value="${v.setting}"><input type="hidden" name="reset" value="true">
+<label><input type="checkbox" required name="confirmed" value="true"> <span th:text="#{ui.confirm.changes}"></span></label><button class="btn btn-outline-secondary" th:text="#{settings.reset}"></button></form>
+</article></section>
+<section class="panel" th:if="${scope.name=='EVENT'}"><h2 th:text="#{settings.financial}"></h2>
+<p th:text="#{settings.fx.policy}"></p><p th:text="#{settings.precision}"></p><p><span th:text="#{settings.offered}"></span>
+ <span th:each="o:${offered}" th:text="${o.code+' '}"></span></p>
+<p><span th:text="#{settings.prefix}"></span> <strong th:text="${policy.receipt_prefix ?: '—'}"></strong> · <span th:text="${#messages.msg('settings.'+policy.count_review)}"></span></p>
+<div th:if="${ {'DRAFT','PREPARING','READY'}.contains(policy.status) }">
+<form method="post" th:action="@{/events/{e}/settings/financial(e=${scope.id})}" class="inline-form">
+<label class="field"><span th:text="#{settings.prefix}"></span><input class="form-control" name="prefix" maxlength="12" pattern="[A-Z0-9]{1,12}" th:value="${policy.receipt_prefix}"></label>
+<label class="field"><span th:text="#{settings.count.review}"></span><select name="countReview" class="form-select"><option th:each="k:${ {'VARIANCE','ALL_COUNTS'} }" th:value="${k}" th:selected="${k==policy.count_review}" th:text="${#messages.msg('settings.'+k)}"></option></select></label>
+<button class="btn btn-primary" th:text="#{ui.save}"></button></form>
+<form method="post" th:action="@{/events/{e}/settings/financial(e=${scope.id})}" class="inline-form"><input type="hidden" name="reset" value="true"><label><input type="checkbox" name="confirmed" value="true" required> <span th:text="#{ui.confirm.changes}"></span></label><button class="btn btn-outline-secondary" th:text="#{settings.reset}"></button></form>
+<form method="post" th:action="@{/events/{e}/settings/presets(e=${scope.id})}"><button class="btn btn-outline-primary" th:text="#{settings.apply.presets}"></button></form></div>
+<h3 th:text="#{settings.financial.history}"></h3><ul><li th:each="r:${history}"><span th:text="${r.display_name+' · '+r.effective_at}"></span> <code th:text="${r.before_value}"></code> → <code th:text="${r.after_value}"></code></li></ul></section>
+<section th:if="${scope.name=='PLATFORM'}" class="panel"><h2 th:text="#{settings.operating}"></h2><p th:text="#{settings.session(${sessionTimeout})}"></p>
+<p th:text="${noticeRetention==0 ? #messages.msg('settings.notice.keep') : #messages.msg('settings.notice.expiry',noticeRetention)}"></p>
+<p th:text="#{settings.privacy.rules}"></p><a th:href="@{/privacy-policy}" th:text="#{settings.privacy}"></a> · <a th:href="@{/admin/master-data}" th:text="#{settings.master}"></a></section>
+<section class="panel"><h2 th:text="#{settings.changes}"></h2><ul><li th:each="r:${changes}"><span th:text="${r.effective_at+' · '+(r.display_name ?: #messages.msg('settings.migrated'))+' · '+#messages.msg('settings.key.'+r.setting)}"></span>
+ <span th:text="${#messages.msg('settings.op.'+r.operation)}"></span> <span th:text="${r.effective_before ?: '—'}"></span> → <span th:text="${r.effective_after ?: (r.value ?: #messages.msg('settings.inherited'))}"></span></li></ul></section>
+</main></html>

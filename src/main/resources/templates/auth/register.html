@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/auth-layout :: auth-shell(#{ui.create.account}, ~{::main})}">
+<main class="auth-content">
+    <header class="auth-heading">
+        <p class="auth-eyebrow" th:text="#{auth.get.started}">Get started</p>
+        <h1 th:text="#{nav.register}"></h1>
+        <p th:text="#{auth.create.account.description}">Create a secure account for your workspace.</p>
+    </header>
+        <form method="post" th:action="@{/register}" class="auth-form">
+            <label class="field"><span th:text="#{field.name}"></span><input class="form-control" name="name"
+                    autocomplete="name" maxlength="120" required></label>
+            <label class="field"><span th:text="#{field.email}"></span><input class="form-control" type="email"
+                    name="email" autocomplete="email" maxlength="254" required></label>
+            <label class="field"><span th:text="#{field.phone}"></span><input class="form-control" type="tel"
+                    name="phone" autocomplete="tel" maxlength="40"></label>
+            <label class="field"><span th:text="#{field.password}"></span> (12+)<input class="form-control"
+                    type="password" name="password" autocomplete="new-password" minlength="12" required></label>
+            <label class="field"><span th:text="#{field.confirm}"></span><input class="form-control" type="password"
+                    name="confirm" autocomplete="new-password" minlength="12" required></label>
+            <label class="field" th:if="${terms != null}">
+                <input type="checkbox" name="terms" th:value="${terms.id}" required>
+                <span th:text="#{field.accept}"></span> ·
+                <a th:href="@{/terms}" th:text="${terms.title}"></a>
+            </label>
+            <button class="btn btn-primary auth-submit" th:text="#{nav.register}"></button>
+        </form>
+        <p class="mt-3">
+            <a th:href="@{/login}" th:text="#{nav.login}"></a>
+        </p>
+</main>
+
+</html>

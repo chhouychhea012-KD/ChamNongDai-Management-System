@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{roles.workspace}, ~{::main})}">
+<main>
+  <a th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
+  <h1 th:text="#{roles.workspace}"></h1>
+  <section class="panel table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th th:text="#{roles.member}"></th>
+          <th th:text="#{ui.role.name}"></th>
+          <th th:text="#{ui.private.family.history}"></th>
+          <th th:if="${editable}" th:text="#{ui.action}"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="member : ${members}">
+          <td th:text="${member.display_name}"></td>
+          <td th:text="${@uiText.code(member.role,#locale)}"></td>
+          <td th:text="${#messages.msg(member.family_history ? 'roles.allowed' : 'roles.denied')}"></td>
+          <td th:if="${editable}">
+            <form method="post" th:action="@{/workspaces/{id}/member(id=${space.id})}">
+              <input type="hidden" name="member" th:value="${member.id}">
+              <button class="btn btn-sm btn-outline-primary" name="action"
+                th:value="${member.role=='ADMIN' ? 'MAKE_MEMBER' : 'MAKE_ADMIN'}"
+                th:text="${#messages.msg(member.role=='ADMIN' ? 'roles.make.member' : 'roles.make.admin')}"></button>
+              <button class="btn btn-sm btn-outline-secondary" name="action"
+                th:value="${member.family_history ? 'REVOKE_HISTORY' : 'ALLOW_HISTORY'}"
+                th:text="${#messages.msg(member.family_history ? 'ui.revoke.family.history.access' : 'ui.grant.family.history.access')}"></button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${members.isEmpty()}" th:text="#{roles.no.members}"></p>
+  </section>
+</main>
+
+</html>

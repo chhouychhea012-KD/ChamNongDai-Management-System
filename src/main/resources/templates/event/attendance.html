@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.attendance}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.attendance}">Attendance</h1>
+
+    <section class="panel">
+        <h2 th:text="#{ui.reception.totals}">Reception totals</h2>
+        <p
+            th:text="#{format.households.people.invited.people.attended(${#strings.toString(summary.households)},${#strings.toString(summary.invited)},${#strings.toString(summary.attended)})}">
+        </p>
+        <p
+            th:text="${summary.rate == null ? #messages.msg('ui.attendance.rate.unavailable') : summary.rate+#messages.msg('ui.of.invited.headcount')}">
+        </p>
+        <details id="walk-in" th:if="${event.status=='ACTIVE'}" th:open="${returnTo=='RECORD'}">
+            <summary th:text="#{ui.check.in.a.walk.in}">Check in a walk-in</summary>
+            <form method="post" class="inline-form" th:action="@{/events/{e}/attendance/walk-in(e=${event.id})}"><label
+                    class="field"><span th:text="#{ui.guest.name}">Guest name</span><input class="form-control"
+                        name="name" maxlength="160" required></label><label class="field"><span
+                        th:text="#{ui.side}">Side</span><select class="form-select" name="side">
+                        <option value="BRIDE" th:text="#{code.bride}">BRIDE</option>
+                        <option value="GROOM" th:text="#{code.groom}">GROOM</option>
+                        <option value="SHARED" th:text="#{code.shared}">SHARED</option>
+                    </select></label><label class="field"><span th:text="#{ui.arriving.people}">Arriving
+                        people</span><input type="number" min="0" max="10000" class="form-control" name="people"
+                        th:value="${returnTo=='RECORD' ? 0 : 1}"></label><label><input type="checkbox" name="duplicate">
+                    <span th:text="#{ui.separate.guest.with.the.same.name}">Separate guest with the same
+                        name</span></label><label class="field"><span
+                        th:text="#{ui.reason.for.duplicate.override}">Reason for duplicate override</span><input
+                        class="form-control" name="reason" maxlength="240"></label><label class="field"
+                    th:if="${canRecord}"><span th:text="#{guest.return.to}">Continue to</span><select
+                        class="form-select" name="returnTo">
+                        <option value="ATTENDANCE" th:text="#{ui.attendance}">Attendance</option>
+                        <option value="RECORD" th:selected="${returnTo=='RECORD'}" th:text="#{ui.record.gift}">Record
+                            gift</option>
+                    </select></label><button class="btn btn-primary" th:text="#{guest.save.walkin}">Save
+                    walk-in</button></form>
+        </details>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.attendance.log}">Attendance log</h2><a th:if="${canExportAttendance}"
+            th:href="@{/events/{e}/attendance/export(e=${event.id},side=${side},group=${group},staff=${staff},date=${date})}"
+            th:text="#{ui.export.matching.log}">Export matching log</a>
+        <form method="get" class="inline-form"><label class="field"><span th:text="#{ui.side}">Side</span><select
+                    name="side" class="form-select">
+                    <option value="" th:text="#{ui.all.sides}">All sides</option>
+                    <option th:each="s:${ {'BRIDE','GROOM','SHARED'} }" th:text="${@uiText.code(s,#locale)}"
+                        th:selected="${side==s}" th:value="${s}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.group}">Group</span><select name="group" class="form-select">
+                    <option value="" th:text="#{ui.all.groups}">All groups</option>
+                    <option th:each="g:${groups}" th:text="${g.name}" th:value="${g.id}" th:selected="${group==g.id}">
+                    </option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.staff}">Staff</span><select name="staff" class="form-select">
+                    <option value="" th:text="#{ui.all.staff}">All staff</option>
+                    <option th:each="u:${staffList}" th:text="${u.display_name}" th:value="${u.id}"
+                        th:selected="${staff==u.id}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.local.date}">Local date</span><input type="date" name="date"
+                    th:value="${date}" class="form-control"></label><button class="btn btn-primary"
+                th:text="#{ui.filter.log}">Filter log</button>
+        </form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.group.side}">Group / side</th>
+                        <th th:text="#{ui.change}">Change</th>
+                        <th th:text="#{ui.staff}">Staff</th>
+                        <th th:text="#{ui.recorded}">Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="h:${directory}">
+                        <td th:text="${h.name}"></td>
+                        <td th:text="|${h.group_name ?: '—'} · ${@uiText.code(h.side,#locale)}|"></td>
+                        <td th:text="|${h.before_count} → ${h.after_count}|"></td>
+                        <td th:text="${h.display_name}"></td>
+                        <td th:text="${h.created_at}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Pages" th:aria-label="#{ui.pages}"><a th:if="${page>1}"
+                th:href="@{/events/{e}/attendance(e=${event.id},side=${side},group=${group},staff=${staff},date=${date},page=${page-1})}"
+                th:text="#{ui.previous}">Previous</a> <span th:text="#{format.page(${#strings.toString(page)})}"></span>
+            <a th:if="${hasNext}"
+                th:href="@{/events/{e}/attendance(e=${event.id},side=${side},group=${group},staff=${staff},date=${date},page=${page+1})}"
+                th:text="#{ui.next}">Next</a></nav>
+    </section>
+
+</main>
+
+</html>

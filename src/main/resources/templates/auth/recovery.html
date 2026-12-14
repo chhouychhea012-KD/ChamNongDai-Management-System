@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/auth-layout :: auth-shell(#{ui.account.access}, ~{::main})}">
+<main class="auth-content">
+    <header class="auth-heading">
+        <p class="auth-eyebrow" th:text="#{auth.account.access}">Account access</p>
+        <h1
+            th:text="${route == '/verify-email' or route == '/resend-verification' ? #messages.msg('ui.verify.email') : #messages.msg('ui.reset.password')}">
+        </h1>
+        <p th:if="${route == '/forgot-password' or route == '/resend-verification'}"
+            th:text="#{auth.restore.access}">Restore access to your account.</p>
+    </header>
+        <th:block th:if="${route == '/forgot-password' or route == '/resend-verification'}">
+            <p th:unless="${available}" th:text="#{mail.off}"></p>
+            <form th:if="${available}" th:action="@{__${route}__}" method="post" class="auth-form"><label class="field"><span
+                        th:text="#{field.email}"></span><input class="form-control" name="email" type="email"
+                        required></label><button class="btn btn-primary auth-submit" th:text="#{ui.send.link}">Send link</button>
+            </form>
+        </th:block>
+        <form class="auth-form" th:if="${(route == '/verify-email' or route == '/reset-password') and !token.isEmpty()}" method="post"
+            th:action="@{__${route}__}"><input type="hidden" name="token" th:value="${token}">
+            <th:block th:if="${route == '/reset-password'}"><label class="field"><span th:text="#{ui.new.password}">New
+                        password</span><input class="form-control" type="password" name="password" minlength="12"
+                        autocomplete="new-password" required></label><label class="field"><span
+                        th:text="#{ui.confirm.password}">Confirm password</span><input class="form-control"
+                        type="password" name="confirm" required></label></th:block><button class="btn btn-primary auth-submit"
+            th:text="${route == '/verify-email' ? #messages.msg('ui.confirm.email.address') : #messages.msg('ui.save.new.password')}"></button>
+        </form>
+        <p th:if="${token.isEmpty() and (route == '/verify-email' or route == '/reset-password')}"
+            th:text="#{ui.open.the.link.in.your.account.email.to.continue}">Open the link in your account email to
+            continue.</p>
+        <p class="auth-return"><a th:href="@{/login}" th:text="#{nav.login}"></a></p>
+</main>
+
+</html>

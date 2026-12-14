@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.seating.plan}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.seating.plan}">Seating plan</h1>
+
+    <section class="panel">
+        <h2 th:text="#{ui.tables}">Tables</h2><a th:href="@{/events/{e}/seating/print(e=${event.id})}"
+            th:text="#{ui.print.full.seating.directory}">Print full seating directory</a>
+        <form th:if="${manager and editable}" method="post" class="inline-form"
+            th:action="@{/events/{e}/tables(e=${event.id})}">
+            <label class="field"><span th:text="#{ui.table.name}">Table name</span><input class="form-control"
+                    name="name" maxlength="80" required></label><label class="field"><span
+                    th:text="#{ui.capacity}">Capacity</span><input class="form-control" type="number" min="1" max="1000"
+                    name="capacity" required></label>
+            <label class="field"><span th:text="#{ui.zone.optional}">Zone (optional)</span><input class="form-control"
+                    name="zone" maxlength="80"></label>
+            <label class="field"><span th:text="#{ui.side}">Side</span><select class="form-select" name="side">
+                    <option th:each="s : ${ {'SHARED','BRIDE','GROOM'} }" th:value="${s}"
+                        th:text="${@uiText.code(s,#locale)}"></option>
+                </select></label><label class="field"><span th:text="#{guest.table.kind}">Table type</span><select
+                    class="form-select" name="vip">
+                    <option value="false" th:text="#{guest.table.standard}">Standard</option>
+                    <option value="true" th:text="#{guest.table.vip}">VIP</option>
+                </select></label><button class="btn btn-primary" th:text="#{ui.add.table}">Add table</button>
+        </form>
+        <p th:if="${#lists.isEmpty(tables)}" th:text="#{ui.no.tables.yet}">No tables yet.</p>
+        <div class="form-grid mt-3">
+            <article th:each="t:${tables}" class="panel">
+                <h3><span th:text="${t.name}"></span> <small th:text="|T-${t.id}|"></small></h3>
+                <p th:text="${t.zone}"></p>
+                <p><span th:text="${@uiText.code(t.side,#locale)}"></span> <span th:if="${t.vip}"
+                        th:text="#{guest.table.vip}">VIP</span></p>
+                <p
+                    th:text="#{format.of.seats.assigned(${#strings.toString(t.occupied)},${#strings.toString(t.capacity)})}">
+                </p>
+                <details th:if="${manager and editable}">
+                    <summary th:text="#{ui.edit.table}">Edit table</summary>
+                    <form method="post" th:action="@{/events/{e}/tables(e=${event.id})}">
+                        <input type="hidden" name="id" th:value="${t.id}"><label class="field"><span
+                                th:text="#{ui.name}">Name</span><input class="form-control" name="name"
+                                th:value="${t.name}" required maxlength="80"></label>
+                        <label class="field"><span th:text="#{ui.capacity}">Capacity</span><input type="number" min="1"
+                                max="1000" class="form-control" name="capacity" required
+                                th:value="${t.capacity}"></label><label class="field"><span
+                                th:text="#{ui.zone}">Zone</span><input class="form-control" name="zone"
+                                th:value="${t.zone}" maxlength="80"></label>
+                        <label class="field"><span th:text="#{ui.side}">Side</span><select class="form-select"
+                                name="side">
+                                <option th:each="s : ${ {'SHARED','BRIDE','GROOM'} }" th:value="${s}"
+                                    th:text="${@uiText.code(s,#locale)}" th:selected="${s==t.side}"></option>
+                            </select></label><label class="field"><span th:text="#{guest.table.kind}">Table
+                                type</span><select class="form-select" name="vip">
+                                <option value="false" th:text="#{guest.table.standard}">Standard</option>
+                                <option value="true" th:selected="${t.vip}" th:text="#{guest.table.vip}">VIP</option>
+                            </select></label>
+                        <button class="btn btn-sm btn-primary" th:text="#{ui.save.changes}">Save changes</button>
+                    </form>
+                    <form th:if="${t.occupied == 0}" method="post"
+                        th:action="@{/events/{e}/tables/{t}/remove(e=${event.id},t=${t.id})}"><button
+                            class="btn btn-sm btn-outline-danger mt-2" th:text="#{ui.remove.empty.table}">Remove empty
+                            table</button></form>
+                </details>
+            </article>
+        </div>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.guest.seating}">Guest seating</h2>
+        <form method="get" class="inline-form"><label class="field"><span th:text="#{sweep.seat.lookup}">Guest or table
+                    name</span><input name="q" class="form-control" th:value="${q}"></label><label><input
+                    name="unassigned" type="checkbox" value="true" th:checked="${unassigned}"> <span
+                    th:text="#{sweep.unassigned}">Unassigned only</span></label><button class="btn btn-outline-primary"
+                th:text="#{ui.search}">Search</button></form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.invited.confirmed}">Invited / confirmed</th>
+                        <th th:text="#{ui.seat.assignment}">Seat assignment</th>
+                        <th th:text="#{ui.actions}">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g:${directory}">
+                        <td><span th:text="${g.name}"></span> <small th:text="|G-${g.id}|"></small></td>
+                        <td th:text="|${g.invited} / ${g.expected}|"></td>
+                        <td><span
+                                th:text="${g.table_id==null ? #messages.msg('ui.unassigned') : g.table_name+' · '+g.seats+' ' + #messages.msg('ui.seats.05d560')}"></span><small
+                                class="d-block" th:if="${g.needs_review == true}"
+                                th:text="#{ui.review.party.size.against.this.assignment}">Review party size against this
+                                assignment.</small></td>
+                        <td>
+                            <form th:if="${editable and !#lists.isEmpty(tables)}" method="post" class="inline-form"
+                                th:action="@{/events/{e}/seating/assign(e=${event.id})}"><input type="hidden"
+                                    name="guest" th:value="${g.id}"><label class="field"><span
+                                        th:text="#{ui.table}">Table</span><select class="form-select" name="tableId">
+                                        <option value="" th:text="#{ui.unassigned}">Unassigned</option>
+                                        <option th:each="t:${tables}" th:value="${t.id}" th:text="${t.name}"
+                                            th:selected="${t.id==g.table_id}"></option>
+                                    </select></label><label class="field"><span th:text="#{ui.seats}">Seats</span><input
+                                        class="form-control small-input" type="number" name="seats" min="1" max="1000"
+                                        th:value="${g.seats ?: 1}" required></label><button
+                                    class="btn btn-sm btn-outline-primary" th:text="#{ui.save.seats}">Save
+                                    seats</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(directory)}">
+                        <td colspan="4" th:text="#{ui.no.guests.match.your.search}">No guests match your search.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Pages" th:aria-label="#{ui.pages}"><a th:if="${page>1}"
+                th:href="@{/events/{e}/seating(e=${event.id},q=${q},unassigned=${unassigned},page=${page-1})}"
+                th:text="#{ui.previous}">Previous</a> <span th:text="#{format.page(${#strings.toString(page)})}"></span>
+            <a th:if="${hasNext}"
+                th:href="@{/events/{e}/seating(e=${event.id},q=${q},unassigned=${unassigned},page=${page+1})}"
+                th:text="#{ui.next}">Next</a></nav>
+    </section>
+
+</main>
+
+</html>

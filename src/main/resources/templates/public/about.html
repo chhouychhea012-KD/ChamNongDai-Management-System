@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.about}, ~{::main})}">
+<main>
+    <section class="panel reading-page" th:if="${document != null}">
+        <h1 th:text="${document.title}"></h1>
+        <small th:text="${document.published_at}"></small>
+        <p class="plain-copy" th:text="${document.body}"></p>
+        <a class="btn btn-primary" th:href="@{/register}" th:text="#{ui.get.started}"></a>
+    </section>
+    <section class="panel about" th:if="${document == null}"><span class="eyebrow" th:text="#{ui.our.purpose}">OUR PURPOSE</span>
+        <h1 th:text="#{ui.preserve.the.tradition.simplify.the.process}">Preserve the tradition. Simplify the process.
+        </h1>
+        <p th:text="#{ui.chamnongdai.brings.the.cambodian.wedding.gift.book.into.a.secure}">ChamNongDai brings the
+            Cambodian wedding gift book into a secure, searchable digital workspace.</p>
+        <p th:text="#{ui.record.actual.cash.received.verify.bank.payments.manually.and.keep}">Record actual cash
+            received, verify bank payments manually, and keep financial records private to authorized family and staff.
+        </p>
+        <p th:text="#{ui.wedding.gifts.are.voluntary.this.system.does.not.treat.gifts}">Wedding gifts are voluntary.
+            This system does not treat gifts as debts or obligations.</p><a class="btn btn-primary"
+            th:href="@{/register}" th:text="#{ui.get.started}">Get started</a>
+    </section>
+</main>
+
+</html>

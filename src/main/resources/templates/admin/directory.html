@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.workspace.directory}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
+    <h1 th:text="#{ui.workspace.and.event.directory}">Workspace and event directory</h1>
+    <section class="panel">
+        <form method="get" class="inline-form"><label class="field"><span
+                    th:text="#{ui.workspace.or.event.name}">Workspace or event name</span><input class="form-control"
+                    name="q" th:value="${q}"></label><button class="btn btn-outline-secondary"
+                th:text="#{ui.search}">Search</button></form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.workspace}">Workspace</th>
+                        <th th:text="#{ui.owner}">Owner</th>
+                        <th th:text="#{ui.event}">Event</th>
+                        <th th:text="#{ui.status}">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.workspace}"></td>
+                        <td><span th:text="${r.owner}"></span><small class="d-block" th:if="${contacts}"
+                                th:text="${r.workspace_email}"></small></td>
+                        <td><span th:text="${r.event ?: '—'}"></span><small class="d-block"
+                                th:text="${r.event_owner}"></small><small th:if="${contacts}"
+                                th:text="${r.event_email}"></small></td>
+                        <td th:text="${r.status ?: '—'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${rows.isEmpty()}" th:text="#{ui.no.matching.workspaces.or.events}">No matching workspaces or events.
+        </p><a th:if="${page > 1}" th:href="@{/admin/directory(page=${page - 1},q=${q})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/admin/directory(page=${page + 1},q=${q})}" th:text="#{ui.next}">Next</a>
+    </section>
+</main>
+
+</html>

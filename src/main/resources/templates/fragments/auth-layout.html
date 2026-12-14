@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+    th:fragment="auth-shell(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" th:content="#{meta.description}">
+    <title th:text="${title} + ' | ' + ${siteSettings?.brand ?: 'ChamNongDai'}">ChamNongDai</title>
+    <link th:href="@{/vendor/bootstrap-5.3.3.min.css}" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/branding.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css?v=4}">
+</head>
+<body class="auth-page"
+    th:attr="data-large-text=${currentUser?.large_text},data-high-contrast=${currentUser?.high_contrast},data-reduced-motion=${currentUser?.reduced_motion},data-palette=${siteSettings?.palette ?: 'original'}"
+    th:data-saving="#{ui.saving}">
+    <a class="visually-hidden-focusable auth-skip" href="#auth-content" th:text="#{nav.skip}">Skip to content</a>
+    <div id="auth-content" class="auth-stage" tabindex="-1">
+        <section class="auth-card auth-frame" aria-labelledby="auth-brand-name">
+            <aside class="auth-cover" aria-label="ChamNongDai">
+                <a class="auth-brand" th:href="@{/}" aria-label="ChamNongDai home">
+                    <img th:if="${!#strings.isEmpty(siteSettings?.logo)}" th:src="@{/images/platform-logo}"
+                        alt="" class="auth-logo">
+                    <img th:unless="${!#strings.isEmpty(siteSettings?.logo)}" th:src="@{/images/brand.png}"
+                        alt="" class="auth-logo auth-logo-default">
+                    <span class="auth-brand-copy">
+                        <strong id="auth-brand-name" th:text="${siteSettings?.brand ?: 'ChamNongDai'}">ChamNongDai</strong>
+                        <small lang="km">ចំណងដៃ</small>
+                    </span>
+                </a>
+                <div class="auth-cover-art" aria-hidden="true">
+                    <div class="auth-envelope-scene">
+                        <span class="auth-sprig auth-sprig-left"></span>
+                        <span class="auth-sprig auth-sprig-right"></span>
+                        <div class="auth-envelope">
+                            <span class="auth-envelope-flap"></span>
+                            <span class="auth-envelope-seal">♥</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-cover-copy">
+                    <h2 th:text="#{auth.cover.title}">Every gift, every memory.</h2>
+                    <p th:text="#{auth.cover.description}">A secure place for couples, cashiers, receptionists, and finance managers.</p>
+                </div>
+            </aside>
+            <div class="auth-panel">
+                <div class="auth-panel-topbar">
+                    <a class="auth-back" th:href="@{/}"><span aria-hidden="true">←</span> <span th:text="#{auth.back.home}">Back to Home</span></a>
+                    <form class="auth-language" method="post" th:action="@{/language}">
+                        <input type="hidden" name="locale" th:value="${#locale.language == 'km' ? 'en' : 'km'}">
+                        <input type="hidden" name="page" th:value="${languagePage}">
+                        <button type="submit" class="auth-language-button"
+                            th:aria-label="${#locale.language == 'km' ? 'Use English' : 'ប្រើភាសាខ្មែរ'}"
+                            th:text="${#locale.language == 'km' ? 'EN' : 'ខ្មែរ'}">ខ្មែរ</button>
+                    </form>
+                </div>
+                <div th:if="${maintenanceNotice != null}" class="auth-maintenance alert alert-info">
+                    <strong th:text="#{maintenance.window}"></strong>
+                    <span th:text="${#locale.language=='km' ? maintenanceNotice.notice_km : maintenanceNotice.notice_en}"></span>
+                </div>
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+                <div th:replace="${content}"></div>
+            </div>
+        </section>
+    </div>
+    <script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

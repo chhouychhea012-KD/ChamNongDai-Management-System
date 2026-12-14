@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.approval.center}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <p th:if="${eventRole=='OWNER'}"><a th:href="@{/events/{e}/approvals/policies(e=${event.id})}" th:text="#{review.policy.title}"></a></p>
+    <section class="panel">
+        <h2 th:text="#{ui.bank.and.qr.verification}">Bank and QR verification</h2>
+        <p th:if="${canReview}"><a th:href="@{/events/{id}/bank(id=${event.id})}"
+                th:text="#{ui.bank.accounts.and.statement.reconciliation}">Bank accounts and statement
+                reconciliation</a></p>
+        <p th:text="#{ui.confirm.against.actual.bank.records.never.a.screenshot.alone}">Confirm against actual bank
+            records, never a screenshot alone.</p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.payment}">Payment</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.currency}">Currency</th>
+                        <th th:text="#{ui.amount}">Amount</th>
+                        <th th:text="#{ui.reference}">Reference</th>
+                        <th th:text="#{ui.action}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${pending}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.giver_name}"></td>
+                        <td th:text="${r.currency}"></td>
+                        <td th:text="${r.amount}"></td>
+                        <td th:text="${r.reference}"></td>
+                        <td>
+                            <form method="post" th:if="${r.created_by != actorId}"
+                                th:action="@{/events/{id}/payments/verify(id=${event.id})}" class="inline-form"><label
+                                    class="field"><span th:text="#{ui.statement.match.or.rejection.reason}">Statement
+                                        match or rejection reason</span><input class="form-control" name="reason"
+                                        required maxlength="500"></label><label class="field"
+                                    th:if="${r.receiving_account_id==null}"><span
+                                        th:text="#{digital.legacy}"></span><select class="form-select"
+                                        name="legacyAccount">
+                                        <option value="">—</option>
+                                        <option th:each="a : ${legacyAccounts}" th:if="${a.currency==r.currency}"
+                                            th:value="${a.id}"
+                                            th:text="|${a.bank_name} · ${a.account_suffix} · ${a.currency}|"></option>
+                                    </select></label><input type="hidden" name="payment" th:value="${r.id}"><button
+                                    class="btn btn-sm btn-primary" name="approve" value="true"
+                                    th:text="#{ui.approve}">Approve</button><button
+                                    class="btn btn-sm btn-outline-danger" name="approve" value="false"
+                                    th:text="#{ui.reject}">Reject</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pending)}">
+                        <td colspan="6" th:text="#{ui.nothing.pending}">Nothing pending.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.corrections.and.refunds}">Corrections and refunds</h2>
+        <p th:text="#{ui.refund.approval.reserves.the.amount.the.cashier.or.finance.reviewer}">Refund approval reserves
+            the amount. The cashier or finance reviewer records the return against the gift after it occurs.</p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.type}">Type</th>
+                        <th th:text="#{ui.currency}">Currency</th>
+                        <th th:text="#{ui.delta}">Delta</th>
+                        <th th:text="#{ui.reason}">Reason</th>
+                        <th th:text="#{ui.action}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${adjustments}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.giver_name}"></td>
+                        <td th:text="${@uiText.code(r.kind,#locale)}"></td>
+                        <td th:text="${r.currency}"></td>
+                        <td th:text="${r.delta}"></td>
+                        <td><span th:text="${r.reason}"></span>
+                            <th:block th:replace="~{fragments/adjustment :: history(${r})}"></th:block>
+                        </td>
+                        <td>
+                            <form method="post" th:if="${r.requested_by != actorId}"
+                                th:action="@{/events/{id}/adjustments/review(id=${event.id})}" class="inline-form">
+                                <label class="field"><span th:text="#{ui.decision.reason}">Decision reason</span><input
+                                        class="form-control" name="reason" required maxlength="500"></label><input
+                                    type="hidden" name="id" th:value="${r.id}"><button class="btn btn-sm btn-primary"
+                                    name="approve" value="true" th:text="#{ui.approve}">Approve</button><button
+                                    class="btn btn-sm btn-outline-danger" name="approve" value="false"
+                                    th:text="#{ui.reject}">Reject</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(adjustments)}">
+                        <td colspan="7" th:text="#{ui.nothing.pending}">Nothing pending.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.cash.handovers}">Cash handovers</h2>
+        <p th:text="#{ui.confirm.physical.custody.transfer.before.approval}">Confirm physical custody transfer before
+            approval.</p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.currency}">Currency</th>
+                        <th th:text="#{ui.amount}">Amount</th>
+                        <th th:text="#{ui.recipient}">Recipient</th>
+                        <th th:text="#{ui.action}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${handovers}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.currency}"></td>
+                        <td th:text="${r.amount}"></td>
+                        <td th:text="${r.recipient}"></td>
+                        <td>
+                            <form method="post" th:action="@{/events/{id}/cash/handover/review(id=${event.id})}"
+                                class="inline-form"><input type="hidden" name="id" th:value="${r.id}"><button
+                                    class="btn btn-sm btn-primary" name="approve" value="true"
+                                    th:text="#{ui.approve}">Approve</button><button
+                                    class="btn btn-sm btn-outline-danger" name="approve" value="false"
+                                    th:text="#{ui.reject}">Reject</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(handovers)}">
+                        <td colspan="5" th:text="#{ui.nothing.pending}">Nothing pending.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.cash.variances}">Cash variances</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.shift}">Shift</th>
+                        <th th:text="#{ui.cashier}">Cashier</th>
+                        <th th:text="#{ui.usd.variance}">USD variance</th>
+                        <th th:text="#{ui.khr.variance}">KHR variance</th>
+                        <th th:text="#{ui.reason}">Reason</th>
+                        <th th:text="#{ui.action}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${variances}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.display_name}"></td>
+                        <td th:text="${r.variance_usd}"></td>
+                        <td th:text="${r.variance_khr}"></td>
+                        <td th:text="${r.reason}"></td>
+                        <td>
+                            <form method="post" th:action="@{/events/{id}/cash/variance/review(id=${event.id})}"><input type="hidden" name="count" th:value="${r.count_id}"><input
+                                    type="hidden" name="id" th:value="${r.id}"><label class="field"><span
+                                        th:text="#{ui.recount.reason}">Recount reason</span><input class="form-control"
+                                        name="reason" maxlength="500"></label><button class="btn btn-sm btn-primary"
+                                    name="approve" value="true" th:text="#{ui.approve.variance}">Approve
+                                    variance</button><button class="btn btn-sm btn-outline-primary" name="approve"
+                                    value="false" th:text="#{ui.request.recount}">Request recount</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(variances)}">
+                        <td colspan="6" th:text="#{ui.nothing.pending}">Nothing pending.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.refunds.awaiting.return}">Refunds awaiting return</h2>
+        <p th:if="${#lists.isEmpty(authorized)}" th:text="#{ui.no.authorized.refunds.awaiting.execution}">No authorized
+            refunds awaiting execution.</p>
+        <ul>
+            <li th:each="a : ${authorized}"><a th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${a.gift_id})}"
+                    th:text="#{format.gift(${#strings.toString(a.gift_id)},${#strings.toString(a.delta)},${#strings.toString(a.currency)})}"></a>
+            </li>
+        </ul>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.abandoned.shift.recovery}">Abandoned shift recovery</h2>
+        <p th:if="${#lists.isEmpty(recoveries)}" th:text="#{ui.no.controlled.closures.await.review}">No controlled
+            closures await review.</p>
+        <article th:each="r : ${recoveries}">
+            <h3 th:text="#{format.shift(${#strings.toString(r.shift_id)})}"></h3>
+            <p
+                th:text="#{format.counted.usd.khr.expected.usd.khr(${#strings.toString(r.actual_usd)},${#strings.toString(r.actual_khr)},${#strings.toString(r.expected_usd)},${#strings.toString(r.expected_khr)})}">
+            </p>
+            <p th:text="#{format.closing.custodian(${#strings.toString(r.custodian)},${#strings.toString(r.reason)})}">
+            </p>
+            <form th:if="${r.requested_by != actorId and r.user_id != actorId}" method="post"
+                th:action="@{/events/{e}/cash/recovery/review(e=${event.id})}"><input type="hidden" name="id"
+                    th:value="${r.id}">
+                <label class="field"><span th:text="#{ui.review.evidence.and.decision.reason}">Review evidence and
+                        decision reason</span><input class="form-control" name="reason" required
+                        maxlength="500"></label>
+                <button class="btn btn-primary" name="approve" value="true"
+                    th:text="#{ui.confirm.controlled.closure}">Confirm controlled closure</button>
+                <button class="btn btn-outline-danger" name="approve" value="false"
+                    th:text="#{ui.reject}">Reject</button>
+            </form>
+        </article>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.refund.investigations}">Refund investigations</h2>
+        <p th:if="${#lists.isEmpty(inquiries)}" th:text="#{ui.no.uncertain.returns.await.review}">No uncertain returns
+            await review.</p>
+        <article th:each="r : ${inquiries}">
+            <h3
+                th:text="#{format.gift(${#strings.toString(r.gift_id)},${#strings.toString(r.delta)},${#strings.toString(r.currency)})}">
+            </h3>
+            <p th:text="${r.reason}"></p>
+            <form th:if="${r.opened_by != actorId}" method="post"
+                th:action="@{/events/{e}/adjustments/resolve(e=${event.id})}"><input type="hidden" name="inquiry"
+                    th:value="${r.id}">
+                <label class="field"><span th:text="#{ui.evidence.from.the.cashier.or.bank}">Evidence from the cashier
+                        or bank</span><input class="form-control" name="reason" maxlength="500" required></label>
+                <button class="btn btn-outline-danger" name="outcome" value="NOT_RETURNED"
+                    th:text="#{ui.confirm.no.money.returned.and.cancel}">Confirm no money returned and cancel</button>
+                <button class="btn btn-outline-primary" name="outcome" value="RESUME"
+                    th:text="#{ui.resume.return.confirmation}">Resume return confirmation</button>
+            </form>
+        </article>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{gift.identity.title}"></h2>
+        <p th:if="${#lists.isEmpty(identities)}" th:text="#{ui.nothing.pending}"></p>
+        <article th:each="r : ${identities}" th:attr="data-identity-request=${r.id}"><a th:href="@{/events/{e}/gifts/{g}(e=${event.id},g=${r.gift_id})}"
+                th:text="|#${r.gift_id} · ${r.current_giver}|"></a>
+            <p th:if="${r.target_guest!=null}"
+                th:text="#{sweep.review.guest(${#strings.toString(r.current_guest)},${r.current_guest_name},${#strings.toString(r.target_guest)},${r.target_name})}"></p>
+            <p th:text="#{gift.identity.proposed(${r.giver},${@uiText.code(r.side,#locale)},${r.group_name ?: '—'})}">
+            </p>
+            <p th:text="${r.reason}"></p>
+            <form th:if="${r.requested_by != actorId}" method="post"
+                th:action="@{/events/{e}/identity/review(e=${event.id})}"><input type="hidden" name="id"
+                    th:value="${r.id}">
+                <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                        required maxlength="500"></label><button class="btn btn-primary" name="approve" value="true"
+                    th:text="#{ui.approve}"></button><button class="btn btn-outline-danger" name="approve" value="false"
+                    th:text="#{ui.reject}"></button>
+            </form>
+        </article>
+    </section>
+</main>
+
+</html>

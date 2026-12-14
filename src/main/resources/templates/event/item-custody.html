@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{inventory.custody},~{::main})}">
+<main>
+    <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a> · <a th:if="${directory}"
+        th:href="@{/events/{id}/items(id=${event.id})}" th:text="#{ui.gift.items}"></a>
+    <h1 th:text="#{inventory.custody}"></h1>
+    <th:block th:with="editable=${event.status=='ACTIVE' or event.status=='RECONCILING'}">
+        <section class="panel">
+            <h2 th:text="#{item.held}"></h2>
+            <p th:if="${holdings.empty}" th:text="#{item.held.empty}"></p>
+            <article class="subpanel mb-2" th:each="b : ${holdings}">
+                <h3 th:text="${b.description}"></h3>
+                <p
+                    th:text="#{item.holder.balance(${b.display_name},${b.held},${#messages.msg('inventory.unit.'+b.unit)},${b.reserved},${b.available})}">
+                </p>
+                <details th:if="${editable and handler and b.holder==actor and b.available>0}">
+                    <summary th:text="#{item.start}"></summary>
+                    <p th:if="${b.holder!=b.initial_custodian}" th:text="#{item.original(${b.original_holder})}"></p>
+                    <form th:replace="~{event/item-transfer-form :: request(${b},false)}"></form>
+                </details>
+            </article>
+        </section>
+        <section class="panel mt-3" th:if="${manager and editable and !legacy.empty}">
+            <h2 th:text="#{item.legacy}"></h2>
+            <p th:text="#{item.legacy.help}"></p>
+            <details th:each="b : ${legacy}">
+                <summary
+                    th:text="|${b.description} · ${b.available} ${#messages.msg('inventory.unit.'+b.unit)} · ${b.recipient ?: ''}|">
+                </summary>
+                <form th:replace="~{event/item-transfer-form :: request(${b},true)}"></form>
+            </details>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{item.pending}"></h2>
+            <p th:if="${pending.empty}" th:text="#{item.none}"></p>
+            <article th:each="r : ${pending}" class="subpanel">
+                <div th:replace="~{event/item-transfer-form :: summary(${r})}"></div>
+                <div th:if="${editable and r.recipient_id==actor and handler}">
+                    <form method="post" th:action="@{/events/{e}/items/custody/{id}(e=${event.id},id=${r.id})}">
+                        <input type="hidden" name="outcome" value="ACCEPTED"><button class="btn btn-primary"
+                            th:text="#{item.accept}"></button>
+                    </form>
+                    <form method="post" th:action="@{/events/{e}/items/custody/{id}(e=${event.id},id=${r.id})}"><input
+                            type="hidden" name="outcome" value="DECLINED">
+                        <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control"
+                                name="reason" required maxlength="240"></label><button class="btn btn-outline-secondary"
+                            th:text="#{item.decline}"></button>
+                    </form>
+                </div>
+                <form th:if="${editable and (r.requested_by==actor or manager)}" method="post"
+                    th:action="@{/events/{e}/items/custody/{id}(e=${event.id},id=${r.id})}"><input type="hidden"
+                        name="outcome" value="CANCELLED">
+                    <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                            required maxlength="240"></label><button class="btn btn-outline-danger"
+                        th:text="#{item.cancel}"></button>
+                </form>
+            </article>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{item.history}"></h2>
+            <p th:if="${history.empty}" th:text="#{item.none}"></p>
+            <article th:each="r : ${history}" class="subpanel">
+                <div th:replace="~{event/item-transfer-form :: summary(${r})}"></div><strong
+                    th:text="${#messages.msg('item.outcome.'+r.outcome)}"></strong>
+                <span th:text="|${r.decision_actor} · ${r.decided_local}|"></span>
+                <p th:text="${r.decision_reason}"></p>
+            </article>
+            <a th:if="${page>1}" th:href="@{/events/{id}/items/custody(id=${event.id},page=${page-1})}"
+                th:text="#{ui.previous}"></a>
+            <a th:if="${next}" th:href="@{/events/{id}/items/custody(id=${event.id},page=${page+1})}"
+                th:text="#{ui.next}"></a>
+        </section>
+    </th:block>
+</main>
+
+</html>

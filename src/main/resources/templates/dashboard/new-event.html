@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.new.wedding}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div>
+            <h1 th:text="#{ui.create.wedding}">Create wedding</h1>
+            <p th:text="#{ui.start.with.the.ceremony.details.a.main.reception.station.is}">Start with the ceremony
+                details. A main reception station is created automatically.</p>
+        </div>
+    </div>
+    <section class="panel">
+        <h2 th:text="#{ui.ceremony.details}">Ceremony details</h2>
+        <form th:action="@{/events}" method="post" enctype="multipart/form-data">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.workspace}">Workspace</span><select
+                        class="form-select" name="workspace">
+                        <option value="" th:text="#{ui.personal.workspace}">Personal workspace</option>
+                        <option th:each="s : ${spaces}" th:value="${s.id}" th:text="${s.name}"
+                            th:selected="${s.id==workspace}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.ceremony.type}">Ceremony type</span><select class="form-select"
+                        name="ceremony">
+                        <option th:each="t : ${types}" th:value="${t.code}"
+                            th:text="${#locale.language=='km'?t.name_km:t.name_en}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.ceremony.name}">Ceremony name</span><input
+                        class="form-control" type="text" name="name" required></label><label class="field"><span
+                        th:text="#{ui.bride}">Bride / កូនក្រមុំ</span><input class="form-control" type="text"
+                        name="bride" maxlength="120"></label><label class="field"><span th:text="#{ui.groom}">Groom /
+                        កូនកំលោះ</span><input class="form-control" type="text" name="groom"
+                        maxlength="120"></label><label class="field"><span th:text="#{ui.host.other.ceremonies}">Host
+                        (other ceremonies)</span><input class="form-control" name="host" maxlength="160"></label><label
+                    class="field"><span th:text="#{ui.venue}">Venue</span><input class="form-control" type="text"
+                        name="venue" required></label><label class="field"><span th:text="#{ui.wedding.date}">Wedding
+                        date</span><input class="form-control" type="date" name="date" required></label><label
+                    class="field"><span th:text="#{ui.accounting.rate.khr.per.usd}">Accounting rate (KHR per
+                        USD)</span><input class="form-control" type="number" min="0.0001" step="0.0001" name="fx"
+                        placeholder="Enter confirmed rate" required th:placeholder="#{ui.enter.confirmed.rate}"></label>
+            </div>
+            <details class="mt-3">
+                <summary th:text="#{event.options}"></summary>
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{event.start}"></span><input type="datetime-local" name="start"
+                            class="form-control"></label><label class="field"><span th:text="#{event.end}"></span><input
+                            type="datetime-local" name="end" class="form-control"></label>
+                    <label class="field"><span th:text="#{ui.address}"></span><input class="form-control" name="address"
+                            maxlength="300"></label><label class="field"><span th:text="#{ui.contact}"></span><input
+                            class="form-control" name="contact" maxlength="160"></label><label class="field"><span
+                            th:text="#{event.expected}"></span><input type="number" min="0" max="10000" name="expected"
+                            class="form-control"></label>
+                    <label class="field"><span th:text="#{ui.currency}"></span><select name="baseCurrency"
+                            class="form-select">
+                            <option value="" th:text="#{event.workspace.default}"></option>
+                            <option value="USD">USD</option>
+                            <option value="KHR">KHR</option>
+                        </select></label>
+                    <label class="field"><span th:text="#{event.language}"></span><select class="form-select"
+                            name="eventLocale">
+                            <option value="" th:text="#{event.workspace.default}"></option>
+                            <option value="en">English</option>
+                            <option value="km">ខ្មែរ</option>
+                        </select></label>
+                    <label><input type="checkbox" name="groupDefaults" value="true"> <span
+                            th:text="#{event.apply.groups}"></span></label>
+                </div>
+            </details><label class="field"><span th:text="#{event.cover}"></span><input type="file" name="cover"
+                    class="form-control" accept="image/jpeg,image/png"></label><button class="btn btn-primary mt-3"
+                th:text="#{ui.create.wedding}">Create wedding</button>
+        </form>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,52 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="fields" class="form-grid">
+    <label class="field"><span th:text="#{ui.name.or.gift.number}"></span><input class="form-control" name="q"
+            maxlength="160" th:value="${filter.q}"></label>
+    <label class="field"><span th:text="#{ui.side}"></span><select class="form-select" name="side">
+            <option th:each="v : ${ {'ALL','BRIDE','GROOM','SHARED'} }" th:value="${v}"
+                th:selected="${v == filter.side}" th:text="${@uiText.code(v,#locale)}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.status}"></span><select class="form-select" name="status">
+            <option th:each="v : ${states}" th:value="${v}" th:selected="${v == filter.status}"
+                th:text="${@uiText.code(v,#locale)}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.currency}"></span><select class="form-select" name="currency">
+            <option th:each="v : ${ {'ALL','USD','KHR'} }" th:value="${v}" th:selected="${v == filter.currency}"
+                th:text="${@uiText.code(v,#locale)}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.method}"></span><select class="form-select" name="method">
+            <option th:each="v : ${ {'ALL','CASH','BANK','QR'} }" th:value="${v}" th:selected="${v == filter.method}"
+                th:text="${@uiText.code(v,#locale)}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.group}"></span><select class="form-select" name="groupName">
+            <option value="" th:text="#{ui.all}"></option>
+            <option th:each="g : ${choices.groups}" th:value="${g.name}" th:text="${g.name}"
+                th:selected="${g.name == filter.groupName}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.station}"></span><select class="form-select" name="station">
+            <option value="" th:text="#{ui.all}"></option>
+            <option th:each="s : ${choices.stations}" th:value="${s.id}" th:text="${s.name}"
+                th:selected="${s.id == filter.station}"></option>
+        </select></label>
+    <label class="field"><input type="checkbox" name="ungrouped" value="true" th:checked="${filter.ungrouped}"><span
+            th:text="#{analytics.ungrouped}"></span></label>
+    <label class="field"><input type="checkbox" name="unstationed" value="true" th:checked="${filter.unstationed}"><span
+            th:text="#{analytics.unstationed}"></span></label>
+    <label class="field"><span th:text="#{ui.cashier}"></span><select class="form-select" name="cashier">
+            <option value="" th:text="#{ui.all}"></option>
+            <option th:each="c : ${choices.cashiers}" th:value="${c.id}" th:text="${c.name}"
+                th:selected="${c.id == filter.cashier}"></option>
+        </select></label>
+    <label class="field"><span th:text="#{ui.from}"></span><input class="form-control" type="date" name="from"
+            th:value="${filter.from}"></label>
+    <label class="field"><span th:text="#{ui.through}"></span><input class="form-control" type="date" name="through"
+            th:value="${filter.through}"></label>
+    <label class="field"><span th:text="#{analytics.since}"></span><input type="datetime-local" step="1"
+            class="form-control" name="since" th:value="${filter.since}"></label>
+    <label class="field"><span th:text="#{analytics.until}"></span><input type="datetime-local" step="1"
+            class="form-control" name="until" th:value="${filter.until}"></label>
+    <label class="field"><span th:text="#{ui.sort}"></span><select class="form-select" name="sort">
+            <option value="NEWEST" th:selected="${filter.sort == 'NEWEST'}" th:text="#{gift.filters.newest}"></option>
+            <option value="OLDEST" th:selected="${filter.sort == 'OLDEST'}" th:text="#{gift.filters.oldest}"></option>
+            <option value="NAME" th:selected="${filter.sort == 'NAME'}" th:text="#{ui.name}"></option>
+        </select></label>
+</div>

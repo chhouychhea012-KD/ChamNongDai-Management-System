@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{family.versions}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/workspaces/{id}/history(id=${spaceId})}" th:text="#{ui.private.family.history}"></a>
+            <h1 th:text="#{family.versions}"></h1>
+        </div>
+    </div>
+    <section class="panel">
+        <p th:if="${versions.isEmpty()}" th:text="#{ui.no.records.yet}"></p>
+        <article th:each="v : ${versions}">
+            <h2 th:text="${v.occasion}"></h2>
+            <p th:text="${v.day+' · '+v.amount+' '+v.currency}"></p>
+            <p><span th:text="${v.display_name}"></span> · <span th:text="${v.reason}"></span></p>
+        </article>
+    </section>
+</main>
+
+</html>

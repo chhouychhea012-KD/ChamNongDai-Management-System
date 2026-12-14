@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.bank.reconciliation}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <section class="panel">
+        <h2 th:text="#{ui.receiving.accounts}">Receiving accounts</h2>
+        <p th:text="#{ui.direct.transfers.go.to.the.event.s.verified.receiving.account}">Direct transfers go to the
+            event's verified receiving account. An independent reviewer checks the destination before staff record
+            transfers.</p>
+        <ul>
+            <li th:each="a : ${accounts}"><strong
+                    th:text="|${a.bank_name} ····${a.account_suffix} · ${a.currency}|"></strong>
+                <span
+                    th:text="${!a.active ? #messages.msg('ui.disabled') : (a.verified_at == null ? #messages.msg('ui.awaiting.review') : #messages.msg('ui.verified')) }"></span>
+                <form th:if="${a.active and a.verified_at == null and a.created_by != actorId and eventRole != 'OWNER'}"
+                    method="post" th:action="@{/events/{e}/bank/accounts/{id}/verify(e=${event.id},id=${a.id})}"><button
+                        class="btn btn-outline-primary btn-sm" th:text="#{ui.confirm.checked.destination}">Confirm
+                        checked destination</button></form>
+                <form
+                    th:if="${a.active and eventRole == 'OWNER' and event.status != 'COMPLETED' and event.status != 'ARCHIVED' and event.status != 'CANCELLED'}"
+                    method="post" th:action="@{/events/{e}/bank/accounts/{id}/disable(e=${event.id},id=${a.id})}">
+                    <button class="btn btn-outline-secondary btn-sm" th:text="#{ui.disable.account}">Disable
+                        account</button></form>
+            </li>
+        </ul>
+        <form method="post"
+            th:if="${eventRole == 'OWNER' and event.status != 'COMPLETED' and event.status != 'ARCHIVED' and event.status != 'CANCELLED'}"
+            th:action="@{/events/{id}/bank/accounts(id=${event.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.bank.name}">Bank name</span><input
+                        class="form-control" name="bankName" required maxlength="80"></label>
+                <label class="field"><span th:text="#{ui.account.identifier}">Account identifier</span><input
+                        class="form-control" type="password" name="identifier" required maxlength="80"
+                        autocomplete="off"></label>
+                <label class="field"><span th:text="#{ui.currency}">Currency</span><select class="form-select"
+                        name="currency">
+                        <option>USD</option>
+                        <option>KHR</option>
+                    </select></label>
+            </div><button class="btn btn-primary" th:text="#{ui.register.account}">Register account</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.bank.statement.reconciliation}">Bank statement reconciliation</h2>
+        <form th:if="${event.status == 'ACTIVE' or event.status == 'RECONCILING'}" method="post"
+            th:action="@{/events/{id}/bank/statement(id=${event.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.receiving.account}">Receiving
+                        account</span><select class="form-select" name="account" required>
+                        <option value="" th:text="#{ui.select.account}">Select account</option>
+                        <option th:each="a : ${accounts}" th:if="${a.active and a.verified_at != null}"
+                            th:value="${a.id}" th:text="|${a.bank_name} ····${a.account_suffix} · ${a.currency}|">
+                        </option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.statement.date}">Statement date</span><input
+                        class="form-control" type="date" name="date" required></label><label class="field"><span
+                        th:text="#{ui.actual.transfer.reference}">Actual transfer reference</span><input
+                        class="form-control" name="reference" required maxlength="160"></label>
+                <label class="field"><span th:text="#{ui.amount.received}">Amount received</span><input
+                        class="form-control" type="number" step="any" min="0" name="amount" required></label>
+            </div><button class="btn btn-primary" th:text="#{ui.record.statement.line}">Record statement line</button>
+        </form>
+        <p><a th:href="@{/events/{id}/approvals(id=${event.id})}" th:text="#{ui.review.pending.digital.payments}">Review
+                pending digital payments</a></p>
+        <h3 th:text="#{ui.latest.200.statement.lines}">Latest 200 statement lines</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.date}">Date</th>
+                        <th th:text="#{ui.account}">Account</th>
+                        <th th:text="#{ui.reference}">Reference</th>
+                        <th th:text="#{ui.amount}">Amount</th>
+                        <th th:text="#{ui.matched.gift}">Matched gift</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${lines}">
+                        <td th:text="${r.transaction_date}"></td>
+                        <td th:text="|${r.bank_name} ····${r.account_suffix}|"></td>
+                        <td th:text="${r.reference}"></td>
+                        <td th:text="|${r.currency} ${r.amount}|"></td>
+                        <td><span th:if="${r.gift_id == null}" th:text="#{ui.unmatched}">Unmatched</span><a
+                                th:if="${r.gift_id != null}"
+                                th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${r.gift_id})}"
+                                th:text="${r.gift_id}"></a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p th:if="${exportReports}"><a class="btn btn-outline-primary"
+            th:href="@{/events/{id}/bank/reconciliation.xlsx(id=${event.id})}"
+            th:text="#{bank.reconciliation.xlsx}">Download reconciliation workbook</a></p>
+    <section class="panel">
+        <h2 th:text="#{bank.health}"></h2>
+        <p th:text="#{bank.health.manual}"></p>
+        <p th:text="#{bank.health.summary(${health.verified},${health.unmatched},${health.last_match})}"></p><a
+            th:href="@{/events/{e}/bank/qr(e=${event.id})}" th:text="#{bank.qr}"></a>
+    </section>
+</main>
+
+</html>

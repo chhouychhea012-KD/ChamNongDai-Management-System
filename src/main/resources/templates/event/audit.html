@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.event.audit}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <section class="panel">
+        <h2 th:text="#{ui.event.audit.trail}">Event audit trail</h2>
+        <a th:if="${eventRole!='CASHIER'}" th:href="@{/events/{e}/audit/anomalies(e=${event.id})}" th:text="#{audit.signals}"></a>
+        <form class="form-grid mb-3" method="get"><label class="field"><span th:text="#{ui.action}">Action</span><input
+                    name="action" class="form-control" th:value="${filter.action}"></label><label class="field"><span
+                    th:text="#{ui.actor}">Actor</span><input name="actor" class="form-control"
+                    th:value="${filter.actor}"></label>
+            <label class="field"><span th:text="#{audit.module}"></span><input name="module" maxlength="60"
+                    class="form-control" th:value="${filter.module}"></label>
+            <label class="field"><span th:text="#{audit.target}"></span><input name="target" type="text" maxlength="100"
+                    class="form-control" th:value="${filter.target}"></label>
+            <label class="field"><span th:text="#{ui.from}">From</span><input name="from" type="date"
+                    class="form-control" th:value="${filter.from}"></label><label class="field"><span
+                    th:text="#{ui.through}">Through</span><input name="until" type="date" class="form-control"
+                    th:value="${filter.until}"></label><button class="btn btn-outline-primary"
+                th:text="#{ui.filter}">Filter</button>
+        </form>
+        <p th:if="${canExportAudit}"><a
+                th:href="@{/events/{id}/audit/workbook(id=${event.id},actor=${filter.actor},action=${filter.action},from=${filter.from},until=${filter.until},module=${filter.module},target=${filter.target},throughId=${throughId})}"
+                th:text="#{ui.download.xlsx}"></a></p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.actor}">Actor</th>
+                        <th th:text="#{ui.action}">Action</th>
+                        <th th:text="#{ui.detail}">Detail</th>
+                        <th th:text="#{ui.time}">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.display_name}"></td>
+                        <td><a th:href="@{/events/{e}/audit/entries/{id}(e=${event.id},id=${r.id})}" th:text="${r.action}"></a></td>
+                        <td th:text="${r.detail}"></td>
+                        <td th:text="${r.created_at}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}">
+                        <td colspan="5" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav><a th:if="${page>1}"
+                th:href="@{/events/{id}/audit(id=${event.id},actor=${filter.actor},action=${filter.action},from=${filter.from},until=${filter.until},module=${filter.module},target=${filter.target},throughId=${throughId},page=${page-1})}"
+                th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+                th:href="@{/events/{id}/audit(id=${event.id},actor=${filter.actor},action=${filter.action},from=${filter.from},until=${filter.until},module=${filter.module},target=${filter.target},throughId=${throughId},page=${page+1})}"
+                th:text="#{ui.next}">Next</a></nav>
+    </section>
+</main>
+
+</html>

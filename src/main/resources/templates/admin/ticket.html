@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.support.request}, ~{::main})}">
+<main>
+    <a th:href="@{/admin/support}" class="breadcrumb-link" th:text="#{ui.support.inbox}">Support inbox</a>
+    <section class="panel reading-page">
+        <h1 th:text="${ticket.subject}"></h1><small th:text="|${ticket.name} · ${ticket.email}|"></small>
+        <p class="plain-copy" th:text="${ticket.message}"></p>
+        <p><span th:text="#{ui.assigned.to}">Assigned to</span> <strong
+                th:text="${ticket.display_name ?: #messages.msg('ui.unassigned')}"></strong></p>
+        <article th:each="n : ${notes}" class="subpanel"><strong th:text="${n.display_name}"></strong>
+            <p th:text="${n.body}"></p>
+        </article>
+        <form method="post" th:action="@{/admin/support/{id}(id=${ticket.id})}"><label class="field"><span
+                    th:text="#{ui.status}">Status</span><select class="form-select" name="status">
+                    <option th:each="s : ${ { 'OPEN','IN_PROGRESS','RESOLVED' } }" th:value="${s}"
+                        th:selected="${s == ticket.status}" th:text="${@uiText.code(s,#locale)}"></option>
+                </select></label><label class="field"><span th:text="#{ui.assigned.to}"></span><select name="assigned"
+                    class="form-select">
+                    <option value="" th:text="#{admin.keep.assignment}"></option>
+                    <option th:each="staff : ${supportStaff}" th:value="${staff.id}"
+                        th:selected="${staff.id==ticket.assigned_to}" th:text="${staff.display_name}"></option>
+                </select></label><label class="field"><span th:text="#{ui.internal.note}">Internal note</span><textarea
+                    class="form-control" name="note" maxlength="1200"></textarea></label><button class="btn btn-primary"
+                th:text="#{ui.update.request}">Update request</button></form>
+    </section>
+</main>
+
+</html>

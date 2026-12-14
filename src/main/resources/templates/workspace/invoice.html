@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.invoice}, ~{::main})}">
+<main>
+    <article class="panel reading-page"><a class="no-print"
+            th:href="@{/workspaces/{id}/billing(id=${invoice.workspace_id})}"
+            th:text="#{ui.workspace.billing}">Workspace billing</a>
+        <h1 th:text="#{format.invoice.inv(${#strings.toString(invoice.id)})}"></h1>
+        <p th:text="${invoice.name}"></p><small th:text="${invoice.created_at}"></small>
+        <h2 class="mt-3" th:text="|${invoice.code} · ${invoice.period}|"></h2>
+        <p th:text="${invoice.details}"></p>
+        <dl>
+            <dt th:text="#{billing.plan.version}"></dt>
+            <dd id="plan-version" th:text="|v${invoice.plan_id}|"></dd>
+            <dt th:if="${invoice.trial}" th:text="#{ui.trial}">Trial</dt>
+            <dd th:if="${invoice.trial}" th:text="#{ui.no.charge}">No charge</dd>
+            <dt th:if="${invoice.due_at != null}" th:text="#{ui.due}">Due</dt>
+            <dd th:if="${invoice.due_at != null}" th:text="${invoice.due_at}"></dd>
+            <dt th:if="${invoice.payment_reference!=null}" th:text="#{ui.verified.payment.reference}"></dt>
+            <dd th:if="${invoice.payment_reference!=null}" th:text="${invoice.payment_reference}"></dd>
+            <dt th:text="#{ui.subtotal}">Subtotal</dt>
+            <dd th:text="|${invoice.currency} ${invoice.subtotal}|"></dd>
+            <dt th:text="#{ui.total}">Total</dt>
+            <dd th:text="|${invoice.currency} ${invoice.total}|"></dd>
+            <dt th:text="#{ui.status}">Status</dt>
+            <dd th:text="${@uiText.code(invoice.status,#locale)}"></dd>
+        </dl>
+        <div th:if="${invoice.effective_at!=null}"><span th:text="#{schedule.effective}"></span> <time
+                th:text="${invoice.effective_at}"></time></div>
+        <form th:if="${invoice.status=='SCHEDULED'}" method="post"
+            th:action="@{/workspaces/{s}/billing/scheduled/{id}/withdraw(s=${invoice.workspace_id},id=${invoice.id})}">
+            <button class="btn btn-outline-secondary" th:text="#{schedule.withdraw}"></button></form><a
+            class="btn btn-primary no-print" th:if="${pdf}"
+            th:href="@{/workspaces/{s}/billing/invoices/{i}/pdf(s=${invoice.workspace_id},i=${invoice.id})}"
+            th:text="#{ui.download.pdf}">Download PDF</a> <button type="button" class="btn btn-outline-secondary"
+            data-print th:text="#{ui.print.or.save.pdf}">Print or save PDF</button>
+    </article>
+</main>
+
+</html>

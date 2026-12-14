@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.plans}, ~{::main})}">
+<main>
+    <h1 th:text="#{nav.pricing}"></h1>
+    <section th:if="${plans.isEmpty()}" class="panel">
+        <p th:text="#{plans.empty}"></p><a th:href="@{/contact}" th:text="#{nav.contact}"></a>
+    </section>
+    <div class="feature-grid">
+        <article class="panel" th:each="plan : ${plans}">
+            <h2 th:text="${plan.code}"></h2><strong
+                th:text="|${plan.currency} ${plan.price} / ${plan.period}|"></strong>
+            <p th:text="${plan.details}"></p>
+            <dl>
+                <dt th:text="#{ui.events}">Events</dt>
+                <dd th:text="${plan.event_limit}"></dd>
+                <dt th:text="#{ui.guests}">Guests</dt>
+                <dd th:text="${plan.guest_limit}"></dd>
+                <dt th:text="#{ui.staff}">Staff</dt>
+                <dd th:text="${plan.staff_limit}"></dd>
+                <dt th:text="#{ui.exports}">Exports</dt>
+                <dd th:text="${plan.export_limit}"></dd>
+            </dl>
+        </article>
+    </div>
+</main>
+
+</html>

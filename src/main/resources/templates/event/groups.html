@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.groups.and.relationships}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.groups.and.relationships}">Groups and relationships</h1>
+
+    <section class="panel">
+        <h2 th:text="#{ui.guest.groups}">Guest groups</h2>
+        <form th:if="${manager and editable}" method="post" th:action="@{/events/{e}/groups/defaults(e=${event.id})}">
+            <button class="btn btn-outline-primary" th:text="#{ui.add.standard.guest.groups}">Add standard guest
+                groups</button></form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.group}">Group</th>
+                        <th th:text="#{ui.households}">Households</th>
+                        <th th:text="#{ui.people.invited}">People invited</th>
+                        <th th:text="#{ui.attended}">Attended</th>
+                        <th th:text="#{ui.settings}">Settings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g:${groups}">
+                        <td><strong
+                                th:text="${#locale.language=='km' and g.name_km!=null ? g.name_km : g.name}"></strong>
+                            <p th:text="${g.description}"></p><small th:if="${g.archived}"
+                                th:text="#{ui.archived}">Archived</small>
+                        </td>
+                        <td th:text="${g.households}"></td>
+                        <td th:text="${g.invited}"></td>
+                        <td th:text="${g.attended}"></td>
+                        <td>
+                            <details th:if="${manager and editable}">
+                                <summary th:text="#{ui.edit.group}">Edit group</summary>
+                                <form method="post"
+                                    th:action="@{/events/{e}/groups/{id}/settings(e=${event.id},id=${g.id})}"><label
+                                        class="field"><span th:text="#{ui.description}">Description</span><input
+                                            class="form-control" name="description" maxlength="240"
+                                            th:value="${g.description}"></label><label class="field"><span
+                                            th:text="#{ui.khmer.group.name}">Khmer group name</span><input
+                                            class="form-control" name="nameKm" maxlength="120"
+                                            th:value="${g.name_km}"></label><label class="field"><span
+                                            th:text="#{ui.display.order}">Display order</span><input
+                                            class="form-control" type="number" name="displayOrder" min="0" max="10000"
+                                            th:value="${g.display_order}"></label>
+                                    <label class="field"><span th:text="#{ui.side}">Side</span><select
+                                            class="form-select" name="side">
+                                            <option value="" th:text="#{ui.all.sides}">All sides</option>
+                                            <option th:each="s:${ {'BRIDE','GROOM','SHARED'} }"
+                                                th:text="${@uiText.code(s,#locale)}" th:selected="${s==g.side}"
+                                                th:value="${s}"></option>
+                                        </select></label><label><input type="checkbox" name="archived"
+                                            th:checked="${g.archived}"> <span th:text="#{ui.archive.group}">Archive
+                                            group</span></label><button class="btn btn-primary"
+                                        th:text="#{ui.save}">Save</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.relationship.labels}">Relationship labels</h2>
+        <ul>
+            <li th:each="r:${relationships}" th:text="${r.label}"></li>
+        </ul>
+        <form th:if="${manager and editable}" method="post" class="inline-form"
+            th:action="@{/events/{e}/relationships(e=${event.id})}"><label class="field"><span
+                    th:text="#{ui.new.relationship}">New relationship</span><input class="form-control" name="label"
+                    maxlength="100" required></label><button class="btn btn-primary"
+                th:text="#{ui.add.relationship}">Add relationship</button></form>
+    </section>
+
+    <section class="panel mt-3" th:if="${groupFinances != null}">
+        <h2 th:text="#{ui.net.gifts.by.group.at.receipt}">Net gifts by group at receipt</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th th:text="#{ui.primary.group}">Primary group</th>
+                    <th>USD</th>
+                    <th>KHR</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="g:${groupFinances}">
+                    <td th:text="${g.name ?: #messages.msg('ui.unassigned')}"></td>
+                    <td th:text="${g.usd ?: 0}"></td>
+                    <td th:text="${g.khr ?: 0}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+</html>

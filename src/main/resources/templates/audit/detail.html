@@ -1,0 +1,11 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{audit.record}, ~{::main})}">
+<main><a th:href="@{${back}}" th:text="#{audit.back}"></a><h1 th:text="#{audit.record}"></h1>
+<dl class="panel"><th:block th:each="field : ${auditFields}">
+<dt th:text="${#messages.msg('audit.field.'+field.name)}"></dt><dd th:text="${field.value ?: #messages.msg('audit.unknown')}"></dd>
+</th:block></dl>
+<section class="panel" th:if="${entry.canSeeValues}"><h2 th:text="#{audit.before}"></h2>
+<p th:if="${entry.prior.empty}" th:text="#{audit.unknown}"></p>
+<dl><th:block th:each="r : ${entry.prior}"><dt th:text="${@uiText.code(r.key,#locale)}"></dt><dd th:text="${r.value ?: #messages.msg('audit.unknown')}"></dd></th:block></dl>
+<h2 th:text="#{audit.after}"></h2><p th:if="${entry.next.empty}" th:text="#{audit.unknown}"></p>
+<dl><th:block th:each="r : ${entry.next}"><dt th:text="${@uiText.code(r.key,#locale)}"></dt><dd th:text="${r.value ?: #messages.msg('audit.unknown')}"></dd></th:block></dl>
+<h2 th:text="#{ui.reason}"></h2><p th:text="${entry.change_reason ?: #messages.msg('audit.unknown')}"></p></section></main></html>

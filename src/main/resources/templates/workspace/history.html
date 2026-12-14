@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.private.family.history}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
+            <h1 th:text="#{ui.private.family.history}">Private family history</h1>
+            <p th:text="#{ui.keep.voluntary.outgoing.gifts.and.entries.transcribed.from.earlier.gift}">Keep voluntary
+                outgoing gifts and entries transcribed from earlier gift books.</p>
+        </div>
+    </div>
+    <section class="panel">
+        <h2 th:text="#{ui.gift.history}">Gift history</h2>
+        <form method="get" class="form-grid"><label class="field"><span th:text="#{ui.contact.or.occasion}">Contact or
+                    occasion</span><input class="form-control" type="search" name="q" th:value="${q}"></label><label
+                class="field"><span th:text="#{ui.record}"></span><select class="form-select" name="direction">
+                    <option value="ALL" th:selected="${filter.direction=='ALL'}"
+                        th:text="${@uiText.code('ALL',#locale)}"></option>
+                    <option value="OUTGOING" th:selected="${filter.direction=='OUTGOING'}"
+                        th:text="${@uiText.code('OUTGOING',#locale)}"></option>
+                    <option value="HISTORICAL" th:selected="${filter.direction=='HISTORICAL'}"
+                        th:text="${@uiText.code('HISTORICAL',#locale)}"></option>
+                </select></label><label class="field"><span th:text="#{ui.method}"></span><select class="form-select"
+                    name="method">
+                    <option value="ALL" th:selected="${filter.method=='ALL'}" th:text="${@uiText.code('ALL',#locale)}">
+                    </option>
+                    <option value="CASH" th:selected="${filter.method=='CASH'}"
+                        th:text="${@uiText.code('CASH',#locale)}"></option>
+                    <option value="BANK" th:selected="${filter.method=='BANK'}"
+                        th:text="${@uiText.code('BANK',#locale)}"></option>
+                    <option value="QR" th:selected="${filter.method=='QR'}" th:text="${@uiText.code('QR',#locale)}">
+                    </option>
+                    <option value="UNKNOWN" th:selected="${filter.method=='UNKNOWN'}"
+                        th:text="${@uiText.code('UNKNOWN',#locale)}"></option>
+                </select></label><label class="field"><span th:text="#{ui.currency}"></span><select class="form-select"
+                    name="currency">
+                    <option value="ALL" th:selected="${filter.currency=='ALL'}"
+                        th:text="${@uiText.code('ALL',#locale)}"></option>
+                    <option value="USD" th:selected="${filter.currency=='USD'}"
+                        th:text="${@uiText.code('USD',#locale)}"></option>
+                    <option value="KHR" th:selected="${filter.currency=='KHR'}"
+                        th:text="${@uiText.code('KHR',#locale)}"></option>
+                </select></label><label class="field"><span th:text="#{ui.ceremony.type}"></span><select name="type"
+                    class="form-select">
+                    <option value="" th:text="#{ui.none}"></option>
+                    <option th:each="t : ${types}" th:text="${#locale.language=='km' ? t.name_km : t.name_en}"
+                        th:value="${t.code}" th:selected="${t.code==filter.type}"></option>
+                </select></label><label class="field"><span th:text="#{ui.contact}"></span><select name="person"
+                    class="form-select">
+                    <option value="" th:text="#{code.all}"></option>
+                    <option th:each="c : ${contacts}" th:text="${c.name}" th:value="${c.id}"
+                        th:selected="${c.id==filter.person}"></option>
+                </select></label><label class="field"><span th:text="#{dash.from.date}"></span><input
+                    class="form-control" type="date" name="start" th:value="${filter.start}"></label><label
+                class="field"><span th:text="#{dash.through.date}"></span><input class="form-control" type="date"
+                    name="end" th:value="${filter.end}"></label><label class="field"><span
+                    th:text="#{ui.year}"></span><input class="form-control" type="number" name="year"
+                    th:value="${filter.year}"></label><button class="btn btn-outline-primary"
+                th:formaction="@{/workspaces/{id}/history/export(id=${space.id})}"
+                th:text="#{ui.download.xlsx}"></button><button class="btn btn-outline-secondary"
+                th:text="#{ui.search}">Search</button></form>
+        <p th:if="${#lists.isEmpty(entries)}" th:text="#{ui.no.matching.entries}">No matching entries.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(entries)}">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.date}">Date</th>
+                        <th th:text="#{ui.contact.occasion}">Contact &amp; occasion</th>
+                        <th th:text="#{ui.record}">Record</th>
+                        <th th:text="#{ui.original.amount}">Original amount</th>
+                        <th th:text="#{ui.source}">Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${entries}">
+                        <td th:text="${e.gift_date}"></td>
+                        <td><span th:text="${e.name}"></span> · <span th:text="${e.occasion}"></span></td>
+                        <td
+                            th:text="${e.direction=='HISTORICAL'?#messages.msg('ui.historical.unverified'):#messages.msg('ui.outgoing')}">
+                        </td>
+                        <td th:text="${e.currency+' '+e.amount}"></td>
+                        <td><span th:text="${e.provenance}"></span>
+                            <p th:if="${e.archived}"
+                                th:text="${#messages.msg('ui.archived.077489') + ' '+e.archive_reason}"></p>
+                            <a th:href="@{/workspaces/{id}/history/entries/{k}/versions(id=${space.id},k=${e.id})}"
+                                th:text="#{family.versions}"></a> <span th:text="${e.private_note}"></span>
+                            <details th:if="${!e.archived and !space.archived and e.recorded_by==actor}">
+                                <summary th:text="#{ui.correct.or.archive}">Correct or archive</summary>
+                                <form method="post"
+                                    th:action="@{/workspaces/{id}/history/entries/{key}/revise(id=${space.id},key=${e.id})}">
+                                    <div class="form-grid"><label class="field"><span
+                                                th:text="#{ui.contact}">Contact</span><select name="contact"
+                                                class="form-select">
+                                                <option th:each="c : ${contacts}" th:value="${c.id}"
+                                                    th:selected="${c.id==e.contact_id}" th:text="${c.name}"></option>
+                                            </select></label>
+                                        <label class="field"><span th:text="#{ui.record}">Record</span><select
+                                                class="form-select" name="direction">
+                                                <option value="HISTORICAL" th:selected="${e.direction=='HISTORICAL'}"
+                                                    th:text="#{ui.historical.incoming.unverified}">Historical incoming ·
+                                                    unverified</option>
+                                                <option value="OUTGOING" th:selected="${e.direction=='OUTGOING'}"
+                                                    th:text="#{ui.outgoing.gift}">Outgoing gift</option>
+                                            </select></label><label class="field"><span
+                                                th:text="#{ui.occasion}">Occasion</span><input class="form-control"
+                                                type="text" name="occasion" th:value="${e.occasion}"
+                                                required></label><label class="field"><span
+                                                th:text="#{ui.date}">Date</span><input class="form-control" type="date"
+                                                name="date" th:value="${e.gift_date}" required></label><label
+                                            class="field"><span th:text="#{ui.currency}">Currency</span><select
+                                                class="form-select" name="currency">
+                                                <option value="USD" th:selected="${e.currency=='USD'}">USD</option>
+                                                <option value="KHR" th:selected="${e.currency=='KHR'}">KHR</option>
+                                            </select></label><label class="field"><span
+                                                th:text="#{ui.original.amount}">Original amount</span><input
+                                                class="form-control" type="number" name="amount" th:value="${e.amount}"
+                                                step="any" min="0.01" required></label>
+                                        <label class="field"><span th:text="#{ui.method}">Method</span><select
+                                                class="form-select" name="method">
+                                                <option value="CASH" th:selected="${e.method=='CASH'}"
+                                                    th:text="#{code.cash}">CASH</option>
+                                                <option value="BANK" th:selected="${e.method=='BANK'}"
+                                                    th:text="#{code.bank}">BANK</option>
+                                                <option value="QR" th:selected="${e.method=='QR'}">QR</option>
+                                                <option value="UNKNOWN" th:selected="${e.method=='UNKNOWN'}"
+                                                    th:text="#{code.unknown}">UNKNOWN</option>
+                                            </select></label><label class="field"><span
+                                                th:text="#{ui.source.or.note}">Source or note</span><input
+                                                class="form-control" type="text" name="provenance"
+                                                th:value="${e.provenance}" required></label><label class="field"><span
+                                                th:text="#{ui.ceremony.type}"></span><select name="ceremony"
+                                                class="form-select">
+                                                <option value="" th:text="#{ui.none}"></option>
+                                                <option th:each="t : ${types}"
+                                                    th:text="${#locale.language=='km' ? t.name_km : t.name_en}"
+                                                    th:value="${t.code}" th:selected="${t.code==e.ceremony_code}">
+                                                </option>
+                                            </select></label><label class="field"><span
+                                                th:text="#{ui.private.notes}"></span><input class="form-control"
+                                                name="notes" th:value="${e.private_note}" maxlength="500"></label>
+                                    </div><label class="field"><span th:text="#{ui.reason}">Reason</span><input
+                                            name="reason" class="form-control" required></label><button
+                                        class="btn btn-outline-primary" th:text="#{ui.save.correction}">Save
+                                        correction</button>
+                                </form>
+                                <form method="post" th:action="@{/workspaces/{id}/history/archive(id=${space.id})}">
+                                    <input type="hidden" name="entry" th:value="${e.id}"><label class="field"><span
+                                            th:text="#{ui.reason}">Reason</span><input class="form-control" type="text"
+                                            name="reason" required></label><button class="btn btn-outline-secondary"
+                                        th:text="#{ui.archive.entry}">Archive entry</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a th:if="${page>1}"
+            th:href="@{''(q=${q},person=${filter.person},method=${filter.method},year=${filter.year},type=${filter.type},start=${filter.start},end=${filter.end},direction=${filter.direction},currency=${filter.currency},page=${page-1})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{''(q=${q},person=${filter.person},method=${filter.method},year=${filter.year},type=${filter.type},start=${filter.start},end=${filter.end},direction=${filter.direction},currency=${filter.currency},page=${page+1})}"
+            th:text="#{ui.next}">Next</a>
+        <p th:each="t : ${totals}" th:text="${t.direction+' · '+t.currency+' '+t.total}"></p>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{sweep.contacts}">Private contacts</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.name}"></th>
+                        <th th:text="#{ui.khmer.name}"></th>
+                        <th th:text="#{ui.phone}"></th>
+                        <th th:text="#{ui.relationship}"></th>
+                        <th th:text="#{ui.private.notes}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${contactDirectory}">
+                        <td><a th:href="@{/workspaces/{id}/history(id=${space.id},person=${c.id})}"
+                                th:text="${c.name}"></a><small th:if="${c.canonical !=null}"
+                                th:text="${c.canonical}"></small></td>
+                        <td th:text="${c.khmer_name}"></td>
+                        <td th:text="${c.phone}"></td>
+                        <td th:text="${c.relationship}"></td>
+                        <td th:text="${c.notes}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel mt-3" th:unless="${space.archived}">
+        <h2 th:text="#{ui.add.a.family.contact}">Add a family contact</h2>
+        <form method="post" th:action="@{/workspaces/{id}/history/contacts(id=${space.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.name}">Name</span><input
+                        class="form-control" type="text" name="name" required></label><label class="field"><span
+                        th:text="#{ui.khmer.name}">Khmer name</span><input class="form-control" type="text"
+                        name="khmerName"></label><label class="field"><span th:text="#{ui.phone}">Phone</span><input
+                        class="form-control" type="tel" name="phone"></label><label class="field"><span
+                        th:text="#{ui.relationship}">Relationship</span><input class="form-control" type="text"
+                        name="relationship"></label><label class="field"><span th:text="#{ui.private.notes}">Private
+                        notes</span><input class="form-control" type="text" name="notes"></label></div><button
+                class="btn btn-primary mt-3" th:text="#{ui.add.contact}">Add contact</button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${!space.archived and !#lists.isEmpty(contacts)}">
+        <h2 th:text="#{ui.record.a.gift}">Record a gift</h2>
+        <form method="post" th:action="@{/workspaces/{id}/history/entries(id=${space.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.contact}">Contact</span><select
+                        name="contact" class="form-select">
+                        <option th:each="c : ${contacts}" th:value="${c.id}" th:text="${c.name}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.record}">Record</span><select class="form-select"
+                        name="direction">
+                        <option value="HISTORICAL" th:text="#{ui.historical.incoming.unverified}">Historical incoming ·
+                            unverified</option>
+                        <option value="OUTGOING" th:text="#{ui.outgoing.gift}">Outgoing gift</option>
+                    </select></label><label class="field"><span th:text="#{ui.occasion}">Occasion</span><input
+                        class="form-control" type="text" name="occasion" required></label><label class="field"><span
+                        th:text="#{ui.date}">Date</span><input class="form-control" type="date" name="date"
+                        required></label><label class="field"><span th:text="#{ui.currency}">Currency</span><select
+                        class="form-select" name="currency">
+                        <option value="USD">USD</option>
+                        <option value="KHR">KHR</option>
+                    </select></label><label class="field"><span th:text="#{ui.original.amount}">Original
+                        amount</span><input class="form-control" type="number" name="amount" step="any" min="0.01"
+                        required></label>
+                <label class="field"><span th:text="#{ui.method}">Method</span><select class="form-select"
+                        name="method">
+                        <option value="CASH" th:text="#{code.cash}">CASH</option>
+                        <option value="BANK" th:text="#{code.bank}">BANK</option>
+                        <option value="QR">QR</option>
+                        <option value="UNKNOWN" th:text="#{code.unknown}">UNKNOWN</option>
+                    </select></label><label class="field"><span th:text="#{ui.source.or.note}">Source or
+                        note</span><input class="form-control" type="text" name="provenance" required></label><label
+                    class="field"><span th:text="#{ui.ceremony.type}"></span><select name="ceremony"
+                        class="form-select">
+                        <option value="" th:text="#{ui.none}"></option>
+                        <option th:each="t : ${types}" th:text="${#locale.language=='km' ? t.name_km : t.name_en}"
+                            th:value="${t.code}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.private.notes}"></span><input
+                        class="form-control" name="notes" maxlength="500"></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.save.gift.record}">Save gift record</button>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.confirmed.incoming.gifts.from.linked.guests}">Confirmed incoming gifts from linked guests</h2>
+        <p th:if="${#lists.isEmpty(linked)}" th:text="#{ui.no.linked.gifts.from.completed.events.you.can.view}">No
+            linked gifts from completed events you can view.</p>
+        <p th:each="g : ${linked}"
+            th:text="${g.event_date+' · '+g.occasion+' · '+g.name+' · '+g.currency+' '+g.amount}"></p>
+        <details th:if="${!space.archived and !#lists.isEmpty(contacts)}">
+            <summary th:text="#{ui.link.an.event.guest}">Link an event guest</summary>
+            <form method="post" th:action="@{/workspaces/{id}/history/link(id=${space.id})}">
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{ui.family.contact}">Family contact</span><select
+                            name="contact" class="form-select">
+                            <option th:each="c : ${contacts}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select></label>
+                    <label class="field"><span th:text="#{ui.event.number}">Event number</span><input required
+                            class="form-control" type="number" min="1" name="event"></label><label class="field"><span
+                            th:text="#{ui.guest.number}">Guest number</span><input required class="form-control"
+                            type="number" min="1" name="guest"></label>
+                </div><button class="btn btn-primary" th:text="#{ui.confirm.guest.link}">Confirm guest link</button>
+            </form>
+        </details>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.export.family.records}">Export family records</h2>
+        <form method="get" class="form-grid" th:action="@{/workspaces/{id}/history/export(id=${space.id})}">
+            <label class="field"><span th:text="#{ui.direction}">Direction</span><select name="direction"
+                    class="form-select">
+                    <option value="ALL" th:text="#{code.all}">ALL</option>
+                    <option value="HISTORICAL" th:text="#{code.historical}">HISTORICAL</option>
+                    <option value="OUTGOING" th:text="#{code.outgoing}">OUTGOING</option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.currency}">Currency</span><select name="currency"
+                    class="form-select">
+                    <option value="ALL" th:text="#{code.all}">ALL</option>
+                    <option>USD</option>
+                    <option>KHR</option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.year}">Year</span><input name="year" type="number"
+                    class="form-control"></label><button class="btn btn-outline-primary"
+                th:text="#{ui.download.xlsx}">Download XLSX</button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${!space.archived and !#lists.isEmpty(contacts)}">
+        <h2 th:text="#{ui.import.a.family.book}">Import a family book</h2>
+        <p th:text="#{ui.upload.utf.8.csv.or.a.single.sheet.xlsx.with}">Upload UTF-8 CSV or a single-sheet XLSX with
+            this header.</p>
+        <code>contact,direction,occasion,date,currency,amount,method,source</code>
+        <p th:text="#{ui.use.a.contact.number.historical.or.outgoing.an.iso.date}">Use a contact number, HISTORICAL or
+            OUTGOING, an ISO date, USD or KHR and CASH, BANK, QR or UNKNOWN.</p>
+        <details>
+            <summary th:text="#{ui.contact.numbers}">Contact numbers</summary>
+            <p th:each="c : ${contacts}" th:text="${c.id+' · '+c.name}"></p>
+        </details>
+        <form method="post" enctype="multipart/form-data"
+            th:action="@{/workspaces/{id}/history/import(id=${space.id})}"><label class="field"><span
+                    th:text="#{ui.family.records.file}">Family records file</span><input name="file" type="file"
+                    class="form-control" accept=".csv,.xlsx" required></label><button class="btn btn-outline-primary"
+                th:text="#{ui.import.records}">Import records</button></form>
+    </section>
+    <section class="panel mt-3" th:if="${!space.archived and !#lists.isEmpty(contacts)}">
+        <h2 th:text="#{ui.upcoming.ceremony.reminder}">Upcoming ceremony reminder</h2>
+        <form method="post" th:action="@{/workspaces/{id}/history/reminders(id=${space.id})}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.contact}">Contact</span><select name="contact"
+                        class="form-select">
+                        <option th:each="c : ${contacts}" th:text="${c.name}" th:value="${c.id}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.occasion}">Occasion</span><input name="occasion" required
+                        class="form-control"></label><label class="field"><span th:text="#{ui.remind.me.on}">Remind me
+                        on</span><input name="day" required type="date" class="form-control"></label>
+            </div><button class="btn btn-primary" th:text="#{ui.add.personal.reminder}">Add personal reminder</button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${!space.archived and #lists.size(contacts)>1}">
+        <h2 th:text="#{ui.link.duplicate.contacts}">Link duplicate contacts</h2>
+        <p th:text="#{ui.group.records.under.one.display.name.you.can.separate.these}">Group records under one display
+            name. You can separate these contacts again.</p>
+        <form method="post" th:action="@{/workspaces/{id}/history/contacts/link(id=${space.id})}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.alias}">Alias</span><select name="alias" class="form-select">
+                        <option th:each="c : ${contacts}" th:text="${c.name}" th:value="${c.id}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.display.contact}">Display contact</span><select
+                        name="canonical" class="form-select">
+                        <option th:each="c : ${contacts}" th:text="${c.name}" th:value="${c.id}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.reason}">Reason</span><input name="reason"
+                        required class="form-control"></label>
+            </div><button class="btn btn-outline-primary" th:text="#{ui.confirm.link}">Confirm link</button>
+        </form>
+        <form th:each="a : ${aliases}" method="post"
+            th:action="@{/workspaces/{id}/history/contacts/link(id=${space.id})}"><input type="hidden" name="alias"
+                th:value="${a.alias_id}"><span th:text="${a.alias+' → '+a.canonical}"></span><label class="field"><span
+                    th:text="#{ui.reason.for.separating}">Reason for separating</span><input name="reason" required
+                    class="form-control"></label><button class="btn btn-outline-secondary"
+                th:text="#{ui.separate.contacts}">Separate contacts</button></form>
+    </section>
+    <section class="panel mt-3" th:if="${!aliasHistory.isEmpty()}">
+        <h2 th:text="#{family.alias.history}"></h2>
+        <p th:each="a : ${aliasHistory}"><span th:text="${a.alias+' · '+a.canonical+' · '+a.action}"></span> · <span
+                th:text="${a.reason}"></span></p>
+    </section>
+</main>
+
+</html>

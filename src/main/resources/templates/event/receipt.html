@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.gift.receipt}, ~{::main})}">
+<main><a class="no-print" th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${receipt.gift_id})}"
+        th:text="#{ui.back.to.gift.details}">Back to gift details</a>
+    <article class="panel receipt" th:attr="data-stationery=${receipt.stationery}">
+        <h1 th:text="#{ui.gift.acknowledgment.f7fa98}">Gift acknowledgment · បង្កាន់ដៃចំណងដៃ</h1>
+        <h2 th:text="${receipt.event_name}"></h2>
+        <p th:if="${receipt.hosts_at_receipt!=null}" th:text="${receipt.hosts_at_receipt}"></p>
+        <p th:if="${receipt.receipt_code!=null}" th:text="#{settings.receipt.code(${receipt.receipt_code},${receipt.version})}"></p>
+        <p th:unless="${receipt.receipt_code!=null}"
+            th:text="#{format.receipt.version(${#strings.toString(receipt.event_id)},${#strings.toString(receipt.gift_id)},${#strings.toString(receipt.version)})}">
+        </p>
+        <strong th:if="${receipt.superseded}" th:text="#{ui.superseded.copy}">Superseded copy</strong>
+        <p th:text="${receipt.recorded_at}"></p>
+        <p th:if="${receipt.station_name_at_receipt != null}"><span th:text="#{ui.station}"></span> <span
+                th:text="${receipt.station_code_at_receipt}"></span> <span
+                th:text="${receipt.station_name_at_receipt}"></span></p>
+        <h3 th:text="${receipt.giver}"></h3>
+        <p th:text="#{format.confirmed.usd.khr(${#strings.toString(receipt.usd)},${#strings.toString(receipt.khr)})}">
+        </p>
+        <p th:if="${receipt.pending_usd > 0 or receipt.pending_khr > 0}"
+            th:text="#{format.awaiting.verification.usd.khr(${#strings.toString(receipt.pending_usd)},${#strings.toString(receipt.pending_khr)})}">
+        </p>
+        <p th:if="${receipt.items != ''}" th:text="${receipt.items}"></p>
+        <p th:text="#{ui.thank.you.for.celebrating.with.us}">សូមអរគុណ · Thank you for celebrating with us.</p>
+        <form class="no-print mb-2" method="get" th:if="${pdfAvailable}"
+            th:action="@{/events/{id}/gifts/{gift}/receipts/{version}/download(id=${event.id},gift=${receipt.gift_id},version=${receipt.version})}">
+            <label class="field"><span th:text="#{receipt.paper}">Paper size</span><select class="form-select"
+                    name="paper">
+                    <option>A4</option>
+                    <option>A5</option>
+                    <option value="58mm">58 mm</option>
+                    <option value="80mm">80 mm</option>
+                </select></label>
+            <button class="btn btn-primary" th:text="#{receipt.download}">Download receipt PDF</button>
+        </form>
+        <button class="btn btn-outline-primary no-print" data-print th:text="#{ui.print.pdf}">Print / PDF</button>
+    </article>
+</main>
+
+</html>

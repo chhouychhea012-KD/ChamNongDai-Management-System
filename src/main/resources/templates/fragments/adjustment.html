@@ -1,0 +1,51 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <th:block th:fragment="fields(payment,giftVersion,posting,kind,delta,evidence,attachment)">
+        <input type="hidden" name="giftVersion" th:value="${giftVersion}"><input type="hidden" name="posting"
+            th:value="${posting}">
+        <label class="field"><span th:text="#{ui.adjustment.type}">Adjustment type</span><select class="form-select"
+                name="kind">
+                <option value="CORRECTION" th:selected="${kind=='CORRECTION'}" th:text="#{ui.recording.correction}">
+                    Recording correction</option>
+                <option value="VOID" th:selected="${kind=='VOID'}" th:text="#{ui.void.full.remaining.recording.error}">
+                    Void remaining payment</option>
+                <option value="REFUND" th:selected="${kind=='REFUND'}" th:text="#{ui.request.money.return}">Return money
+                </option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.correction.direction.refund.always.decreases}">Direction</span><select
+                class="form-select" name="direction">
+                <option value="DECREASE" th:text="#{ui.decrease}">Decrease</option>
+                <option value="INCREASE" th:selected="${delta!=null and delta>0}" th:text="#{ui.increase}">Increase
+                </option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.absolute.amount.in.original.currency}">Amount</span>
+            <input class="form-control" type="number" name="amount" required min="0.01" step="0.01"
+                th:value="${delta==null ? null : (delta<0 ? -delta : delta)}"></label>
+        <label class="field"><span th:text="#{ui.reason}">Reason</span><input class="form-control" name="reason"
+                required maxlength="500"></label>
+        <label class="field"><span th:text="#{adjustment.evidence}">Supporting evidence</span><textarea
+                class="form-control" name="evidence" maxlength="500" th:text="${evidence}"></textarea></label>
+        <label class="field" th:if="${canReview and !#lists.isEmpty(paymentEvidence)}"><span
+                th:text="#{adjustment.attachment}">Payment attachment</span><select name="attachment"
+                class="form-select">
+                <option value="">—</option>
+                <option th:each="file : ${paymentEvidence}" th:if="${file.target_id==payment}" th:value="${file.id}"
+                    th:selected="${file.id==attachment}" th:text="${file.caption}"></option>
+            </select></label>
+        <a th:if="${canReview}" th:href="@{/events/{e}/files/PAYMENT/{p}(e=${event.id},p=${payment})}"
+            th:text="#{adjustment.manage.evidence}">Manage payment attachments</a>
+    </th:block>
+    <th:block th:fragment="history(a)"><small class="d-block" th:if="${a.target_gift_version!=null}"
+            th:text="#{adjustment.target(${a.target_gift_version},${a.target_posting},${a.target_net},${a.currency})}"></small>
+        <small class="d-block" th:if="${a.replaces_id!=null}"
+            th:text="#{adjustment.replaces(${a.replaces_id})}"></small>
+        <small class="d-block" th:if="${a.evidence_note!=null}" th:text="${a.evidence_note}"></small>
+        <a th:if="${canReview and a.evidence_image!=null}"
+            th:href="@{/events/{e}/files/image/{i}(e=${event.id},i=${a.evidence_image})}"
+            th:text="#{adjustment.attachment}">Payment attachment</a>
+    </th:block>
+</body>
+
+</html>

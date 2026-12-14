@@ -1,0 +1,12 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.master},~{::main})}"><main>
+<h1 th:text="#{settings.master}"></h1><section class="panel"><p th:text="#{settings.preset.help}"></p>
+<form method="post" th:action="@{/admin/master-data}" class="form-grid">
+<label class="field"><span th:text="#{settings.kind}"></span><select class="form-select" name="kind"><option th:each="k:${ {'GROUP','RELATION','ITEM','EXPENSE','METHOD','CURRENCY'} }" th:value="${k}" th:text="${#messages.msg('settings.kind.'+k)}"></option></select></label>
+<label class="field"><span th:text="#{settings.code}"></span><input name="code" class="form-control" maxlength="32" pattern="[A-Z][A-Z0-9_]{0,31}" required></label>
+<label class="field"><span lang="en">English</span><input class="form-control" name="en" maxlength="80" required></label>
+<label class="field"><span lang="km">ខ្មែរ</span><input class="form-control" name="km" maxlength="80" required></label>
+<label><input type="checkbox" name="active" value="true" checked> <span th:text="#{settings.active}"></span></label><button class="btn btn-primary" th:text="#{ui.save}"></button></form></section>
+<section class="panel"><div class="table-responsive"><table class="table"><thead><tr><th th:text="#{settings.kind}"></th><th th:text="#{settings.code}"></th><th lang="en">English</th><th lang="km">ខ្មែរ</th><th th:text="#{settings.active}"></th></tr></thead><tbody>
+<tr th:each="p:${presets}"><td th:text="${#messages.msg('settings.kind.'+p.kind)}"></td><td th:text="${p.code}"></td><td th:text="${p.name_en}"></td><td th:text="${p.name_km}"></td><td th:text="${p.active ? '✓':'—'}"></td></tr></tbody></table></div></section>
+<section class="panel"><h2 th:text="#{settings.changes}"></h2><ul><li th:each="r:${revisions}"><span th:text="${r.effective_at+' · '+r.display_name+' · '+r.code}"></span>
+ <code th:text="${r.before_value ?: '—'}"></code> → <code th:text="${r.after_value}"></code></li></ul></section></main></html>

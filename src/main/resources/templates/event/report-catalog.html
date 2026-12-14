@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{catalog.title}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/events/{e}/reports(e=${event.id})}" th:text="${event.name}"></a>
+            <h1 th:text="#{catalog.title}"></h1>
+        </div>
+    </div>
+    <nav class="d-flex flex-wrap gap-3 mb-3">
+        <a th:href="@{/events/{e}/analytics(e=${event.id})}" th:text="#{ui.event.analytics}"></a>
+        <a th:href="@{/events/{e}/gifts(e=${event.id})}" th:text="#{ui.gift.book}"></a>
+        <a th:href="@{/events/{e}/approvals(e=${event.id})}" th:text="#{ui.approvals}"></a>
+        <a th:href="@{/events/{e}/audit(e=${event.id})}" th:text="#{ui.event.audit}"></a>
+        <a th:if="${event.history_space!=null}" th:href="@{/workspaces/{w}/history(w=${event.history_space})}"
+            th:text="#{catalog.family}"></a>
+    </nav>
+    <section class="panel">
+        <form method="get" class="form-grid" th:action="@{/events/{e}/reports/catalog(e=${event.id})}"><label
+                class="field"><span th:text="#{catalog.select}"></span><select class="form-select" name="report">
+                    <option th:each="r : ${options}" th:selected="${r==report}" th:value="${r}"
+                        th:text="${#messages.msg('catalog.'+r.name())}"></option>
+                </select></label><button class="btn btn-primary" th:text="#{ui.filter}"></button></form>
+        <h2 class="mt-3" th:text="${#messages.msg('catalog.'+report.name())}"></h2><a
+            th:href="@{/events/{e}/reports/catalog/workbook(e=${event.id},report=${report})}"
+            th:text="#{ui.download.xlsx}"></a>
+        <p th:if="${rows.isEmpty()}" th:text="#{ui.no.records.yet}"></p>
+        <div class="table-responsive" th:if="${!rows.isEmpty()}">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:each="c : ${columns}" th:text="${@uiText.code(c.toUpperCase(),#locale)}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:each="c : ${columns}" th:text="${r[c]}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a th:if="${page>1}" th:href="@{/events/{e}/reports/catalog(e=${event.id},report=${report},page=${page-1})}"
+            th:text="#{ui.previous}"></a> <a th:if="${hasNext}"
+            th:href="@{/events/{e}/reports/catalog(e=${event.id},report=${report},page=${page+1})}"
+            th:text="#{ui.next}"></a>
+    </section>
+</main>
+
+</html>

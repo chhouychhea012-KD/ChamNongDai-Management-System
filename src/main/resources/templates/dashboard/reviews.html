@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{review.inbox}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/dashboard}" th:text="#{ui.events}"></a>
+            <h1 th:text="#{review.inbox}"></h1>
+        </div>
+    </div>
+    <form class="panel form-grid" method="get" th:action="@{/reviews}"><label class="field"><span
+                th:text="#{ui.status}"></span><select class="form-select" name="mode">
+                <option value="ELIGIBLE" th:selected="${mode=='ELIGIBLE'}" th:text="#{review.eligible}"></option>
+                <option value="MINE" th:selected="${mode=='MINE'}" th:text="#{review.mine}"></option>
+                <option value="DECIDED" th:selected="${mode=='DECIDED'}" th:text="#{review.decided}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.events}"></span><select class="form-select" name="event">
+                <option value="" th:text="#{code.all}"></option>
+                <option th:each="e : ${eventOptions}" th:value="${e.id}" th:selected="${e.id==filterEvent}"
+                    th:text="${e.name}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{review.type}"></span><select class="form-select" name="type">
+                <option value="" th:text="#{code.all}"></option>
+                <option th:each="t : ${types}" th:value="${t}" th:selected="${t==type}"
+                    th:text="${@uiText.code(t,#locale)}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{dash.from.date}"></span><input type="date" class="form-control"
+                name="start" th:value="${start}"></label><label class="field"><span
+                th:text="#{dash.through.date}"></span><input type="date" class="form-control" name="end"
+                th:value="${end}"></label><button class="btn btn-primary" th:text="#{ui.filter}"></button>
+    </form>
+    <section class="panel mt-3">
+        <h2><span th:text="#{review.requests}"></span> · <span th:text="${total}"></span></h2>
+        <p th:if="${records.isEmpty()}" th:text="#{ui.no.records.yet}"></p>
+        <ul>
+            <li th:each="r : ${records}"><strong th:text="${r.name}"></strong> · <span
+                    th:text="${@uiText.code(r.type,#locale)}"></span> #<span th:text="${r.id}"></span> · <span
+                    th:text="${@uiText.code(r.state,#locale)}"></span> · <span th:text="${r.opened}"></span> <a
+                    th:if="${r.role=='OWNER' or r.role=='MANAGER' or r.role=='FINANCE' or r.route=='/paper-intake'}"
+                    th:href="@{${'/events/'+r.event_id+r.route}}" th:text="#{review.open}"></a> <a
+                    th:href="@{/reviews/{e}/{t}/{id}(e=${r.event_id},t=${r.type},id=${r.id})}"
+                    th:text="#{review.details}"></a> <small th:if="${r.state=='PENDING'}"
+                    th:text="#{review.age(${r.age_days})}"></small></li>
+        </ul>
+        <nav>
+            <a th:if="${page>1}"
+                th:href="@{/reviews(mode=${mode},event=${filterEvent},type=${type},start=${start},end=${end},page=${page-1})}"
+                th:text="#{ui.previous}"></a>
+            <a th:if="${page*40.0 lt total}"
+                th:href="@{/reviews(mode=${mode},event=${filterEvent},type=${type},start=${start},end=${end},page=${page+1})}"
+                th:text="#{ui.next}"></a>
+        </nav>
+    </section>
+</main>
+
+</html>

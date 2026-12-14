@@ -1,0 +1,30 @@
+<fieldset xmlns:th="http://www.thymeleaf.org" th:fragment="line(line)" data-payment-line
+    class="border rounded p-3 mb-2">
+    <legend class="fs-6" th:text="#{capture.extra.line}">Additional digital payment</legend>
+    <div class="form-grid">
+        <label class="field"><span th:text="#{ui.method}"></span><select name="lineMethod" class="form-select" required>
+                <option th:if="${captureStation==null or captureStation.bank_allowed}" value="BANK"
+                    th:selected="${line?.method=='BANK'}" th:text="#{ui.bank.transfer}"></option>
+                <option th:if="${captureStation==null or captureStation.qr_allowed}" value="QR"
+                    th:selected="${line?.method=='QR'}">QR</option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.currency}"></span><select name="lineCurrency" class="form-select"
+                required>
+                <option th:if="${event.accept_usd}" value="USD" th:selected="${line?.currency=='USD'}">USD</option>
+                <option th:if="${event.accept_khr}" value="KHR" th:selected="${line?.currency=='KHR'}">KHR</option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.amount}"></span><input type="number" class="form-control" min="0.01"
+                step="0.01" name="lineAmount" required th:value="${line?.amount}"></label>
+        <label class="field"><span th:text="#{capture.extra.account}"></span><select name="lineAccount"
+                class="form-select" required>
+                <option value="">—</option>
+                <option th:each="a : ${receivingAccounts}" th:value="${a.id}" th:attr="data-currency=${a.currency}"
+                    th:selected="${line!=null and #strings.toString(a.id)==line.account}"
+                    th:text="|${a.currency} · ${a.bank_name} ••••${a.account_suffix}|"></option>
+            </select></label>
+        <label class="field"><span th:text="#{capture.extra.reference}"></span><input class="form-control"
+                name="lineReference" maxlength="160" required th:value="${line?.reference}"></label>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-remove-line
+        th:text="#{ui.remove}"></button>
+</fieldset>

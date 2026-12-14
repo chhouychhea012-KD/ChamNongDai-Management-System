@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.plan.preview}, ~{::main})}">
+<main>
+    <section class="panel reading-page"><a th:href="@{/workspaces/{id}/billing(id=${spaceId})}"
+            th:text="#{ui.workspace.billing}">Workspace billing</a>
+        <h1 th:text="#{format.plan(${#strings.toString(quote.code)})}"></h1>
+        <p th:text="${quote.details}"></p>
+        <p
+            th:text="#{format.plan.price(${#strings.toString(quote.currency)},${#strings.toString(quote.price)},${#strings.toString(quote.period)})}">
+        </p>
+        <p th:if="${!quote.promotion.isEmpty()}" th:text="#{format.promotion(${#strings.toString(quote.promotion)})}">
+        </p><strong
+            th:text="#{format.total(${#strings.toString(quote.currency)},${#strings.toString(quote.total)})}"></strong>
+        <p
+            th:text="#{format.up.to.open.events.guests.per.event.event.staff.and(${#strings.toString(quote.events)},${#strings.toString(quote.guests)},${#strings.toString(quote.staff)},${#strings.toString(quote.exports)})}">
+        </p>
+        <p th:text="#{ui.free.plans.start.on.confirmation.paid.plans.begin.after.independent}">Free plans start on
+            confirmation. Paid plans begin after independent verification of the exact payment. There is no automatic
+            charge, renewal or proration. A paid plan can change after its term ends.</p>
+        <section>
+            <h2 th:text="#{entitlement.options}">Optional modules</h2>
+            <p th:if="${!quote.included.isEmpty()}"><strong th:text="#{entitlement.included}">Included</strong> <span
+                    th:each="f,s : ${quote.included}"
+                    th:text="${#messages.msg('entitlement.'+f)+(s.last?'':', ')}"></span></p>
+            <p th:if="${!quote.excluded.isEmpty()}"><strong th:text="#{entitlement.excluded}">Unavailable for new
+                    changes</strong> <span th:each="f,s : ${quote.excluded}"
+                    th:text="${#messages.msg('entitlement.'+f)+(s.last?'':', ')}"></span></p>
+            <p th:if="${!quote.removed.isEmpty()}"><strong th:text="#{entitlement.impact}">You will lose editing access
+                    to</strong> <span th:each="f,s : ${quote.removed}"
+                    th:text="${#messages.msg('entitlement.'+f)+(s.last?'':', ')}"></span></p>
+            <p th:text="#{entitlement.history.policy}">Existing records remain readable and eligible exports remain
+                available under your normal access permissions.</p>
+        </section>
+        <p th:if="${term!=null}" th:text="#{schedule.explanation(${#strings.toString(term.ends)})}"></p>
+        <form th:if="${manual or quote.total.signum() == 0}" method="post"
+            th:action="${term==null} ? @{/workspaces/{id}/billing/subscribe(id=${spaceId})} : @{/workspaces/{id}/billing/schedule(id=${spaceId})}">
+            <input th:if="${term!=null}" type="hidden" name="effective" th:value="${term.ends}"><input
+                th:if="${term!=null}" type="hidden" name="preceding" th:value="${term.invoice}"><input type="hidden"
+                name="plan" th:value="${quote.plan}"><input type="hidden" name="requestKey"
+                th:value="${requestKey}"><input type="hidden" name="promotion" th:value="${quote.promotion}"><input
+                type="hidden" name="total" th:value="${quote.total}"><label class="field"><input type="checkbox"
+                    name="consent" value="true" required> <span
+                    th:text="#{ui.i.agree.to.the.displayed.price.term.and.limits}">I agree to the displayed price, term
+                    and limits.</span></label><button class="btn btn-primary"
+                th:text="${term==null ? #messages.msg('ui.confirm.plan') : #messages.msg('schedule.confirm')}">Confirm
+                plan</button></form>
+        <p th:unless="${manual or quote.total.signum() == 0}" th:text="#{ui.paid.checkout.is.unavailable}">Paid checkout
+            is unavailable.</p>
+        <form th:if="${term==null and quote.trialDays > 0}" method="post"
+            th:action="@{/workspaces/{id}/billing/trial(id=${spaceId})}"><input type="hidden" name="plan"
+                th:value="${quote.plan}"><input type="hidden" name="requestKey" th:value="${requestKey}"><label
+                class="field"><input name="consent" type="checkbox" value="true" required> <span
+                    th:text="#{format.start.a.free.day.trial.one.per.workspace.no.automatic(${#strings.toString(quote.trialDays)})}"></span></label><button
+                class="btn btn-outline-primary" th:text="#{ui.start.trial}">Start trial</button></form>
+    </section>
+</main>
+
+</html>

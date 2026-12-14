@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <div th:fragment="reviews">
+    <details class="panel mb-3" th:if="${role=='OWNER' and editable}">
+      <summary th:text="#{planning.review.policy}"></summary>
+      <form method="post" th:action="@{/events/{e}/planning/review-policy(e=${event.id})}">
+        <label class="field"><span th:text="#{planning.review.mode}"></span>
+          <select class="form-select" name="mode" required>
+            <option value="SINGLE" th:selected="${reviewMode=='SINGLE'}" th:text="#{planning.review.single}"></option>
+            <option value="SEQUENTIAL" th:selected="${reviewMode=='SEQUENTIAL'}"
+              th:text="#{planning.review.sequential}"></option>
+            <option value="PARALLEL" th:selected="${reviewMode=='PARALLEL'}" th:text="#{planning.review.parallel}">
+            </option>
+          </select></label>
+        <p th:text="#{planning.review.help}"></p>
+        <div class="row">
+          <div class="col-md-4" th:each="u,iteration : ${reviewStaff}">
+            <label><input type="checkbox" name="reviewer" th:value="${u.id}" th:checked="${reviewerIds.contains(u.id)}">
+              <span th:text="${u.display_name}"></span></label>
+            <label class="field"><span th:text="#{planning.review.position(${u.display_name})}"></span>
+              <input class="form-control" type="number" min="1" th:name="${'order_'+u.id}"
+                th:value="${reviewerIds.contains(u.id) ? reviewerIds.indexOf(u.id)+1 : reviewerIds.size()+iteration.count}"></label>
+          </div>
+        </div>
+        <button class="btn btn-outline-primary" th:text="#{plan.save}"></button>
+      </form>
+    </details>
+    <details class="panel mb-3" th:if="${!#lists.isEmpty(reviewHistory)}">
+      <summary th:text="#{planning.review.history}"></summary>
+      <article class="mb-3" th:each="r : ${reviewHistory}">
+        <h3 th:text="${r.label}"></h3>
+        <p><span th:text="${#messages.msg('planning.review.'+r.mode.toLowerCase())}"></span> ·
+          <span th:text="${@uiText.code(r.status,#locale)}"></span>
+        </p>
+        <ol>
+          <li th:each="step : ${r.steps}">
+            <span th:text="${step.display_name}"></span> ·
+            <span
+              th:text="${step.approved==null ? (r.status=='PENDING' ? #messages.msg('code.pending') : #messages.msg('planning.review.no.vote')) : (step.approved ? #messages.msg('code.approved') : #messages.msg('code.rejected'))}"></span>
+            <time th:if="${step.decided_at!=null}" th:text="${step.decided_at}"></time><span th:if="${step.note}"
+              th:text="${step.note}"></span>
+          </li>
+        </ol>
+        <p th:if="${r.withdrawal!=null}" th:text="${r.withdrawal}"></p>
+        <p th:if="${r.blocked}" th:text="#{planning.review.blocked}"></p>
+        <form th:if="${editable and r.blocked and (role=='OWNER' or actor==r.maker)}"
+          th:action="@{/events/{e}/planning/review-withdrawal(e=${event.id})}" method="post">
+          <input type="hidden" name="type" th:value="${r.type}"><input type="hidden" name="id"
+            th:value="${r.subjectId}">
+          <label class="field"><span th:text="#{ui.withdrawal.reason}"></span><input class="form-control" name="reason"
+              maxlength="400" required></label>
+          <button class="btn btn-outline-danger" th:text="#{ui.withdraw.request}"></button>
+        </form>
+      </article>
+    </details>
+  </div>
+</body>
+
+</html>

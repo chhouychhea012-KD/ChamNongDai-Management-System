@@ -1,0 +1,30 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.notification.preferences}, ~{::main})}">
+<main>
+    <a th:href="@{/notifications}" th:text="#{ui.notifications.6adf4a}">← Notifications</a>
+    <h1 th:text="#{ui.notification.preferences}">Notification preferences</h1>
+    <section class="panel">
+        <p th:text="#{ui.your.inbox.holds.private.event.updates.email.notifications.direct.you}">Your inbox holds
+            private event updates. Email notifications direct you to sign in.</p>
+        <p th:if="${!mailAvailable}" th:text="#{ui.email.delivery.is.unavailable.on.this.installation}">Email delivery
+            is unavailable on this installation.</p>
+        <p th:if="${!prefs.verified}" th:text="#{ui.verify.your.account.email.to.enable.email.notifications}">Verify
+            your account email to enable email notifications.</p>
+        <form method="post" th:action="@{/notifications/preferences}">
+            <label><input type="checkbox" name="email" value="true" th:checked="${prefs.email_enabled}"
+                    th:disabled="${!mailAvailable or !prefs.verified}"> <span
+                    th:text="#{ui.email.me.when.a.new.notification.arrives}">Email me when a new notification
+                    arrives</span></label>
+            <div class="form-grid"><label class="field"><span th:text="#{ui.quiet.hours.start}">Quiet hours
+                        start</span><input class="form-control" type="time" name="start"
+                        th:value="${prefs.quiet_start}"></label>
+                <label class="field"><span th:text="#{ui.quiet.hours.end}">Quiet hours end</span><input
+                        class="form-control" type="time" name="end" th:value="${prefs.quiet_end}"></label>
+            </div>
+            <button class="btn btn-primary mt-3" th:text="#{ui.save.preferences}">Save preferences</button>
+        </form>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.workspace}, ~{::main})}">
+<main>
+<p th:if="${space.access_role=='OWNER'}"><a th:href="@{/workspaces/{id}/settings(id=${space.id})}" th:text="#{settings.title}"></a></p>
+    <section th:replace="~{fragments/workspace-brand :: brand}"></section>
+    <section id="workspace-analytics" class="panel mb-3" th:if="${!analyticsEvents.isEmpty()}">
+        <h2 th:text="#{space.analytics}"></h2>
+        <form method="get" th:action="@{/workspaces/{id}(id=${space.id})}">
+            <label class="d-block" th:each="e : ${analyticsEvents}"><input type="checkbox" name="event"
+                    th:value="${e.id}" th:checked="${analyticsSelection.contains(e.id)}"> <span
+                    th:text="${e.name}"></span></label>
+            <button class="btn btn-outline-primary" th:text="#{ui.filter}"></button>
+        </form>
+        <p><span th:text="#{ui.original.usd}"></span> <strong data-total="usd"
+                th:text="${@displayFormat.number(analyticsTotals.usd,currentUser)}"></strong>
+            · <span th:text="#{ui.original.khr}"></span> <strong data-total="khr"
+                th:text="${@displayFormat.number(analyticsTotals.khr,currentUser)}"></strong>
+            · <span th:text="#{dash.confirmed.estimate}"></span> <strong data-total="equivalent"
+                th:text="${@displayFormat.number(analyticsTotals.equivalent,currentUser)}"></strong></p>
+    </section>
+    <div class="page-heading">
+        <div><a th:href="@{/workspaces}" th:text="#{ui.workspaces.8c04c6}">← Workspaces</a>
+            <h1 th:text="${space.name}"></h1>
+            <span th:text="${@uiText.code(space.access_role,#locale)}"></span> <span th:if="${space.archived}"
+                th:text="#{ui.archived}">Archived</span>
+        </div>
+        <a class="btn btn-outline-secondary" th:if="${space.access_role != 'MEMBER'}"
+            th:href="@{/workspaces/{id}/roles(id=${space.id})}" th:text="#{roles.workspace}"></a>
+        <a class="btn btn-outline-primary" th:if="${space.history_allowed}"
+            th:href="@{/workspaces/{id}/history(id=${space.id})}" th:text="#{ui.private.family.history}">Private family
+            history</a>
+    </div>
+    <p th:if="${space.access_role == 'OWNER'}"><a th:href="@{/workspaces/{id}/billing(id=${space.id})}"
+            th:text="#{ui.workspace.billing}">Workspace billing</a></p>
+    <section class="panel">
+        <h2 th:text="#{ui.your.events.here}">Your events here</h2>
+        <p th:if="${#lists.isEmpty(events)}" th:text="#{ui.you.have.no.assigned.events.in.this.workspace}">You have no
+            assigned events in this workspace.</p>
+        <p th:each="e : ${events}"><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}"></a> · <span
+                th:text="${@uiText.code(e.status,#locale)}"></span></p>
+        <a class="btn btn-primary" th:if="${!space.archived and space.access_role != 'MEMBER'}"
+            th:href="@{/events/new(workspace=${space.id})}" th:text="#{ui.new.ceremony}">New ceremony</a>
+    </section>
+    <section class="panel mt-3" th:if="${!space.archived and space.access_role != 'MEMBER'}">
+        <h2 th:text="#{ui.workspace.settings}">Workspace settings</h2>
+        <form th:action="@{/workspaces/{id}/profile(id=${space.id})}" method="post">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.name}">Name</span><input class="form-control" type="text"
+                        name="name" th:value="${space.name}" required></label><label class="field"><span
+                        th:text="#{ui.contact}">Contact</span><input class="form-control" type="text" name="contact"
+                        th:value="${space.contact}"></label>
+                <label class="field"><span th:text="#{ui.address}">Address</span><input class="form-control" type="text"
+                        name="address" th:value="${space.address}"></label>
+                <label class="field"><span th:text="#{ui.language}">Language</span><select name="locale"
+                        class="form-select">
+                        <option value="en" th:selected="${space.locale=='en'}">English</option>
+                        <option value="km" th:selected="${space.locale=='km'}">ខ្មែរ</option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.currency}">Currency</span><select name="currency"
+                        class="form-select">
+                        <option th:selected="${space.currency=='USD'}">USD</option>
+                        <option th:selected="${space.currency=='KHR'}">KHR</option>
+                    </select></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.save.settings}">Save settings</button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${space.access_role != 'MEMBER'}">
+        <h2 th:text="#{ui.members}">Members</h2>
+        <p th:if="${#lists.isEmpty(members)}" th:text="#{ui.no.additional.workspace.members}">No additional workspace
+            members.</p>
+        <div th:each="m : ${members}"><strong th:text="${m.display_name}"></strong> · <span
+                th:text="${@uiText.code(m.role,#locale)}"></span>
+            <form th:if="${space.access_role=='OWNER' and !space.archived}"
+                th:action="@{/workspaces/{id}/member(id=${space.id})}" method="post">
+                <input type="hidden" name="member" th:value="${m.user_id}"><button class="btn btn-outline-secondary"
+                    name="action" th:value="${m.family_history ? 'REVOKE_HISTORY' : 'ALLOW_HISTORY'}"
+                    th:text="${m.family_history ? #messages.msg('ui.revoke.family.history.access') : #messages.msg('ui.grant.family.history.access')}"></button>
+                <button class="btn btn-outline-secondary" name="action"
+                    th:value="${m.role=='ADMIN' ? 'MAKE_MEMBER' : 'MAKE_ADMIN'}"
+                    th:text="${m.role=='ADMIN' ? #messages.msg('work.member.to.member') : #messages.msg('work.member.to.admin')}"></button>
+                <button class="btn btn-outline-danger" name="action" value="REMOVE"
+                    th:text="#{ui.remove.workspace.membership}">Remove workspace membership</button>
+            </form>
+        </div>
+    </section>
+    <section class="panel mt-3" th:if="${space.access_role=='OWNER' and !space.archived}">
+        <h2 th:text="#{ui.invite.a.member}">Invite a member</h2>
+        <p th:text="#{ui.the.recipient.can.accept.in.workspaces.after.signing.in.with}">The recipient can accept in
+            Workspaces after signing in with the invited email. Invitations expire in seven days.</p>
+        <form th:action="@{/workspaces/{id}/invite(id=${space.id})}" method="post">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.email}">Email</span><input
+                        class="form-control" type="email" name="email" required></label><label class="field"><span
+                        th:text="#{ui.role}">Role</span><select class="form-select" name="role">
+                        <option value="MEMBER" th:text="#{code.member}">MEMBER</option>
+                        <option value="ADMIN" th:text="#{code.admin}">ADMIN</option>
+                    </select></label></div>
+            <button class="btn btn-primary mt-3" th:text="#{ui.invite.member}">Invite member</button>
+        </form>
+        <div th:if="${workspaceInviteCode!=null}" class="alert alert-info">
+            <p th:text="#{work.invitation.share}">Share this code privately with the invited recipient.</p><code
+                class="text-break" th:text="${workspaceInviteCode}"></code>
+        </div>
+        <form th:each="i : ${invites}" th:action="@{/workspaces/{id}/revoke(id=${space.id})}" method="post"><input
+                type="hidden" name="invite" th:value="${i.id}">
+            <span th:text="${i.email}"></span> <span th:if="${i.expired or i.legacy}"
+                th:text="#{work.invitation.needs.reissue}">New code required</span>
+            <button class="btn btn-outline-secondary"
+                th:formaction="@{/workspaces/{id}/invitations/{invite}/reissue(id=${space.id},invite=${i.id})}"
+                th:text="#{work.invitation.reissue}">Issue a new code</button>
+            <button class="btn btn-link" th:text="#{ui.revoke.invitation}">Revoke invitation</button>
+        </form>
+    </section>
+    <form class="mt-3" th:if="${space.access_role=='OWNER' and !space.archived and space.kind!='PERSONAL'}"
+        method="post" th:action="@{/workspaces/{id}/archive(id=${space.id})}"><button class="btn btn-outline-secondary"
+            th:text="#{ui.archive.workspace}">Archive workspace</button></form>
+    <section class="panel mt-3"
+        th:if="${!space.archived and space.kind!='PERSONAL' and space.access_role=='OWNER' and !#lists.isEmpty(members)}">
+        <h2 th:text="#{ui.transfer.workspace.ownership}">Transfer workspace ownership</h2>
+        <p th:text="#{ui.the.selected.member.has.48.hours.to.accept.you.will}">The selected member has 48 hours to
+            accept. You will become a workspace administrator.</p>
+        <form method="post" th:action="@{/workspaces/{id}/transfer(id=${space.id})}"><label class="field"><span
+                    th:text="#{ui.new.owner}">New owner</span><select name="recipient" class="form-select">
+                    <option th:each="u : ${members}" th:value="${u.user_id}" th:text="${u.display_name}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.current.password}">Current password</span><input type="password"
+                    name="password" autocomplete="current-password" class="form-control" required></label><button
+                class="btn btn-outline-primary" th:text="#{ui.request.transfer}">Request transfer</button>
+        </form>
+    </section>
+    <form class="panel mt-3" th:each="t : ${transfers}" method="post"
+        th:action="@{/workspaces/{id}/transfer/decide(id=${space.id})}">
+        <h2 th:text="#{ui.pending.ownership.transfer}">Pending ownership transfer</h2>
+        <p th:text="${t.display_name}"></p>
+        <input type="hidden" name="transfer" th:value="${t.id}"><button name="decision" value="ACCEPTED"
+            th:if="${t.recipient==actor}" class="btn btn-primary" th:text="#{ui.accept.ownership}">Accept
+            ownership</button>
+        <button name="decision" value="DECLINED" th:if="${t.recipient==actor}" class="btn btn-outline-secondary"
+            th:text="#{ui.decline}">Decline</button><button name="decision" value="REVOKED"
+            th:if="${t.recipient!=actor}" class="btn btn-outline-secondary" th:text="#{ui.revoke.request}">Revoke
+            request</button>
+    </form>
+</main>
+
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.plan.catalog}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
+    <h1 th:text="#{ui.plan.catalog}">Plan catalog</h1>
+    <section class="panel">
+        <form th:action="@{/admin/plans}" method="post"><input th:if="${draft!=null}" name="version" type="hidden"
+                th:value="${draft.id}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.plan}">Plan</span><select
+                        class="form-select" name="code">
+                        <option value="FREE" th:selected="${draft!=null and draft.code=='FREE'}" th:text="#{code.free}">
+                            FREE</option>
+                        <option value="PERSONAL" th:selected="${draft!=null and draft.code=='PERSONAL'}"
+                            th:text="#{code.personal}">PERSONAL</option>
+                        <option value="PRO" th:selected="${draft!=null and draft.code=='PRO'}" th:text="#{code.pro}">PRO
+                        </option>
+                        <option value="BUSINESS" th:selected="${draft!=null and draft.code=='BUSINESS'}"
+                            th:text="#{code.business}">BUSINESS</option>
+                    </select></label><label class="field"><span th:text="#{ui.currency}">Currency</span><select
+                        class="form-select" name="currency">
+                        <option value="USD" th:selected="${draft!=null and draft.currency=='USD'}">USD</option>
+                        <option value="KHR" th:selected="${draft!=null and draft.currency=='KHR'}">KHR</option>
+                    </select></label><label class="field"><span th:text="#{ui.price}">Price</span><input
+                        class="form-control" name="price" th:value="${draft?.price}" inputmode="decimal"
+                        required></label><label class="field"><span th:text="#{ui.period}">Period</span><select
+                        class="form-select" name="period">
+                        <option value="MONTH" th:selected="${draft!=null and draft.period=='MONTH'}"
+                            th:text="#{code.month}">MONTH</option>
+                        <option value="YEAR" th:selected="${draft!=null and draft.period=='YEAR'}"
+                            th:text="#{code.year}">YEAR</option>
+                        <option value="EVENT" th:selected="${draft!=null and draft.period=='EVENT'}"
+                            th:text="#{code.event}">EVENT</option>
+                    </select></label><label class="field"><span th:text="#{plan.limit.events}"></span><input
+                        class="form-control" name="events" th:value="${draft?.event_limit}" type="number" min="0"
+                        required></label>
+                <label class="field"><span th:text="#{plan.limit.guests}"></span><input class="form-control"
+                        name="guests" th:value="${draft?.guest_limit}" type="number" min="0" required></label>
+                <label class="field"><span th:text="#{plan.limit.staff}"></span><input class="form-control" name="staff"
+                        th:value="${draft?.staff_limit}" type="number" min="0" required></label>
+                <label class="field"><span th:text="#{plan.limit.exports}"></span><input class="form-control"
+                        name="exports" th:value="${draft?.export_limit}" type="number" min="0" required></label><label
+                    class="field"><span th:text="#{ui.trial.days.0.disables}">Trial days (0 disables)</span><input
+                        name="trialDays" class="form-control" type="number" th:value="${draft?.trial_days ?: 0}" min="0"
+                        max="365"></label><label class="field"><span
+                        th:text="#{ui.invoice.due.after.days.0.leaves.unset}">Invoice due after days (0 leaves
+                        unset)</span><input name="invoiceDays" class="form-control" type="number"
+                        th:value="${draft?.invoice_due_days ?: 0}" min="0" max="365"></label>
+            </div>
+            <fieldset class="my-3">
+                <legend th:text="#{entitlement.options}">Optional modules</legend><input type="hidden"
+                    name="configureFeatures" value="true">
+                <label class="d-block" th:each="feature : ${featureCatalog}"><input type="checkbox" name="features"
+                        th:value="${feature}" th:checked="${draft==null or draft.included.contains(feature)}"> <span
+                        th:text="${#messages.msg('entitlement.'+feature)}"></span></label>
+            </fieldset><label class="field"><span th:text="#{ui.published.features}">Published features</span><textarea
+                    class="form-control" name="details" th:text="${draft?.details}" maxlength="1200"
+                    required></textarea></label><button class="btn btn-primary" th:text="#{ui.save.draft}">Save
+                draft</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.plan.versions}">Plan versions</h2>
+        <p th:if="${plans.isEmpty()}" th:text="#{ui.no.saved.plans}">No saved plans.</p>
+        <article th:each="p : ${plans}" class="subpanel"><strong
+                th:text="#{format.v.1f9ec4(${#strings.toString(p.code)},${#strings.toString(p.id)},${#strings.toString(p.currency)},${#strings.toString(p.price)},${#strings.toString(p.period)})}"></strong>
+            <p th:text="${p.details}"></p>
+            <ul>
+                <li th:each="f : ${p.included}" th:text="${#messages.msg('entitlement.'+f)}"></li>
+            </ul>
+            <p th:if="${p.included.isEmpty()}" th:text="#{entitlement.none}"></p>
+            <form method="post" th:if="${p.retired_at == null}" th:action="@{/admin/plans/{id}/publish(id=${p.id})}">
+                <input type="hidden" name="retire" th:value="${p.published_at != null}"><button
+                    class="btn btn-outline-secondary"
+                    th:text="${p.published_at == null ? #messages.msg('ui.publish.version') : #messages.msg('ui.retire.version')}"></button>
+            </form>
+            <div th:if="${p.retired_at==null and p.published_at==null}"><a th:href="@{/admin/plans(edit=${p.id})}"
+                    th:text="#{ui.edit}"></a>
+                <form method="post" th:action="@{/admin/plans/{id}/publish(id=${p.id})}"><input type="hidden"
+                        name="retire" value="true"><button class="btn btn-outline-secondary"
+                        th:text="#{ui.retire.version}"></button></form>
+            </div><small th:if="${p.retired_at != null}" th:text="#{ui.retired}">Retired</small>
+        </article>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{ui.administration}, ~{::main})}">
+<main class="ui-pilot admin-overview">
+  <header class="page-heading">
+    <div>
+      <h1 th:text="#{ui.platform.administration}">Platform administration</h1>
+      <p th:text="#{ui.accounts.ceremonies.and.support}">Accounts, ceremonies and support</p>
+    </div>
+  </header>
+  <div class="metric-grid summary-cards">
+    <article class="metric">
+      <small th:text="#{ui.enabled.accounts}">Enabled accounts</small>
+      <strong th:text="${stats.enabled}"></strong>
+      <p th:text="#{format.accounts.total(${#strings.toString(stats.users)})}"></p>
+    </article>
+    <article class="metric">
+      <small th:text="#{ui.new.accounts}">New accounts</small>
+      <strong th:text="${stats.new_users}"></strong>
+      <p th:text="#{ui.last.7.days}">Last 7 days</p>
+    </article>
+    <article class="metric">
+      <small th:text="#{ui.workspaces}">Workspaces</small>
+      <strong th:text="${stats.workspaces}"></strong>
+      <p th:text="#{format.events(${#strings.toString(stats.weddings)})}"></p>
+    </article>
+    <article class="metric">
+      <small th:text="#{ui.open.support.requests}">Open support requests</small>
+      <strong th:text="${stats.waiting}"></strong>
+      <a th:href="@{/admin/support}" th:text="#{ui.open.inbox}">Open inbox</a>
+    </article>
+  </div>
+  <div class="overview-panels">
+    <section class="panel registration-panel" aria-labelledby="registration-title">
+      <h2 id="registration-title" th:text="#{admin.registration.trend}"></h2>
+      <p th:text="#{admin.active.subscriptions(${#strings.toString(stats.subscriptions)})}"></p>
+      <ul class="registration-chart">
+        <li th:each="day : ${registrations}">
+          <strong th:text="${day.total}"></strong>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 32 100" preserveAspectRatio="none">
+            <rect x="0" width="32" rx="3"
+              th:attr="y=${100 - day.total * 100.0 / day.peak},height=${day.total * 100.0 / day.peak}"></rect>
+          </svg>
+          <time th:datetime="${day.day}" th:title="${day.day}">
+            <span class="visually-hidden" th:text="${day.day}"></span>
+            <span aria-hidden="true" th:text="${#strings.substring(#strings.toString(day.day),5)}"></span>
+          </time>
+        </li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="event-status-title">
+      <h2 id="event-status-title" th:text="#{ui.event.status}"></h2>
+      <dl class="event-state-list">
+        <div th:each="s : ${states}" th:attr="data-state=${s.status}">
+          <dt th:text="${@uiText.code(s.status,#locale)}"></dt>
+          <dd th:text="${s.total}"></dd>
+        </div>
+      </dl>
+      <p class="directory-empty" th:if="${states.isEmpty()}" th:text="#{ui.no.events.have.been.created}"></p>
+    </section>
+  </div>
+  <section class="panel directory-panel" id="user-directory">
+    <h2 id="directory-title" th:text="#{ui.user.directory}">User directory</h2>
+    <form method="get" class="directory-filters">
+      <label class="field">
+        <span th:text="#{ui.name.or.email}">Name or email</span>
+        <input class="form-control" name="q" th:value="${q}">
+      </label>
+      <label class="field">
+        <span th:text="#{ui.role}">Role</span>
+        <select class="form-select" name="role">
+          <option value="" th:text="#{ui.all}">All</option>
+          <option th:each="r : ${ { 'CLIENT','ADMIN','SUPER_ADMIN' } }" th:selected="${role == r}"
+            th:text="${@uiText.code(r,#locale)}" th:value="${r}"></option>
+        </select>
+      </label>
+      <label class="field">
+        <span th:text="#{ui.status}">Status</span>
+        <select class="form-select" name="status">
+          <option value="" th:text="#{ui.all}">All</option>
+          <option value="enabled" th:selected="${status == 'enabled'}" th:text="#{ui.enabled}">Enabled</option>
+          <option value="disabled" th:selected="${status == 'disabled'}" th:text="#{ui.disabled}">Disabled</option>
+          <option th:each="state : ${ {'ACTIVE','SUSPENDED','PENDING','DEACTIVATED'} }" th:value="${state}"
+            th:selected="${status==state}" th:text="${@uiText.code(state,#locale)}"></option>
+        </select>
+      </label>
+      <label class="field">
+        <span th:text="#{admin.sort}"></span>
+        <select class="form-select" name="sort">
+          <option th:each="v : ${ {'newest','oldest','name','email'} }" th:value="${v}" th:selected="${sort==v}"
+            th:text="${#messages.msg('admin.sort.'+v)}"></option>
+        </select>
+      </label>
+      <button class="btn btn-outline-secondary" th:text="#{ui.filter}">Filter</button>
+    </form>
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
+      <table class="table">
+        <thead>
+          <tr>
+            <th th:text="#{ui.choose}">Choose</th>
+            <th th:text="#{ui.account}">Account</th>
+            <th th:text="#{ui.role}">Role</th>
+            <th th:text="#{ui.registered}">Registered</th>
+            <th th:text="#{ui.status}">Status</th>
+            <th th:text="#{ui.actions}">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${users}">
+            <td>
+              <input type="checkbox" form="client-bulk" name="ids"
+                th:if="${u.role == 'CLIENT' and (u.lifecycle == 'ACTIVE' or u.lifecycle == 'SUSPENDED')}"
+                th:aria-label="#{format.select(${#strings.toString(u.display_name)})}" th:value="${u.id}">
+            </td>
+            <td>
+              <a th:if="${u.role=='CLIENT' or u.id==currentUser.id or currentUser.role=='SUPER_ADMIN'}"
+                th:href="@{/admin/users/{id}(id=${u.id})}" th:text="${u.display_name}"></a>
+              <span th:unless="${u.role=='CLIENT' or u.id==currentUser.id or currentUser.role=='SUPER_ADMIN'}"
+                th:text="${u.display_name}"></span>
+              <small class="d-block" th:text="${u.email}"></small>
+              <small th:if="${u.verified_at != null}" th:text="#{ui.verified.email}">Verified email</small>
+            </td>
+            <td th:text="${@uiText.code(u.role,#locale)}"></td>
+            <td th:text="${u.created_at}"></td>
+            <td>
+              <span class="status" th:text="${@uiText.code(u.lifecycle,#locale)}"></span>
+            </td>
+            <td>
+              <details
+                th:if="${u.id != currentUser.id and (u.role == 'CLIENT' or (u.role == 'ADMIN' and currentUser.role == 'SUPER_ADMIN'))}">
+                <summary th:text="#{ui.manage}">Manage</summary>
+                <form method="post" th:action="@{/admin/users/{id}/name(id=${u.id})}">
+                  <label class="field">
+                    <span th:text="#{ui.display.name}">Display name</span>
+                    <input class="form-control" name="name" maxlength="120" th:value="${u.display_name}" required>
+                  </label>
+                  <button class="btn btn-outline-secondary btn-sm" th:text="#{ui.save.name}">Save name</button>
+                </form>
+                <form class="mt-2" th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post">
+                  <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                  <label class="field">
+                    <span th:text="#{ui.reason}">Reason</span>
+                    <input class="form-control" name="reason" maxlength="240" required>
+                  </label>
+                  <button class="btn btn-outline-secondary btn-sm"
+                    th:text="${u.enabled ? #messages.msg('ui.disable') : #messages.msg('ui.enable')}"></button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="directory-empty" th:if="${users.isEmpty()}" th:text="#{ui.no.accounts.match.these.filters}">No accounts
+      match these filters.</p>
+    <details>
+      <summary th:text="#{ui.update.selected.clients}">Update selected clients</summary>
+      <form id="client-bulk" method="post" th:action="@{/admin/users/bulk/preview}">
+        <label class="field">
+          <span th:text="#{ui.action}">Action</span>
+          <select class="form-select" name="enabled">
+            <option value="false" th:text="#{ui.suspend}">Suspend</option>
+            <option value="true" th:text="#{ui.enable}">Enable</option>
+          </select>
+        </label>
+        <label class="field">
+          <span th:text="#{ui.reason}">Reason</span>
+          <input class="form-control" name="reason" maxlength="240" required>
+        </label>
+        <button class="btn btn-outline-secondary" th:text="#{ui.review.selected.clients}">Review selected
+          clients</button>
+      </form>
+    </details>
+    <nav th:if="${exportUsers}" class="section-links">
+      <a th:href="@{/admin/users/export/csv(q=${q},role=${role},status=${status},sort=${sort})}"
+        th:text="#{ui.export.accounts.csv}">Export accounts CSV</a>
+      <a th:href="@{/admin/users/export/xlsx(q=${q},role=${role},status=${status},sort=${sort})}"
+        th:text="#{ui.export.accounts.xlsx}">Export accounts XLSX</a>
+    </nav>
+    <nav class="directory-pages" th:aria-label="#{ui.pages}">
+      <a th:if="${page > 1}" th:href="@{/admin(page=${page - 1},q=${q},role=${role},status=${status},sort=${sort})}"
+        th:text="#{ui.previous}">Previous</a>
+      <span th:text="#{format.page(${#strings.toString(page)})}"></span>
+      <a th:if="${hasNext}" th:href="@{/admin(page=${page + 1},q=${q},role=${role},status=${status},sort=${sort})}"
+        th:text="#{ui.next}">Next</a>
+    </nav>
+  </section>
+  <section class="panel" th:if="${currentUser.role == 'SUPER_ADMIN'}">
+    <h2 th:text="#{ui.invite.an.account}">Invite an account</h2>
+    <p th:unless="${mailAvailable}" th:text="#{mail.off}"></p>
+    <form th:if="${mailAvailable}" th:action="@{/admin/users/create}" method="post">
+      <div class="form-grid">
+        <label class="field">
+          <span th:text="#{ui.name}">Name</span>
+          <input class="form-control" name="name" maxlength="120" required>
+        </label>
+        <label class="field">
+          <span th:text="#{ui.email}">Email</span>
+          <input class="form-control" type="email" name="email" required>
+        </label>
+        <label class="field">
+          <span th:text="#{ui.platform.role}">Platform role</span>
+          <select class="form-select" name="role">
+            <option value="CLIENT" th:text="#{code.client}">CLIENT</option>
+            <option value="ADMIN" th:text="#{code.admin}">ADMIN</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn btn-primary" th:text="#{ui.send.invitation}">Send invitation</button>
+    </form>
+  </section>
+</main>
+
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{station.directory},~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <h2 th:text="#{station.directory}">Station directory</h2>
+    <th:block
+        th:with="editable=${canManage and (event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE')}">
+        <section class="panel" th:each="s : ${stations}">
+            <h3 th:text="|${s.code} · ${s.name}|"></h3>
+            <p><span th:text="${s.location}"></span> <span th:text="${s.side}"></span> <strong
+                    th:text="${s.enabled ? #messages.msg('station.enabled') : #messages.msg('station.disabled')}"></strong>
+            </p>
+            <dl>
+                <dt th:text="#{station.scheduled}">Assigned staff</dt>
+                <dd th:text="${s.staff ?: '—'}"></dd>
+                <dt th:text="#{station.shift}">Current shift</dt>
+                <dd th:text="|${s.shift_status ?: '—'} ${s.cashier ?: ''}|"></dd>
+                <dt th:text="#{station.confirmed}">Confirmed gifts</dt>
+                <dd th:text="|USD ${s.confirmed_usd} · KHR ${s.confirmed_khr}|"></dd>
+                <dt th:text="#{station.expected}">Expected shift cash</dt>
+                <dd th:text="|USD ${s.expected_usd} · KHR ${s.expected_khr}|"></dd>
+                <dt th:text="#{station.pending}">Pending payment lines</dt>
+                <dd th:text="${s.pending}"></dd>
+            </dl>
+            <details th:if="${editable}">
+                <summary th:text="#{station.edit}">Edit station</summary>
+                <form th:replace="~{event/station-form :: form(${s})}"></form>
+            </details>
+        </section>
+        <section class="panel" th:if="${editable}">
+            <h3 th:text="#{station.create}">Create station</h3>
+            <form th:replace="~{event/station-form :: form(null)}"></form>
+        </section>
+    </th:block>
+</main>
+
+</html>

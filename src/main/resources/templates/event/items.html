@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.gift.items}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{id}/gifts(id=${event.id})}" th:text="#{ui.gift.book.e25df2}">← Gift book</a>
+    <h1 th:text="#{ui.non.monetary.gifts}">Non-monetary gifts</h1>
+    <p><a th:href="@{/events/{id}/items/custody(id=${event.id})}" th:text="#{inventory.custody}"></a></p>
+    <section class="panel">
+        <form method="get"><label class="field"><span th:text="#{ui.description.or.giver}">Description or
+                    giver</span><input class="form-control" type="search" name="q" th:value="${q}"></label><label
+                class="field"><span th:text="#{ui.category}"></span><select class="form-select" name="category">
+                    <option value="">—</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}"
+                        th:text="${#locale.language=='km' and c.khmer_name!=null ? c.khmer_name : c.name}"
+                        th:selected="${c.id==selectedCategory}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.item.status}"></span><select class="form-select" name="status">
+                    <option value="">—</option>
+                    <option th:each="state : ${ {'RECEIVED','STORED','HANDED_OVER','PARTIAL','RETURNED'} }"
+                        th:value="${state}" th:text="${@uiText.code(state,#locale)}"
+                        th:selected="${state==selectedStatus}"></option>
+                </select></label>
+            <button class="btn btn-outline-primary" th:text="#{ui.search}">Search</button>
+        </form>
+        <div class="table-responsive" th:if="${!inventoryTotals.empty}">
+            <table class="table">
+                <caption th:text="#{inventory.summary}"></caption>
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.category}"></th>
+                        <th th:text="#{ui.item.status}"></th>
+                        <th th:text="#{inventory.lots}"></th>
+                        <th th:text="#{ui.quantity}"></th>
+                        <th th:text="#{inventory.estusd}"></th>
+                        <th th:text="#{inventory.estkhr}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${inventoryTotals}">
+                        <td
+                            th:text="${#locale.language=='km' and r.khmer_name!=null ? r.khmer_name : r.category_label}">
+                        </td>
+                        <td th:text="${@uiText.code(r.custody_status,#locale)}"></td>
+                        <td th:text="${r.lots}"></td>
+                        <td th:text="|${r.units} ${#messages.msg('inventory.unit.'+r.unit)}|"></td>
+                        <td th:text="${r.estimated_usd}"></td>
+                        <td th:text="${r.estimated_khr}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(rows)}" th:text="#{ui.no.matching.items}">No matching items.</p>
+        <article class="mt-3" th:each="i : ${rows}">
+            <h2 th:text="${i.description}"></h2><a
+                th:href="@{/events/{e}/files/ITEM/{target}(e=${event.id},target=${i.id})}"
+                th:text="#{ui.item.photos}">Item photos</a><a
+                th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${i.gift_id})}" th:text="${i.giver_name}"></a>
+            <p
+                th:text="${(#locale.language=='km' and i.khmer_name!=null ? i.khmer_name : i.category_label)+' · '+i.quantity+' '+#messages.msg('inventory.unit.'+i.unit)+' · '+@uiText.code(i.custody_status,#locale)}">
+            </p>
+            <p th:if="${i.estimated_amount!=null}"
+                th:text="${#messages.msg('ui.estimated.value') + ' '+i.estimate_currency+' '+i.estimated_amount}"></p>
+            <p th:if="${i.valuation_date!=null}" th:text="|${i.valuation_date} · ${i.valuation_source}|"></p>
+            <p th:text="${i.location}"></p>
+            <details th:if="${event.status=='ACTIVE' or event.status=='RECONCILING'}">
+                <summary th:text="#{ui.update.inventory}">Update inventory</summary>
+                <form method="post" th:action="@{/events/{id}/items(id=${event.id})}"><input name="item" type="hidden"
+                        th:value="${i.id}">
+                    <div class="form-grid">
+                        <input name="version" type="hidden" th:value="${i.revision_no}"><label class="field"><span
+                                th:text="#{ui.description}"></span><input class="form-control" name="description"
+                                maxlength="240" required th:value="${i.description}"></label><label class="field"><span
+                                th:text="#{ui.category}">Category</span><select name="category" class="form-select">
+                                <option th:value="${i.category_label}"
+                                    th:text="${#locale.language=='km' and i.khmer_name!=null ? i.khmer_name : i.category_label}">
+                                </option>
+                                <option th:each="c : ${categories}" th:if="${c.active and c.name!=i.category_label}"
+                                    th:value="${c.name}"
+                                    th:text="${#locale.language=='km' and c.khmer_name!=null ? c.khmer_name : c.name}">
+                                </option>
+                            </select></label><label class="field"><span th:text="#{ui.quantity}">Quantity</span><input
+                                class="form-control" type="number" name="quantity" th:value="${i.quantity}" min="1"
+                                max="10000" required></label><label class="field"><span
+                                th:text="#{ui.estimated.value.optional}">Estimated value (optional)</span><input
+                                class="form-control" type="number" name="estimatedAmount"
+                                th:value="${i.estimated_amount}" step="any" min="0.01"></label>
+                        <label class="field"><span th:text="#{inventory.valuation.date}"></span><input type="date"
+                                name="valuationDate" class="form-control" th:value="${i.valuation_date}"></label>
+                        <label class="field"><span th:text="#{inventory.valuation.source}"></span><input maxlength="240"
+                                name="valuationSource" class="form-control" th:value="${i.valuation_source}"></label>
+                        <label class="field"><span th:text="#{ui.valuation.currency}">Valuation currency</span><select
+                                class="form-select" name="currency">
+                                <option>USD</option>
+                                <option th:selected="${i.estimate_currency=='KHR'}">KHR</option>
+                            </select></label>
+                        <label class="field"><span th:text="#{ui.item.status}">Item status</span><select
+                                class="form-select" name="status">
+                                <option th:if="${i.custody_status !='RECEIVED' and i.custody_status!='STORED'}"
+                                    th:value="${i.custody_status}" th:text="${@uiText.code(i.custody_status,#locale)}">
+                                </option>
+                                <option th:each="s : ${ {'RECEIVED','STORED'} }"
+                                    th:if="${i.custody_status=='RECEIVED' or i.custody_status=='STORED'}"
+                                    th:selected="${i.custody_status==s}" th:value="${s}"
+                                    th:text="${@uiText.code(s,#locale)}"></option>
+                            </select></label>
+                        <label class="field"><span th:text="#{ui.storage.location}">Storage location</span><input
+                                class="form-control" type="text" name="location" th:value="${i.location}"></label>
+                        <p th:if="${i.recipient!=null}" th:text="${i.recipient}"></p><label class="field"><span
+                                th:text="#{ui.reason.for.update}">Reason for update</span><input class="form-control"
+                                type="text" name="reason" required></label>
+                    </div><button class="btn btn-primary" th:text="#{ui.save.item}">Save item</button>
+                </form>
+            </details>
+        </article>
+        <a th:if="${page>1}"
+            th:href="@{/events/{id}/items(id=${event.id},page=${page-1},q=${q},category=${selectedCategory},status=${selectedStatus})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/events/{id}/items(id=${event.id},page=${page+1},q=${q},category=${selectedCategory},status=${selectedStatus})}"
+            th:text="#{ui.next}">Next</a>
+    </section>
+    <section class="panel mt-3"
+        th:if="${manager and event.status!='ARCHIVED' and event.status!='COMPLETED' and event.status!='CANCELLED' and event.status!='RECONCILING'}">
+        <h2 th:text="#{ui.item.categories}">Item categories</h2>
+        <form method="post" th:action="@{/events/{e}/items/categories(e=${event.id})}"><label class="field"><span
+                    th:text="#{ui.category.name}">Category name</span><input class="form-control" type="text"
+                    name="name" required></label><label class="field"><span
+                    th:text="#{inventory.khmer.name}"></span><input class="form-control" name="khmer"
+                    maxlength="80"></label>
+            <label class="field"><span th:text="#{inventory.unit}"></span><select name="unit" class="form-select">
+                    <option th:each="unit : ${ {'PIECE','PAIR','SET','BOX'} }" th:value="${unit}"
+                        th:text="${#messages.msg('inventory.unit.'+unit)}"></option>
+                </select></label><button class="btn btn-primary" th:text="#{ui.add.category}">Add category</button>
+        </form>
+        <form th:each="c : ${categories}" method="post" th:action="@{/events/{e}/items/categories(e=${event.id})}">
+            <input type="hidden" name="id" th:value="${c.id}"><label class="field"><span
+                    th:text="#{ui.category.name}">Category name</span><input name="name" th:value="${c.name}" required
+                    class="form-control"></label>
+            <label class="field"><span th:text="#{inventory.khmer.name}"></span><input class="form-control" name="khmer"
+                    maxlength="80" th:value="${c.khmer_name}"></label>
+            <label class="field"><span th:text="#{inventory.unit}"></span><select name="unit" class="form-select">
+                    <option th:each="unit : ${ {'PIECE','PAIR','SET','BOX'} }" th:value="${unit}"
+                        th:text="${#messages.msg('inventory.unit.'+unit)}" th:selected="${unit==c.unit}"></option>
+                </select></label><select name="active" aria-label="Category availability" class="form-select"
+                th:aria-label="#{ui.category.availability}">
+                <option value="true" th:text="#{ui.enabled}">Enabled</option>
+                <option value="false" th:selected="${!c.active}" th:text="#{ui.disabled}">Disabled</option>
+            </select><button class="btn btn-outline-primary" th:text="#{ui.save.category}">Save category</button>
+        </form>
+    </section>
+</main>
+
+</html>

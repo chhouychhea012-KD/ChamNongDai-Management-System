@@ -1,0 +1,17 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{phone.manage},~{::main})}"><main>
+<a th:href="@{/profile}" th:text="#{ui.profile}"></a><h1 th:text="#{phone.manage}"></h1>
+<p th:if="${account.phone}"><span th:text="#{ui.phone}"></span> <strong th:text="${account.phone}"></strong>
+  <span th:text="${account.phone_verified_at==null ? #messages.msg('pref.unverified') : #messages.msg('ui.verified')}"></span></p>
+<p class="alert" role="status" th:if="${phoneOutcome}" th:text="${#messages.msg('phone.'+phoneOutcome)}"></p>
+<p th:unless="${available}" th:text="#{phone.disabled}"></p>
+<section class="panel" th:if="${available}"><h2 th:text="#{phone.request}"></h2>
+<form method="post" th:action="@{/account/phone/request}">
+<label class="field"><span th:text="#{phone.number}"></span><input class="form-control" name="number" type="tel" autocomplete="tel" maxlength="40" placeholder="+855…" required></label>
+<label class="field"><span th:text="#{ui.current.password}"></span><input class="form-control" name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn btn-primary" th:text="#{phone.send}"></button></form></section>
+<section class="panel" th:if="${available and pending!=null}"><h2 th:text="#{phone.confirm}"></h2>
+<p th:text="#{phone.pending(${pending.suffix})}"></p><form method="post" th:action="@{/account/phone/confirm}">
+<input type="hidden" name="intent" th:value="${pending.id}"><label class="field"><span th:text="#{phone.code}"></span>
+<input class="form-control" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+<button class="btn btn-primary" th:text="#{phone.confirm}"></button></form></section>
+</main></html>

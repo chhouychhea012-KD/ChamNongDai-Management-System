@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.private.images}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.private.images}">Private images</h1>
+    <div
+        th:with="editable=${acceptsImages and event.status!='COMPLETED' and event.status!='ARCHIVED' and event.status!='CANCELLED'}">
+        <section class="panel">
+            <p th:if="${#lists.isEmpty(images)}" th:text="#{ui.no.images.attached.to.this.record}">No images attached to
+                this record.</p>
+            <figure th:each="i : ${images}"><a th:href="@{/events/{e}/files/image/{i}(e=${event.id},i=${i.id})}"><img
+                        loading="lazy" style="max-width:100%;height:auto" width="320" th:alt="${i.caption}"
+                        th:src="@{/events/{e}/files/image/{i}(e=${event.id},i=${i.id})}"></a>
+                <figcaption th:text="${i.caption}"></figcaption>
+                <form th:if="${editable and kind!='VARIANCE' and !i.retained}" method="post"
+                    th:action="@{/events/{e}/files/{k}/{t}/remove(e=${event.id},k=${kind},t=${target})}"><input
+                        type="hidden" name="id" th:value="${i.id}"><button class="btn btn-outline-secondary"
+                        th:text="#{ui.remove.image}">Remove image</button></form>
+            </figure>
+        </section>
+        <section class="panel mt-3" th:if="${editable}">
+            <h2 th:text="#{ui.attach.an.image}">Attach an image</h2>
+            <form enctype="multipart/form-data" method="post"
+                th:action="@{/events/{e}/files/{k}/{t}(e=${event.id},k=${kind},t=${target})}">
+                <label class="field"><span th:text="#{ui.jpeg.or.png.up.to.3.mb}">JPEG or PNG, up to 3 MB</span><input
+                        name="file" type="file" class="form-control" accept="image/jpeg,image/png"
+                        required></label><label class="field"><span th:text="#{ui.caption}">Caption</span><input
+                        class="form-control" name="caption" maxlength="160" required></label><button
+                    class="btn btn-primary mt-3" th:text="#{ui.save.private.image}">Save private image</button><label
+                    class="field" th:if="${kind=='PAYMENT'}"><span th:text="#{evidence.redact}"></span><textarea
+                        name="redactions" class="form-control" maxlength="320"
+                        placeholder="0,0,100,15"></textarea></label>
+            </form>
+        </section>
+    </div>
+</main>
+
+</html>

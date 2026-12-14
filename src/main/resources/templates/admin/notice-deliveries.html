@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.notification.deliveries}, ~{::main})}">
+<main>
+    <a th:href="@{/admin/health}" th:text="#{ui.service.health.4a4deb}">← Service health</a>
+    <h1 th:text="#{ui.notification.deliveries}">Notification deliveries</h1>
+    <section class="panel">
+        <p th:if="${#lists.isEmpty(deliveries)}" th:text="#{ui.no.queued.email.deliveries}">No queued email deliveries.
+        </p>
+        <p th:text="#{ui.verify.delivery.with.the.mail.service.before.retrying.a.failed}">Verify delivery with the mail
+            service before retrying a failed or interrupted send.</p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.notice}">Notice</th>
+                        <th th:text="#{ui.status}">Status</th>
+                        <th th:text="#{ui.attempts}">Attempts</th>
+                        <th th:text="#{ui.started}">Started</th>
+                        <th th:text="#{notice.next.attempt}">Next attempt</th>
+                        <th th:text="#{ui.action}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d : ${deliveries}">
+                        <td th:text="${d.notice_id}"></td>
+                        <td th:text="${@uiText.code(d.status,#locale)}"></td>
+                        <td th:text="${d.attempts}"></td>
+                        <td th:text="${d.started_at}"></td>
+                        <td th:text="${d.status=='RETRY_WAIT' ? d.next_attempt : ''}"></td>
+                        <td>
+                            <form th:if="${d.status=='DEAD_LETTER'}" method="post"
+                                th:action="@{/admin/notification-deliveries/retry}"><input type="hidden" name="id"
+                                    th:value="${d.id}"><button class="btn btn-outline-secondary"
+                                    th:text="#{ui.retry.after.review}">Retry after review</button></form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</html>

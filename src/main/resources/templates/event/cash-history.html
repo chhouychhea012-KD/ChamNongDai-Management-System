@@ -1,0 +1,60 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{cash.history}, ~{::main})}">
+<main>
+    <a class="no-print" th:href="@{/events/{e}/cash(e=${eid})}" th:text="#{ui.cash}"></a>
+    <h1 th:text="#{cash.history}"></h1>
+    <form method="get" class="form-grid no-print"><label class="field"><span th:text="#{ui.status}"></span><select
+                name="status" class="form-select">
+                <option th:each="s : ${ {'ALL','OPEN','REVIEW','CLOSED'} }" th:value="${s}"
+                    th:selected="${s==filter.status}" th:text="${@uiText.code(s,#locale)}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{cash.field.station}"></span><input class="form-control" type="number"
+                min="1" name="station" th:value="${filter.station}"></label>
+        <label class="field"><span th:text="#{cash.field.cashier}"></span><input class="form-control" type="number"
+                min="1" name="cashier" th:value="${filter.cashier}"></label>
+        <label class="field"><span th:text="#{schedule.start}"></span><input class="form-control" type="date"
+                name="from" th:value="${filter.from}"></label>
+        <label class="field"><span th:text="#{ui.due.date}"></span><input class="form-control" type="date"
+                name="through" th:value="${filter.through}"></label>
+        <button class="btn btn-primary" th:text="#{ui.filter}"></button>
+        <button class="btn btn-outline-primary"
+            th:formaction="@{/events/{e}/cash/history/workbook(e=${eid})}">XLSX</button>
+    </form>
+    <section class="panel">
+        <h2 th:text="#{cash.history.columns}"></h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:each="c : ${history.shiftColumns}" th:text="${#messages.msg('cash.field.'+c)}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${history.shifts}">
+                        <td th:each="c : ${history.shiftColumns}"
+                            th:text="${c=='status'?@uiText.code(r[c],#locale):r[c]}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{cash.count.history}"></h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:each="c : ${history.countColumns}" th:text="${#messages.msg('cash.field.'+c)}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${history.counts}">
+                        <td th:each="c : ${history.countColumns}" th:text="${r[c]}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</html>

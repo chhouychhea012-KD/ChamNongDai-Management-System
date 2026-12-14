@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{guest.review.changes}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{guest.review.changes}">Review selected guests</h1>
+    <section class="panel">
+        <h2 th:if="${preview.action!='GROUP'}"
+            th:text="${preview.action=='ARCHIVE' ? #messages.msg('guest.preview.archive') : #messages.msg('guest.preview.restore')}">
+        </h2>
+        <p th:if="${preview.action=='ARCHIVE'}" th:text="#{guest.archive.effects}"></p>
+        <h2 th:if="${preview.action=='GROUP'}"
+            th:text="#{format.move.guests.to(${#strings.toString(#lists.size(preview.records))},${#strings.toString(preview.name)})}">
+        </h2>
+        <ul>
+            <li th:each="g:${preview.records}"
+                th:text="${preview.action=='GROUP' ? g.name + ' · ' + (g.group_name ?: #messages.msg('ui.unassigned')) + ' → ' + preview.name : g.name}">
+            </li>
+        </ul>
+        <form method="post" th:action="@{/events/{e}/guests/groups/commit(e=${event.id})}"><input type="hidden"
+                name="key" th:value="${preview.key}"><button class="btn btn-primary"
+                th:text="#{guest.confirm.changes}">Confirm changes</button></form>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.digital.gift.book}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <p th:if="${canReview}"><a th:href="@{/events/{id}/items(id=${event.id})}" th:text="#{ui.item.inventory}">Item
+            inventory</a></p>
+    <section class="panel">
+        <div class="section-head">
+            <div>
+                <h2 th:text="#{ui.digital.gift.book}">Digital gift book</h2>
+                <p th:text="#{ui.net.confirmed.original.currency.amounts.pending.payments.are.separate}">Net confirmed
+                    original currency amounts. Pending payments are separate.</p>
+            </div><a th:if="${canRecord and event.status == 'ACTIVE'}" class="btn btn-primary"
+                th:href="@{/events/{id}/record(id=${event.id})}" th:text="#{ui.record.gift.d6e2e7}">+ Record gift</a>
+        </div>
+        <form method="get" th:action="@{/events/{id}/gifts(id=${event.id})}">
+            <div th:replace="~{fragments/gift-filters :: fields}"></div><button class="btn btn-outline-primary"
+                th:text="#{ui.filter}"></button>
+        </form>
+        <h3 th:text="#{gift.filters.matched}"></h3>
+        <p th:text="#{gift.filters.summary(${totals.gift_count},${totals.usd},${totals.khr},${totals.equivalent})}"></p>
+        <p th:text="#{analytics.pageTotals(${pageUsd},${pageKhr})}"></p>
+        <p
+            th:text="#{gift.filters.unverified(${totals.pending_usd},${totals.pending_khr},${totals.rejected_usd},${totals.rejected_khr})}">
+        </p>
+        <p th:if="${readReports}"><a th:href="@{${filter.url(giftBase + '/reports',1)}}"
+                th:text="#{gift.filters.report}"></a></p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.gift.f5dc82}">Gift #</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.side}">Side</th>
+                        <th>USD</th>
+                        <th>KHR</th>
+                        <th th:text="#{ui.pending.lines}">Pending lines</th>
+                        <th th:text="#{ui.status}">Status</th>
+                        <th th:text="#{inventory.recorded}">Recorded in Phnom Penh</th>
+                        <th th:text="#{ui.method}">Method</th>
+                        <th th:text="#{ui.cashier}">Cashier</th>
+                        <th th:text="#{ui.station}"></th>
+                        <th th:text="#{ui.group}"></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g : ${gifts}">
+                        <td th:text="${g.id}"></td>
+                        <td th:text="${g.giver_name}"></td>
+                        <td th:text="${@uiText.code(g.side,#locale)}"></td>
+                        <td th:text="${g.usd}"></td>
+                        <td th:text="${g.khr}"></td>
+                        <td><span th:text="${g.pending}"></span><small class="d-block" th:if="${g.pending > 0}"
+                                th:text="#{format.usd.khr.e0a5a9(${#strings.toString(g.pending_usd)},${#strings.toString(g.pending_khr)})}"></small>
+                        </td>
+                        <td><span th:text="${@uiText.code(g.financial_status,#locale)}"></span><small class="d-block"
+                                th:if="${g.has_open_request}" th:text="#{ui.awaiting.adjustment.decision}">Awaiting
+                                adjustment decision</small></td>
+                        <td th:text="${g.recorded_local}"></td>
+                        <td th:text="${g.payment_methods ?: '—'}"></td>
+                        <td th:text="${g.cashier}"></td>
+                        <td th:text="${g.station_name_at_receipt}"></td>
+                        <td th:text="${g.group_label}"></td>
+                        <td><a th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${g.id})}"
+                                th:text="#{ui.view}">View</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="inline-form" aria-label="Pages" th:aria-label="#{ui.pages}"><a
+                class="btn btn-outline-secondary btn-sm" th:if="${page > 1}"
+                th:href="@{${filter.url(giftBase + '/gifts',page - 1)}}" th:text="#{ui.previous}">Previous</a> <span
+                th:text="#{format.page(${#strings.toString(page)})}"></span> <a class="btn btn-outline-secondary btn-sm"
+                th:if="${hasNext}" th:href="@{${filter.url(giftBase + '/gifts',page + 1)}}"
+                th:text="#{ui.next}">Next</a></nav>
+    </section>
+</main>
+
+</html>

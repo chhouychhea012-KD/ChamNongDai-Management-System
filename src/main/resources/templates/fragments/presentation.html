@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <section class="panel" id="display-preferences" th:fragment="settings">
+    <h2 th:text="#{pref.display}"></h2>
+    <form method="post" th:action="@{/profile/presentation}">
+      <label class="field"><span th:text="#{pref.dates}"></span><select class="form-select" name="dates">
+          <option value="ISO" th:selected="${currentUser.date_style=='ISO'}">2030-12-31</option>
+          <option value="DMY" th:selected="${currentUser.date_style=='DMY'}">31/12/2030</option>
+          <option value="MDY" th:selected="${currentUser.date_style=='MDY'}">12/31/2030</option>
+        </select></label>
+      <label class="field"><span th:text="#{pref.numbers}"></span><select class="form-select" name="numbers">
+          <option value="PLAIN" th:selected="${currentUser.number_style=='PLAIN'}">12345.50</option>
+          <option value="GROUPED" th:selected="${currentUser.number_style=='GROUPED'}">12,345.50</option>
+          <option value="KHMER" th:selected="${currentUser.number_style=='KHMER'}">១២,៣៤៥.៥០</option>
+        </select></label>
+      <label class="d-block"><input type="checkbox" name="large" value="true" th:checked="${currentUser.large_text}">
+        <span th:text="#{pref.large}"></span></label>
+      <label class="d-block"><input type="checkbox" name="contrast" value="true"
+          th:checked="${currentUser.high_contrast}"> <span th:text="#{pref.contrast}"></span></label>
+      <label class="d-block"><input type="checkbox" name="reduced" value="true"
+          th:checked="${currentUser.reduced_motion}"> <span th:text="#{pref.motion}"></span></label>
+      <button class="btn btn-primary" th:text="#{ui.save.preferences}"></button>
+    </form>
+  </section>
+</body>
+
+</html>

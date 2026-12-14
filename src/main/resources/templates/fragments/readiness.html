@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <div th:fragment="checklist">
+    <p th:text="#{guide.critical}"></p>
+    <ul id="readiness-required-checks">
+      <li th:each="item : ${applicableItems}">
+        <span th:if="${item.complete}" th:text="${#messages.msg(item.label)}"></span>
+        <a th:unless="${item.complete}" th:href="@{${item.resolution}}" th:text="${#messages.msg(item.label)}"></a>
+        <a th:with="task=${readinessTasks[item.key]}" th:if="${readinessTasks[item.key]!=null}"
+          th:href="@{/events/{id}/tasks(id=${event.id})} + '#task-' + ${task.id}"
+          th:text="#{ready.assignment(${task.display_name},${#strings.toString(task.due_date)})}"></a>
+      </li>
+    </ul>
+    <p id="guest-preparation"
+      th:text="${guestPreparation ? #messages.msg('guide.guests.ready') : #messages.msg('guide.guests.optional')}"></p>
+    <p id="owner-help" th:unless="${readiness.owner}"><span th:text="#{ready.owner.help}"></span> <a
+        th:href="@{/contact}" th:text="#{ui.contact}"></a></p>
+    <form id="readiness-assignment" th:if="${readyCount < checkCount}" method="post"
+      th:action="@{/events/{id}/readiness/tasks(id=${event.id})}">
+      <label class="field"><span th:text="#{ready.blocker}"></span>
+        <select required class="form-select" name="check">
+          <option th:each="item : ${readinessItems}" th:if="${!item.complete}" th:value="${item.key}"
+            th:text="${#messages.msg(item.label)}"></option>
+        </select>
+      </label>
+      <label class="field"><span th:text="#{ui.assignee}"></span>
+        <select required class="form-select" name="assignee">
+          <option th:each="person : ${readinessStaff}" th:value="${person.id}" th:text="${person.display_name}">
+          </option>
+        </select>
+      </label>
+      <label class="field"><span th:text="#{ui.due.date}"></span><input required class="form-control" type="date"
+          name="due"></label>
+      <button class="btn btn-outline-primary my-2" th:text="#{ui.assign.task}"></button>
+    </form>
+  </div>
+  <details id="readiness-history" th:fragment="history" class="my-3" th:open="${historyPage > 1}">
+    <summary th:text="#{ready.history}"></summary>
+    <p th:if="${#lists.isEmpty(checkHistory)}" th:text="#{ready.history.empty}"></p>
+    <ol class="list-group mt-2">
+      <li class="list-group-item" th:each="entry : ${checkHistory}">
+        <strong th:text="${#messages.msg('ready.history.' + entry.review_kind)}"></strong>
+        <div><span th:text="${entry.created_at}"></span> · <span th:text="${entry.display_name}"></span></div>
+        <p th:if="${entry.evidence!=null}" th:text="${entry.evidence}"></p>
+        <div th:if="${entry.checklist_version!=null}">
+          <span th:text="#{ready.version(${#strings.toString(entry.checklist_version)})}"></span>
+          <ul>
+            <li th:each="item : ${readinessItems}"
+              th:with="passed=${#lists.contains(#strings.listSplit(entry.passed_checks,','),item.key)}"
+              th:text="${#messages.msg('ready.gate.'+item.key)+' · '+#messages.msg(passed?'ready.passed':'ready.missing')}">
+            </li>
+          </ul>
+        </div>
+        <p th:if="${entry.checklist_version==null}" th:text="#{ready.legacy}"></p>
+        <ul th:if="${entry.checklist_version==null and entry.review_kind=='REVIEW'}">
+          <li
+            th:text="${#messages.msg('ready.gate.backup')+' · '+#messages.msg(entry.backup_ready?'ready.passed':'ready.missing')}">
+          </li>
+          <li
+            th:text="${#messages.msg('ready.gate.verification')+' · '+#messages.msg(entry.verification_ready?'ready.passed':'ready.missing')}">
+          </li>
+        </ul>
+      </li>
+    </ol>
+    <a th:if="${historyPage>1}"
+      th:href="@{/events/{id}(id=${event.id},historyPage=${historyPage-1})} + '#readiness-history'"
+      th:text="#{ui.previous}"></a>
+    <a th:if="${moreHistory}"
+      th:href="@{/events/{id}(id=${event.id},historyPage=${historyPage+1})} + '#readiness-history'"
+      th:text="#{ui.next}"></a>
+  </details>
+</body>
+
+</html>

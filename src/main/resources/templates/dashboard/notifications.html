@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.notifications}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <h1 th:text="#{ui.notifications}">Notifications</h1><a th:href="@{/notifications(archived=${!archived})}"
+            th:text="${archived?#messages.msg('ui.inbox'):#messages.msg('ui.archive')}"></a>
+    </div>
+    <section class="panel">
+        <p><span th:text="#{ui.unread}">Unread</span> <strong th:text="${unread}"></strong></p>
+        <p th:if="${#lists.isEmpty(notices)}" th:text="#{ui.no.notifications.here}">No notifications here.</p>
+        <article class="mb-3" th:each="n : ${notices}">
+            <h2 th:text="${@uiText.message(n.message,#locale)}"></h2>
+            <p><span th:if="${n.read_at==null}" th:text="#{ui.unread}">Unread · </span>
+                <a th:if="${n.event_id}" th:href="@{/events/{id}(id=${n.event_id})}" th:text="${n.name}"></a>
+                <time th:text="${n.created_at}"></time>
+            </p>
+            <form method="post" th:action="@{/notifications/{id}(id=${n.id})}"><button class="btn btn-outline-primary"
+                    name="action" th:value="${n.read_at==null?'READ':'UNREAD'}"
+                    th:text="${n.read_at==null?#messages.msg('ui.mark.read'):#messages.msg('ui.mark.unread')}"></button>
+                <button class="btn btn-outline-secondary" name="action" th:value="${archived?'RESTORE':'ARCHIVE'}"
+                    th:text="${archived?#messages.msg('ui.restore'):#messages.msg('ui.archive')}"></button>
+            </form>
+        </article>
+        <a th:if="${page>1}" th:href="@{/notifications(archived=${archived},page=${page-1})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/notifications(archived=${archived},page=${page+1})}" th:text="#{ui.next}">Next</a>
+    </section>
+    <a th:href="@{/notifications/preferences}" th:text="#{ui.notification.preferences}">Notification preferences</a>
+    <section class="panel" th:if="${!channels.empty or !subscriptions.empty or !deliveries.empty}">
+        <h2 th:text="#{relay.channels}"></h2>
+        <form th:if="${!channels.empty}" method="post" th:action="@{/notifications/channels}">
+            <label class="field"><span th:text="#{relay.channel}"></span><select class="form-select" name="channel" required>
+                <option th:each="c : ${channels}" th:value="${c}" th:text="${c}"></option>
+            </select></label>
+            <label class="field"><span th:text="#{relay.grant}"></span><input class="form-control" type="password"
+                name="grant" autocomplete="off" minlength="16" maxlength="256" required></label>
+            <label><input type="checkbox" name="consent" value="true" required> <span th:text="#{relay.consent}"></span></label>
+            <button class="btn btn-primary" th:text="#{relay.connect}"></button>
+        </form>
+        <form th:each="s : ${subscriptions}" method="post" th:action="@{/notifications/channels/{id}/revoke(id=${s.id})}">
+            <span th:text="${s.channel}"></span> <button class="btn btn-outline-secondary" th:text="#{relay.disconnect}"></button>
+        </form>
+        <ul th:if="${!deliveries.empty}"><li th:each="d : ${deliveries}">
+            <span th:text="|${d.channel} #${d.notice_id}|"></span> · <span th:text="${@uiText.code(d.status,#locale)}"></span>
+        </li></ul>
+    </section>
+</main>
+
+</html>

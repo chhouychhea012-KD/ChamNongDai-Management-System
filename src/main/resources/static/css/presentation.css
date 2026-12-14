@@ -1,0 +1,10 @@
+body[data-large-text="true"] { font-size: 1.2rem; }
+body[data-large-text="true"] :is(label,input,select,textarea,button,.btn,.nav-link) { font-size: 1em; }
+body[data-high-contrast="true"] { color: #101010; background: white; }
+body[data-high-contrast="true"] :is(.panel,.card,.metric,.form-control,.form-select) { color: #101010; background: white; border-color: #242424; }
+body[data-high-contrast="true"] :is(p,small,.text-muted,.field) { color: #242424; }
+body[data-high-contrast="true"] a:not(.btn) { color: #003b77; text-decoration: underline; }
+body[data-high-contrast="true"] :focus-visible { outline: 3px solid #005bb5; outline-offset: 2px; }
+body[data-reduced-motion="true"] *, body[data-reduced-motion="true"] *::before, body[data-reduced-motion="true"] *::after {
+    animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important;
+}

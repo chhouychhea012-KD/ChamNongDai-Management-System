@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.financial.journal}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <section class="panel">
+        <h2 th:text="${isLedger ? #messages.msg('ui.financial.ledger') : #messages.msg('ui.payment.directory')}"></h2>
+        <form method="get" class="form-grid"><label class="field"><span
+                    th:text="#{ui.guest.gift.id.or.reference}">Guest, gift ID or reference</span><input
+                    class="form-control" name="q" th:value="${filter.search}" maxlength="160"></label>
+            <label class="field"><span th:text="#{ui.currency}">Currency</span><select class="form-select"
+                    name="currency">
+                    <option th:each="v : ${ {'ALL','USD','KHR'} }" th:text="${@uiText.code(v,#locale)}"
+                        th:selected="${v == filter.currency}" th:value="${v}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.method}">Method</span><select class="form-select" name="method">
+                    <option th:each="v : ${ {'ALL','CASH','BANK','QR'} }" th:text="${@uiText.code(v,#locale)}"
+                        th:selected="${v == filter.method}" th:value="${v}"></option>
+                </select></label>
+            <label class="field" th:if="${!isLedger}"><span th:text="#{ui.status}">Status</span><select
+                    class="form-select" name="state">
+                    <option th:each="v : ${ {'ALL','PENDING','CONFIRMED','REJECTED'} }"
+                        th:text="${@uiText.code(v,#locale)}" th:selected="${v == filter.state}" th:value="${v}">
+                    </option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.from}">From</span><input class="form-control" name="from"
+                    type="date" th:value="${filter.from}"></label>
+            <label class="field"><span th:text="#{ui.through}">Through</span><input class="form-control" name="through"
+                    type="date" th:value="${filter.through}"></label><label class="field"><span
+                    th:text="#{ui.station}"></span><select class="form-select" name="station">
+                    <option value="">—</option>
+                    <option th:each="s : ${stations}" th:value="${s.id}" th:selected="${s.id==filter.station}"
+                        th:text="${s.name}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.cashier}"></span><select class="form-select" name="cashier">
+                    <option value="">—</option>
+                    <option th:each="u : ${cashiers}" th:value="${u.id}" th:selected="${u.id==filter.cashier}"
+                        th:text="${u.name}"></option>
+                </select></label>
+            <label class="field" th:if="${isLedger}"><span th:text="#{ui.type}"></span><select class="form-select"
+                    name="kind">
+                    <option th:each="k : ${ {'ALL','RECEIPT','CORRECTION','REFUND','VOID'} }" th:value="${k}"
+                        th:selected="${k==filter.kind}" th:text="${@uiText.code(k,#locale)}"></option>
+                </select></label>
+            <label class="field" th:if="${isLedger}"><span th:text="#{journal.source}"></span><input
+                    class="form-control" type="number" min="1" name="sourceId" th:value="${filter.sourceId}"></label>
+            <button class="btn btn-outline-primary" th:text="#{ui.filter}">Filter</button>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.entry}">Entry</th>
+                        <th th:text="#{ui.gift}">Gift</th>
+                        <th th:text="#{ui.recorded}">Recorded</th>
+                        <th th:text="#{ui.type}">Type</th>
+                        <th th:text="#{ui.original.amount}">Original amount</th>
+                        <th th:text="#{ui.khr.per.usd}">KHR per USD</th>
+                        <th th:text="#{ui.cashier.station}">Cashier / station</th>
+                        <th th:text="#{ui.bank.review}">Bank review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${entries}">
+                        <td th:text="${r.id}"></td>
+                        <td><a th:href="@{/events/{event}/gifts/{gift}(event=${event.id},gift=${r.gift_id})}"
+                                th:text="|#${r.gift_id} · ${r.giver_name}|"></a></td>
+                        <td th:text="${r.recorded_at}"></td>
+                        <td><span
+                                th:text="|${@uiText.code(r.kind,#locale)} · ${@uiText.code(r.status,#locale)}|"></span><small
+                                class="d-block" th:if="${!isLedger and r.effective_status!=r.status}"
+                                th:text="|${@uiText.code(r.effective_status,#locale)} · ${r.currency} ${r.net_amount}|"></small>
+                        </td>
+                        <td th:text="|${r.currency} ${r.amount}|"></td>
+                        <td th:text="${r.fx}"></td>
+                        <td><span th:text="${r.cashier}"></span><small class="d-block" th:text="${r.station}"></small>
+                        </td>
+                        <td><a th:unless="${isLedger}"
+                                th:href="@{/events/{e}/files/PAYMENT/{id}(e=${event.id},id=${r.id})}"
+                                th:text="#{ui.private.evidence}">Private evidence</a> <span
+                                th:text="${r.reference}"></span><small class="d-block" th:if="${r.account_suffix!=null}"
+                                th:text="|${r.bank_name} · ••••${r.account_suffix}|"></small><small class="d-block"
+                                th:if="${isLedger}" th:text="#{journal.source.number(${r.source_id})}"></small><small
+                                class="d-block" th:if="${r.decided_at != null}"
+                                th:text="|${r.reviewer} · ${r.decided_at} · ${r.decision_reason}|"></small></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(entries)}">
+                        <td colspan="8" th:text="#{ui.no.entries.match.these.filters}">No entries match these filters.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Pages" th:aria-label="#{ui.pages}"><a th:if="${page>1}"
+                th:href="@{${path}(page=${page-1},currency=${filter.currency},method=${filter.method},state=${filter.state},q=${filter.search},from=${filter.from},through=${filter.through},kind=${filter.kind},station=${filter.station},cashier=${filter.cashier},sourceId=${filter.sourceId})}"
+                th:text="#{ui.previous}">Previous</a>
+            <span th:text="#{format.page(${#strings.toString(page)})}"></span> <a th:if="${hasNext}"
+                th:href="@{${path}(page=${page+1},currency=${filter.currency},method=${filter.method},state=${filter.state},q=${filter.search},from=${filter.from},through=${filter.through},kind=${filter.kind},station=${filter.station},cashier=${filter.cashier},sourceId=${filter.sourceId})}"
+                th:text="#{ui.next}">Next</a>
+        </nav>
+    </section>
+</main>
+
+</html>

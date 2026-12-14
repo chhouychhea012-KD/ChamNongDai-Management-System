@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.service.health}, ~{::main})}">
+<main>
+    <a class="breadcrumb-link" th:href="@{/admin}" th:text="#{ui.administration}">Administration</a>
+    <h1 th:text="#{ui.service.health}">Service health</h1>
+    <section class="panel">
+        <dl>
+            <dt th:text="#{ui.database.connection}">Database connection</dt>
+            <dd th:text="#{ui.connected}">Connected</dd>
+            <dt th:text="#{ui.latest.successful.migration}">Latest successful migration</dt>
+            <dd
+                th:text="#{format.v.51f3f6(${#strings.toString(schema.version)},${#strings.toString(schema.installed_on)})}">
+            </dd>
+            <dt th:text="#{ui.queued.notification.deliveries}">Queued notification deliveries</dt>
+            <dd th:text="${pending}"></dd>
+            <dt th:text="#{ui.account.email.configuration}">Account email configuration</dt>
+            <dd th:text="${mailAvailable ? #messages.msg('ui.configured') : #messages.msg('ui.unavailable')}"></dd>
+            <dt th:text="#{ui.backup.evidence}">Backup evidence</dt>
+            <dd id="backup-status" th:text="${#messages.msg('backup.state.'+backup.state)}"></dd>
+            <dt th:if="${backup.completedAt!=null}" th:text="#{backup.completed}"></dt>
+            <dd th:if="${backup.completedAt!=null}"><time th:text="${backup.completedAt}"></time> · <span
+                    th:text="#{backup.age(${#strings.toString(backup.ageHours)})}"></span></dd>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{health.alerts}"></h2>
+        <p th:if="${alerts.isEmpty()}" th:text="#{health.clear}"></p>
+        <ul th:unless="${alerts.isEmpty()}">
+            <li th:each="code : ${alerts}" th:text="${#messages.msg('health.check.'+code)}"></li>
+        </ul>
+    </section>
+    <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/notification-deliveries}"
+        th:text="#{ui.notification.delivery.history}">Notification delivery history</a>
+</main>
+
+</html>

@@ -1,0 +1,20 @@
+<header xmlns:th="http://www.thymeleaf.org" th:fragment="header" class="topbar">
+    <a class="brand" th:href="@{/}"><img th:if="${!#strings.isEmpty(siteSettings?.logo)}"
+            th:src="@{/images/platform-logo}" class="platform-logo" alt=""><span
+            th:if="${#strings.isEmpty(siteSettings?.logo)}" class="brand-icon" aria-hidden="true">♡</span><span><strong
+                th:text="${siteSettings != null ? siteSettings.brand : 'ChamNongDai'}">ChamNongDai</strong><small
+                lang="km">ចំណងដៃ</small></span></a>
+    <nav class="top-links" aria-label="Main navigation" th:aria-label="#{ui.main.navigation}"><a th:href="@{/help}"
+            th:text="#{nav.help}"></a>
+        <form method="post" th:action="@{/language}"><input type="hidden" name="locale"
+                th:value="${#locale.language == 'km' ? 'en' : 'km'}"><input type="hidden" name="page"
+                th:value="${languagePage}"><button class="btn btn-outline-secondary btn-sm"
+                th:text="${#locale.language == 'km' ? 'English' : 'ខ្មែរ'}"></button></form>
+        <th:block th:if="${currentUser == null}"><a th:href="@{/login}" th:text="#{nav.login}"></a><a
+                class="btn btn-primary" th:href="@{/register}" th:text="#{nav.register}"></a></th:block>
+        <th:block th:if="${currentUser != null}"><a th:href="@{/dashboard}" th:text="#{nav.workspace}"></a>
+            <form method="post" th:action="@{/logout}"><button class="btn btn-outline-secondary btn-sm"
+                    th:text="#{nav.logout}"></button></form>
+        </th:block>
+    </nav>
+</header>

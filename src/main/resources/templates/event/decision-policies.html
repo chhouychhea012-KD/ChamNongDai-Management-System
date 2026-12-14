@@ -1,0 +1,9 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{review.policy.title}, ~{::main})}">
+<main><a th:href="@{/events/{e}/approvals(e=${eid})}" th:text="#{ui.approval.center}"></a><h1 th:text="#{review.policy.title}"></h1>
+<form class="panel" method="post" th:action="@{/events/{e}/approvals/policies(e=${eid})}">
+<label><span th:text="#{review.policy.type}"></span><select name="kind"><option th:each="t : ${types}" th:value="${t}" th:text="${@uiText.code(t,#locale)}"></option></select></label>
+<label><span th:text="#{review.policy.mode}"></span><select name="mode"><option value="DOMAIN" th:text="#{review.policy.domain}"></option><option value="SEQUENTIAL" th:text="#{review.policy.sequence}"></option><option value="PARALLEL" th:text="#{review.policy.parallel}"></option></select></label>
+<label><span th:text="#{review.policy.ids}"></span><input name="reviewers" maxlength="250" autocomplete="off"></label><p th:text="#{review.policy.future}"></p><button th:text="#{ui.save}"></button></form>
+<section class="panel"><h2 th:text="#{review.policy.staff}"></h2><ul><li th:each="r : ${staff}" th:text="|#${r.id} – ${r.display_name} (${@uiText.code(r.role,#locale)})|"></li></ul></section>
+<section class="panel" th:if="${!configured.empty}"><h2 th:text="#{review.policy.current}"></h2><ul><li th:each="r : ${configured}" th:text="|${@uiText.code(r.kind,#locale)} · ${@uiText.code(r.mode,#locale)} · ${r.reviewers ?: ''}|"></li></ul></section>
+</main></html>

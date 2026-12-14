@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.cash.control}, ~{::main})}">
+<main class="cash-page">
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <div class="feature-grid no-print"
+        th:if="${canRecord and (event.status == 'ACTIVE' or event.status == 'RECONCILING')}">
+        <section class="panel" th:if="${event.status == 'ACTIVE'}">
+            <h2 th:text="#{ui.open.cashier.shift}">Open cashier shift</h2>
+            <form method="post" th:action="@{/events/{id}/cash/open(id=${event.id})}"><label class="field"><span
+                        th:text="#{ui.station}">Station</span><select class="form-select" name="station" required>
+                        <option th:each="s : ${stations}" th:value="${s.id}" th:text="${s.name}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.opening.usd}">Opening USD</span><input
+                        class="form-control" type="number" name="usd" value="0" min="0" step="0.01"
+                        required></label><label class="field"><span th:text="#{ui.opening.khr}">Opening KHR</span><input
+                        class="form-control" type="number" name="khr" value="0" min="0" step="1" required></label>
+                <div th:replace="~{fragments/shift-custody :: opening}"></div><button class="btn btn-primary mt-3"
+                    th:text="#{ui.open.shift}">Open shift</button>
+            </form>
+        </section>
+        <section class="panel">
+            <h2 th:text="#{ui.count.and.close}">Count and close</h2>
+            <form method="post" th:action="@{/events/{id}/cash/close(id=${event.id})}"><label class="field"><span
+                        th:text="#{ui.actual.usd}">Actual USD</span><input class="form-control" type="number" name="usd"
+                        min="0" step="0.01" required></label><label class="field"><span
+                        th:text="#{ui.actual.khr}">Actual KHR</span><input class="form-control" type="number" name="khr"
+                        min="0" step="1" required></label><label class="field"><span
+                        th:text="#{ui.variance.reason.if.any}">Variance reason (if any)</span><input
+                        class="form-control" type="text" name="reason"></label>
+                <div th:replace="~{fragments/shift-custody :: closing}"></div><button class="btn btn-primary mt-3"
+                    th:text="#{ui.submit.cash.count}">Submit cash count</button>
+            </form>
+            <details class="mt-3">
+                <summary th:text="#{cash.notes.enter}">Count banknotes</summary>
+                <form method="post" th:action="@{/events/{id}/cash/count-notes(id=${event.id})}">
+                    <fieldset th:each="currency : ${ {'USD','KHR'} }">
+                        <legend th:text="${currency}"></legend>
+                        <div class="row row-cols-3 g-2"><label class="field col"
+                                th:each="denom : ${currency == 'USD' ? usdNotes : khrNotes}">
+                                <span th:text="|${currency} ${denom}|"></span><input class="form-control" type="number"
+                                    min="0" max="999999" step="1" placeholder="0"
+                                    th:name="|${#strings.toLowerCase(currency)}Notes[${denom}]|"></label></div>
+                        <label class="field"><span th:text="#{cash.notes.other}">Loose or other cash</span>
+                            <input class="form-control" type="number" th:name="|${#strings.toLowerCase(currency)}Other|"
+                                value="0" min="0" th:step="${currency == 'USD' ? '0.01' : '1'}" required></label>
+                    </fieldset>
+                    <label class="field"><span th:text="#{ui.variance.reason.if.any}">Variance reason</span><input
+                            class="form-control" name="reason" maxlength="500"></label>
+                    <div th:replace="~{fragments/shift-custody :: closing}"></div><button class="btn btn-primary mt-3"
+                        th:text="#{ui.submit.cash.count}">Submit cash count</button>
+                </form>
+            </details>
+        </section>
+    </div>
+    <section class="panel" th:if="${event.status == 'ACTIVE' or event.status == 'RECONCILING'}">
+        <h2 th:text="#{ui.transfer.cash}">Transfer cash</h2>
+        <form method="post" th:action="@{/events/{id}/cash/handover(id=${event.id})}"><input type="hidden" name="key"
+                th:value="${transferKey}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.from}">From</span><select
+                        class="form-select" name="sourceAccount">
+                        <option value="" th:text="#{ui.my.open.shift}">My open shift</option>
+                        <option th:each="a : ${accounts}" th:if="${a.custodian_id == actorId}" th:value="${a.id}"
+                            th:text="${a.name}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.currency}">Currency</span><select class="form-select"
+                        name="currency">
+                        <option>USD</option>
+                        <option>KHR</option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.amount}">Amount</span><input class="form-control" type="number"
+                        name="amount" min="0.01" step="0.01" required></label>
+            </div>
+            <h3 th:text="#{ui.destination}">Destination</h3>
+            <p th:text="#{ui.choose.one.internal.account.or.shift.or.enter.an.external}">Choose one internal account or
+                shift, or enter an external custodian.</p>
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.custody.account}">Custody account</span><select
+                        class="form-select" name="destinationAccount">
+                        <option value="" th:text="#{ui.select.account}">Select account</option>
+                        <option th:each="a : ${accounts}" th:if="${a.custodian_id != actorId}" th:value="${a.id}"
+                            th:text="${a.name}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.receiving.shift}">Receiving shift</span><select
+                        class="form-select" name="destinationShift">
+                        <option value="" th:text="#{ui.select.shift}">Select shift</option>
+                        <option th:each="s : ${transferShifts}" th:value="${s.id}"
+                            th:text="|${s.display_name} · #${s.id}|"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.external.custodian}">External custodian</span><input
+                        class="form-control" name="recipient" maxlength="120"></label>
+                <label class="field"><span th:text="#{ui.transfer.reason}">Transfer reason</span><input
+                        class="form-control" name="reason" maxlength="500"></label>
+            </div><button class="btn btn-primary" th:text="#{ui.request.transfer}">Request transfer</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.central.cash.custody}">Central cash custody</h2>
+        <p th:if="${#lists.isEmpty(balances)}" th:text="#{ui.no.custody.balances.to.display}">No custody balances to
+            display.</p>
+        <ul>
+            <li th:each="a : ${balances}"
+                th:text="#{format.usd.khr(${#strings.toString(a.name)},${#strings.toString(a.usd)},${#strings.toString(a.khr)})}">
+            </li>
+        </ul>
+        <form
+            th:if="${eventRole == 'OWNER' and event.status != 'COMPLETED' and event.status != 'ARCHIVED' and event.status != 'CANCELLED'}"
+            method="post" th:action="@{/events/{id}/cash/accounts(id=${event.id})}">
+            <label class="field"><span th:text="#{ui.account.name}">Account name</span><input class="form-control"
+                    name="name" maxlength="120" required></label>
+            <label class="field"><span th:text="#{ui.custodian}">Custodian</span><select name="custodian"
+                    class="form-select" required>
+                    <option th:each="c : ${custodians}" th:value="${c.id}" th:text="${c.display_name}"></option>
+                </select></label><button class="btn btn-outline-primary" th:text="#{ui.create.custody.account}">Create
+                custody account</button>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.cashier.shifts}">Cashier shifts</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.station}">Station</th>
+                        <th th:text="#{ui.cashier}">Cashier</th>
+                        <th th:text="#{ui.status}">Status</th>
+                        <th th:text="#{ui.expected.usd}">Expected USD</th>
+                        <th th:text="#{ui.expected.khr}">Expected KHR</th>
+                        <th th:text="#{ui.actual.usd}">Actual USD</th>
+                        <th th:text="#{ui.actual.khr}">Actual KHR</th>
+                        <th th:text="#{ui.variance.usd}">Variance USD</th>
+                        <th th:text="#{ui.variance.khr}">Variance KHR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${shifts}">
+                        <td><span th:text="${r.id}"></span><a class="d-block"
+                                th:href="@{/events/{e}/cash/shifts/{s}/receipts(e=${event.id},s=${r.id})}"
+                                th:text="#{shift.original.receipts}"></a></td>
+                        <td><span th:text="${r.station_code_at_open}"></span> <span th:text="${r.station_name}"></span>
+                        </td>
+                        <td><span th:text="${r.display_name}"></span><small th:if="${r.opening_source!=null}"
+                                class="d-block" th:text="#{shift.from.source(${r.opening_source})}"></small><small
+                                th:if="${r.opening_from_name!=null}" class="d-block"
+                                th:text="#{shift.from.person(${r.opening_from_name})}"></small></td>
+                        <td th:text="${r.recount_requested == true ? #messages.msg('ui.recount.requested') : r.status}">
+                        </td>
+                        <td th:text="${r.expected_usd}"></td>
+                        <td th:text="${r.expected_khr}"></td>
+                        <td th:text="${r.actual_usd}"></td>
+                        <td th:text="${r.actual_khr}"></td>
+                        <td th:text="${r.variance_usd}"></td>
+                        <td><span th:text="${r.variance_khr}"></span><small class="d-block"
+                                th:if="${r.closing_custodian != null}"
+                                th:text="#{format.held.by(${#strings.toString(r.closing_custodian)})}"></small>
+                            <strong th:if="${r.recovery_pending}" th:text="#{ui.recovery.under.review}">Recovery under
+                                review</strong>
+                            <details
+                                th:if="${canReview and actorId != r.user_id and r.status != 'CLOSED' and !r.recovery_pending}">
+                                <summary th:text="#{ui.recover.abandoned.shift}">Recover abandoned shift</summary>
+                                <form method="post" th:action="@{/events/{e}/cash/recovery(e=${event.id})}"><input
+                                        type="hidden" name="shift" th:value="${r.id}">
+                                    <label class="field"><span th:text="#{ui.counted.usd}">Counted USD</span><input
+                                            class="form-control" type="number" name="usd" step="0.01" min="0"
+                                            required></label>
+                                    <label class="field"><span th:text="#{ui.counted.khr}">Counted KHR</span><input
+                                            class="form-control" type="number" name="khr" step="1" min="0"
+                                            required></label>
+                                    <label class="field"><span th:text="#{ui.closing.custodian}">Closing
+                                            custodian</span><input class="form-control" name="custodian" maxlength="120"
+                                            required></label>
+                                    <label class="field"><span th:text="#{ui.reason.and.evidence}">Reason and
+                                            evidence</span><input class="form-control" name="reason" required
+                                            maxlength="500"></label>
+                                    <button class="btn btn-outline-primary"
+                                        th:text="#{ui.freeze.shift.and.request.review}">Freeze shift and request
+                                        review</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(shifts)}">
+                        <td colspan="10" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.handover.history}">Handover history</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.shift}">Shift</th>
+                        <th th:text="#{ui.currency}">Currency</th>
+                        <th th:text="#{ui.amount}">Amount</th>
+                        <th th:text="#{ui.recipient}">Recipient</th>
+                        <th th:text="#{ui.status}">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${handovers}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.shift_id}"></td>
+                        <td th:text="${r.currency}"></td>
+                        <td th:text="${r.amount}"></td>
+                        <td th:text="${r.recipient}"></td>
+                        <td><span th:text="${@uiText.code(r.status,#locale)}"></span>
+                            <form method="post"
+                                th:if="${r.status == 'PENDING' and r.receiver == actorId and r.acknowledged_by == null}"
+                                th:action="@{/events/{id}/cash/handover/acknowledge(id=${event.id})}"><input
+                                    type="hidden" name="id" th:value="${r.id}"><button class="btn btn-outline-primary"
+                                    th:text="#{ui.acknowledge.physical.receipt}">Acknowledge physical receipt</button>
+                            </form>
+                            <form th:if="${r.status=='PENDING' and r.requested_by==actorId and r.acknowledged_by==null}"
+                                method="post" th:action="@{/events/{e}/cash/handover/cancel(e=${event.id})}"><input
+                                    type="hidden" name="id" th:value="${r.id}"><label class="field"><span
+                                        th:text="#{ui.withdrawal.reason}"></span><input name="reason" required
+                                        maxlength="500" class="form-control"></label><button
+                                    class="btn btn-outline-secondary" th:text="#{ui.withdraw.request}"></button></form>
+                            <a th:href="@{/events/{e}/cash/history/handover/{h}(e=${event.id},h=${r.id})}"
+                                th:text="#{cash.transfer.receipt}"></a><small class="d-block"
+                                th:if="${r.acknowledged_by != null}" th:text="#{ui.receipt.acknowledged}">Receipt
+                                acknowledged</small>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(handovers)}">
+                        <td colspan="6" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel mt-3" th:if="${!cashCounts.empty}">
+        <h2 th:text="#{cash.notes.history}">Count history</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.station}">Station</th>
+                        <th th:text="#{ui.cashier}">Cashier</th>
+                        <th>USD</th>
+                        <th>KHR</th>
+                        <th th:text="#{ui.variance.reason.if.any}">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${cashCounts}">
+                        <td><span th:text="${c.station_name}"></span><small class="d-block"
+                                th:text="${c.counted_at}"></small></td>
+                        <td th:text="${c.display_name}"></td>
+                        <td><strong th:text="${c.actual_usd}"></strong><small class="d-block"
+                                th:if="${c.usd_difference != 0}"
+                                th:text="${#messages.msg(c.usd_difference < 0 ? 'variance.shortage' : 'variance.overage',c.usd_difference)}"></small><small
+                                class="d-block" th:if="${c.usd_other != null}"
+                                th:text="#{cash.notes.breakdown(${c.usd_detail ?: '0'},${c.usd_other})}"></small></td>
+                        <td><strong th:text="${c.actual_khr}"></strong><small class="d-block"
+                                th:if="${c.khr_difference != 0}"
+                                th:text="${#messages.msg(c.khr_difference < 0 ? 'variance.shortage' : 'variance.overage',c.khr_difference)}"></small><small
+                                class="d-block" th:if="${c.khr_other != null}"
+                                th:text="#{cash.notes.breakdown(${c.khr_detail ?: '0'},${c.khr_other})}"></small></td>
+                        <td><span th:text="${c.reason}"></span>
+                            <a class="d-block" th:if="${c.usd_difference != 0 or c.khr_difference != 0}"
+                                th:href="@{/events/{e}/files/VARIANCE/{count}(e=${event.id},count=${c.id})}"
+                                th:text="#{variance.evidence}"></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+    </section>
+    <p th:if="${canFinance}"><a th:href="@{/events/{id}/stations/manage(id=${event.id})}"
+            th:text="#{station.directory}">Station directory</a></p>
+    <div th:replace="~{fragments/shift-custody :: receipts}"></div>
+    <p><a th:href="@{/events/{e}/cash/history(e=${event.id})}" th:text="#{cash.history}"></a></p>
+</main>
+
+</html>

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: chamnongdai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set a separate database administrator password}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before starting Compose}
+    ports: ["127.0.0.1:${DB_HOST_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init-app-role.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chamnongdai -d chamnongdai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata:

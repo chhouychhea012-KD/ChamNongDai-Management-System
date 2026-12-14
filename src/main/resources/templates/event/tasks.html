@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.tasks}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
+            <h1 th:text="#{ui.ceremony.tasks}">Ceremony tasks</h1>
+        </div>
+    </div>
+    <div
+        th:with="editable=${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE'}">
+        <section th:replace="~{fragments/task-schedule :: calendar}"></section>
+        <section class="panel">
+            <h2 th:text="#{ui.task.board}">Task board</h2>
+            <p th:if="${#lists.isEmpty(tasks)}" th:text="#{ui.no.tasks.assigned}">No tasks assigned.</p>
+            <div th:each="column : ${ {'TO_DO','IN_PROGRESS','BLOCKED','DONE'} }">
+                <h3 th:text="${@uiText.code(column,#locale)}"></h3>
+                <article class="mt-3" th:each="t : ${tasks}" th:if="${t.status==column}" th:id="|task-${t.id}|">
+                    <h3 th:text="${t.readiness_check != null ? @uiText.message(t.title,#locale) : t.title}"></h3><a
+                        th:href="@{/events/{e}/files/TASK/{target}(e=${event.id},target=${t.id})}"
+                        th:text="#{ui.task.evidence}">Task evidence</a>
+                    <p th:text="${t.details}"></p>
+                    <p th:if="${t.overdue}" th:text="#{ui.overdue}">Overdue</p>
+                    <p th:if="${t.milestone_name}" th:text="${t.milestone_name}"></p>
+                    <p><span th:text="${t.display_name+' · '+t.due_date+' · '+t.priority}"></span> <span class="status"
+                            th:text="${@uiText.code(t.status,#locale)}"></span></p>
+                    <p th:if="${t.prerequisite_name}"
+                        th:text="${#messages.msg('ui.prerequisite.a60fbe') + ' '+t.prerequisite_name}"></p>
+                    <form th:if="${editable}" method="post" th:action="@{/events/{id}/tasks/status(id=${event.id})}">
+                        <input type="hidden" name="task" th:value="${t.id}">
+                        <label class="field"><span th:text="#{ui.status}">Status</span><select name="status"
+                                class="form-select">
+                                <option th:each="st : ${ {'TO_DO','IN_PROGRESS','BLOCKED','DONE'} }"
+                                    th:text="${@uiText.code(st,#locale)}" th:selected="${st==t.status}"
+                                    th:value="${st}"></option>
+                            </select></label>
+                        <button class="btn btn-outline-primary" th:text="#{ui.update.task}">Update task</button>
+                    </form>
+                    <details>
+                        <summary th:text="#{ui.comments}">Comments</summary>
+                        <p th:each="c : ${comments[t.id]}"><strong th:text="${c.display_name}"></strong> <span
+                                th:text="${c.body}"></span></p>
+                        <form th:if="${editable}" method="post"
+                            th:action="@{/events/{id}/tasks/comment(id=${event.id})}"><input type="hidden" name="task"
+                                th:value="${t.id}"><label class="field"><span
+                                    th:text="#{ui.comment}">Comment</span><input class="form-control" type="text"
+                                    name="body" required></label><button class="btn btn-outline-primary"
+                                th:text="#{ui.add.comment}">Add comment</button></form>
+                    </details>
+                    <details th:if="${editable and t.status!='DONE'}">
+                        <summary th:text="#{task.checks}"></summary>
+                        <form th:each="c : ${checks[t.id]}" method="post"
+                            th:action="@{/events/{e}/tasks/{t}/checklist(e=${event.id},t=${t.id})}"><input type="hidden"
+                                name="item" th:value="${c.id}"><label><input type="checkbox" name="done" value="true"
+                                    th:checked="${c.complete}"> <span th:text="${c.label}"></span></label> <button
+                                class="btn btn-sm btn-outline-primary" th:text="#{ui.update.task}"></button></form>
+                        <form method="post" th:action="@{/events/{e}/tasks/{t}/checklist(e=${event.id},t=${t.id})}">
+                            <label class="field"><span th:text="#{task.add.check}"></span><input class="form-control"
+                                    name="label" maxlength="160" required></label><button
+                                class="btn btn-outline-primary" th:text="#{task.add.check}"></button></form>
+                    </details>
+                    <details th:if="${manage and editable}" th:with="row=${t}">
+                        <summary th:text="#{ui.update.task}"></summary>
+                        <form th:if="${t.status!='DONE'}" method="post"
+                            th:action="@{/events/{e}/tasks/{k}/edit(e=${event.id},k=${t.id})}">
+                            <div class="form-grid"><label class="field"><span th:text="#{ui.title}">Title</span><input
+                                        class="form-control" type="text" name="title" th:value="${row.title}"
+                                        required></label><label class="field"><span
+                                        th:text="#{ui.description}">Description</span><input class="form-control"
+                                        type="text" name="details" th:value="${row.details}"></label><label
+                                    class="field"><span th:text="#{task.start}"></span><input class="form-control"
+                                        type="date" name="start" th:value="${row.start_date}"></label><label
+                                    class="field"><span th:text="#{ui.due.date}">Due date</span><input
+                                        class="form-control" type="date" name="due" th:value="${row.due_date}"
+                                        required></label><label class="field"><span
+                                        th:text="#{ui.priority}">Priority</span><select class="form-select"
+                                        name="priority">
+                                        <option value="NORMAL" th:selected="${row.priority=='NORMAL'}"
+                                            th:text="#{code.normal}">NORMAL</option>
+                                        <option value="LOW" th:selected="${row.priority=='LOW'}" th:text="#{code.low}">
+                                            LOW</option>
+                                        <option value="HIGH" th:selected="${row.priority=='HIGH'}"
+                                            th:text="#{code.high}">HIGH</option>
+                                    </select></label><label class="field"><span
+                                        th:text="#{ui.assignee}">Assignee</span><select name="assignee"
+                                        class="form-select">
+                                        <option th:each="u : ${staff}" th:value="${u.id}"
+                                            th:selected="${u.id==row.assignee}" th:text="${u.display_name}"></option>
+                                    </select></label>
+                                <label class="field"><span th:text="#{ui.milestone}">Milestone</span><select
+                                        name="milestone" class="form-select">
+                                        <option value="" th:text="#{ui.none}">None</option>
+                                        <option th:each="m : ${milestones}" th:value="${m.id}"
+                                            th:selected="${m.id==row.milestone_id}" th:text="${m.name}"></option>
+                                    </select></label><label class="field"><span
+                                        th:text="#{ui.prerequisite}">Prerequisite</span><select name="prerequisite"
+                                        class="form-select">
+                                        <option value="" th:text="#{ui.none}">None</option>
+                                        <option th:each="t : ${tasks}" th:if="${t.id!=row.id}" th:value="${t.id}"
+                                            th:selected="${t.id==row.prerequisite}"
+                                            th:text="${t.readiness_check != null ? @uiText.message(t.title,#locale) : t.title}">
+                                        </option>
+                                    </select></label>
+                            </div><button class="btn btn-primary" th:text="#{ui.update.task}"></button>
+                        </form>
+                        <form method="post" th:action="@{/events/{e}/tasks/{t}/archive(e=${event.id},t=${t.id})}">
+                            <button class="btn btn-outline-secondary" th:text="#{task.archive}"></button></form>
+                    </details>
+                    <details th:if="${assignments[t.id]!=null}">
+                        <summary th:text="#{schedule.assignments}"></summary>
+                        <ul>
+                            <li th:each="a : ${assignments[t.id]}" th:text="|${a.display_name} · ${a.changed_at}|"></li>
+                        </ul>
+                    </details>
+                </article>
+            </div>
+        </section>
+        <section class="panel mt-3" th:if="${manage and editable}">
+            <h2 th:text="#{ui.assign.task}">Assign task</h2>
+            <form method="post" th:action="@{/events/{id}/tasks(id=${event.id})}">
+                <div class="form-grid"><label class="field"><span th:text="#{ui.title}">Title</span><input
+                            class="form-control" type="text" name="title" required></label><label class="field"><span
+                            th:text="#{ui.description}">Description</span><input class="form-control" type="text"
+                            name="details"></label><label class="field"><span th:text="#{task.start}"></span><input
+                            class="form-control" type="date" name="start"></label><label class="field"><span
+                            th:text="#{ui.due.date}">Due date</span><input class="form-control" type="date" name="due"
+                            required></label><label class="field"><span th:text="#{ui.priority}">Priority</span><select
+                            class="form-select" name="priority">
+                            <option value="NORMAL" th:text="#{code.normal}">NORMAL</option>
+                            <option value="LOW" th:text="#{code.low}">LOW</option>
+                            <option value="HIGH" th:text="#{code.high}">HIGH</option>
+                        </select></label><label class="field"><span th:text="#{ui.assignee}">Assignee</span><select
+                            name="assignee" class="form-select">
+                            <option th:each="u : ${staff}" th:value="${u.id}" th:text="${u.display_name}"></option>
+                        </select></label>
+                    <label class="field"><span th:text="#{ui.milestone}">Milestone</span><select name="milestone"
+                            class="form-select">
+                            <option value="" th:text="#{ui.none}">None</option>
+                            <option th:each="m : ${milestones}" th:value="${m.id}" th:text="${m.name}"></option>
+                        </select></label><label class="field"><span
+                            th:text="#{ui.prerequisite}">Prerequisite</span><select name="prerequisite"
+                            class="form-select">
+                            <option value="" th:text="#{ui.none}">None</option>
+                            <option th:each="t : ${tasks}" th:value="${t.id}"
+                                th:text="${t.readiness_check != null ? @uiText.message(t.title,#locale) : t.title}">
+                            </option>
+                        </select></label>
+                </div><button class="btn btn-primary mt-3" th:text="#{ui.assign.task}">Assign task</button>
+            </form>
+        </section>
+    </div>
+    <section class="panel mt-3" th:if="${manage}">
+        <h2 th:text="#{ui.milestones}">Milestones</h2>
+        <p th:each="m : ${milestones}"
+            th:text="${m.name+' · '+m.due_date+' · '+m.finished+'/'+m.total+' ' + #messages.msg('ui.tasks.completed')}">
+        </p>
+        <form th:each="m : ${milestones}" method="post"
+            th:if="${event.status!='ARCHIVED' and event.status!='CANCELLED' and event.status!='COMPLETED' and event.status!='RECONCILING'}"
+            th:action="@{/events/{id}/tasks/milestones/{m}(id=${event.id},m=${m.id})}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.milestone}">Milestone</span><input class="form-control"
+                        type="text" name="name" th:value="${m.name}" required></label><label class="field"><span
+                        th:text="#{ui.due.date}">Due date</span><input class="form-control" type="date" name="due"
+                        th:value="${m.due_date}" required></label><label class="field"><span
+                        th:text="#{ui.milestone.owner}">Milestone owner</span><select name="owner" class="form-select">
+                        <option th:each="u : ${staff}" th:value="${u.id}" th:selected="${u.id==m.owner_id}"
+                            th:text="${u.display_name}"></option>
+                    </select></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{task.edit.milestone}">Add milestone</button><button
+                class="btn btn-outline-secondary" name="archive" value="true" th:text="#{task.archive}"></button>
+        </form>
+        <form method="post"
+            th:if="${event.status!='ARCHIVED' and event.status!='CANCELLED' and event.status!='COMPLETED' and event.status!='RECONCILING'}"
+            th:action="@{/events/{id}/tasks/milestones(id=${event.id})}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.milestone}">Milestone</span><input class="form-control"
+                        type="text" name="name" required></label><label class="field"><span th:text="#{ui.due.date}">Due
+                        date</span><input class="form-control" type="date" name="due" required></label><label
+                    class="field"><span th:text="#{ui.milestone.owner}">Milestone owner</span><select name="owner"
+                        class="form-select">
+                        <option th:each="u : ${staff}" th:value="${u.id}" th:text="${u.display_name}"></option>
+                    </select></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.add.milestone}">Add milestone</button>
+        </form>
+    </section>
+    <section th:replace="~{fragments/task-schedule :: milestones}"></section>
+</main>
+
+</html>

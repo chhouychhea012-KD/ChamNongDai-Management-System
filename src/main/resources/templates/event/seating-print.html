@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.printable.seating.directory}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.printable.seating.directory}">Printable seating directory</h1>
+    <section class="panel"><button type="button" class="btn btn-primary no-print" data-print
+            th:text="#{ui.print.plan}">Print plan</button>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.table}">Table</th>
+                        <th th:text="#{ui.zone}">Zone</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.group}">Group</th>
+                        <th th:text="#{ui.party.seats}">Party seats</th>
+                        <th th:text="#{ui.free.capacity}">Free / capacity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r:${plan}">
+                        <td><span th:text="${r.name}"></span> · <span th:text="${@uiText.code(r.side,#locale)}"></span>
+                            <span th:if="${r.vip}" th:text="#{guest.table.vip}">VIP</span></td>
+                        <td th:text="${r.zone}"></td>
+                        <td th:text="${r.guest_name ?: #messages.msg('ui.unassigned')}"></td>
+                        <td th:text="${r.group_name}"></td>
+                        <td th:text="${r.seats ?: 0}"></td>
+                        <td th:text="|${r.remaining} / ${r.capacity}|"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.assigned.seats.by.guest.group}">Assigned seats by guest group</h2><a
+            th:href="@{/events/{e}/seating/export(e=${event.id})}" th:text="#{ui.download.guest.table.csv}">Download
+            guest-table CSV</a> · <a th:href="@{/events/{e}/seating/export.xlsx(e=${event.id})}"
+            th:text="#{ui.download.seating.workbook}">Download seating workbook</a>
+        <ul>
+            <li th:each="g:${groupTotals}"
+                th:text="#{format.households.seats(${#strings.toString(g.name ?: 'Unassigned group')},${#strings.toString(g.households)},${#strings.toString(g.seats)})}">
+            </li>
+        </ul>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.workspace.billing}, ~{::main})}">
+<main>
+    <a class="breadcrumb-link" th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
+    <h1 th:text="#{ui.workspace.billing}">Workspace billing</h1>
+    <section class="panel">
+        <h2 th:text="#{ui.subscription}">Subscription</h2>
+        <p th:if="${sub == null}" th:text="#{ui.no.plan.selected}">No plan selected.</p>
+        <p th:if="${sub != null}"
+            th:text="|${sub.code} · ${@uiText.code(sub.effective_status,#locale)} · ${sub.ends_at ?: 'Single event'}|">
+        </p>
+        <p th:if="${sub != null and sub.cancelled_at != null}" th:text="#{ui.cancellation.recorded}">Cancellation
+            recorded.</p>
+        <p th:text="#{ui.historical.records.stay.available.new.event.limits.apply.in.preparation}">Historical records
+            stay available. New event limits apply in preparation. Ongoing event operations remain available.</p>
+        <div th:if="${sub!=null}">
+            <h3 th:text="#{entitlement.options}">Optional modules</h3>
+            <ul>
+                <li th:each="f : ${availableFeatures}" th:text="${#messages.msg('entitlement.'+f)}"></li>
+            </ul>
+            <p th:if="${availableFeatures.isEmpty()}" th:text="#{entitlement.none}">No optional modules enabled for new
+                changes.</p>
+        </div>
+        <form method="get" th:if="${!plans.isEmpty() and !space.archived}"
+            th:action="@{/workspaces/{id}/billing/preview(id=${space.id})}"><label class="field"><span
+                    th:text="#{ui.published.plan}">Published plan</span><select name="plan" class="form-select">
+                    <option th:each="p : ${plans}" th:value="${p.id}"
+                        th:text="|${p.code} · ${p.currency} ${p.price} / ${p.period}|"></option>
+                </select></label><label class="field"><span th:text="#{ui.promotion.code}">Promotion code</span><input
+                    class="form-control" name="promotion" maxlength="40"></label><button class="btn btn-primary"
+                th:text="#{ui.preview.plan}">Preview plan</button></form>
+        <p th:if="${plans.isEmpty()}" th:text="#{ui.no.plans.have.been.published}">No plans have been published.</p>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.invoices}">Invoices</h2>
+        <p th:if="${invoices.isEmpty()}" th:text="#{ui.no.invoices.issued}">No invoices issued.</p>
+        <p th:each="i : ${invoices}"><a th:href="@{/workspaces/{s}/billing/invoices/{id}(s=${space.id},id=${i.id})}"
+                th:text="#{format.inv.b4c0c6(${#strings.toString(i.id)},${#strings.toString(i.code)},${#strings.toString(i.currency)},${#strings.toString(i.total)},${#strings.toString(@uiText.code(i.status,#locale))})}"></a>
+        </p>
+    </section>
+    <section class="panel" th:if="${!space.archived and !invoices.isEmpty()}">
+        <details>
+            <summary th:text="#{ui.cancel.plan.or.open.invoice}">Cancel plan or open invoice</summary>
+            <form method="post" th:action="@{/workspaces/{id}/billing/cancel(id=${space.id})}">
+                <p th:text="#{ui.open.invoices.are.voided.paid.fixed.terms.run.until.their}">Open invoices are voided.
+                    Paid fixed terms run until their end date. There is no automatic renewal.</p><label
+                    class="field"><input type="checkbox" name="confirm" value="true" required> <span
+                        th:text="#{ui.confirm.cancellation}">Confirm cancellation</span></label><button
+                    class="btn btn-outline-secondary" th:text="#{ui.cancel}">Cancel</button>
+            </form>
+        </details>
+    </section>
+</main>
+
+</html>

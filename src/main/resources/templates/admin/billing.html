@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.billing.desk}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
+    <h1 th:text="#{ui.billing.desk}">Billing desk</h1>
+    <section class="panel">
+        <h2 th:text="#{ui.confirmed.platform.payments}">Confirmed platform payments</h2>
+        <p th:if="${revenue.isEmpty()}" th:text="#{ui.no.confirmed.billing.payments}">No confirmed billing payments.</p>
+        <p th:each="r : ${revenue}"
+            th:text="#{format.transfers(${#strings.toString(r.currency)},${#strings.toString(r.total)},${#strings.toString(r.transfers)})}">
+        </p>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{billing.refunds}"></h2>
+        <p th:each="r : ${revenue}" th:text="#{billing.net.summary(${r.currency},${r.refunded},${r.net})}"></p>
+        <form th:if="${manual}" class="form-grid" method="post" th:action="@{/admin/billing/refunds}">
+            <label class="field"><span th:text="#{billing.invoice.number}"></span><input name="invoice" type="number"
+                    min="1" required></label>
+            <label class="field"><span th:text="#{ui.bank.reference}"></span><input name="reference" maxlength="160"
+                    required></label>
+            <label class="field"><span th:text="#{ui.actual.amount}"></span><input name="amount" inputmode="decimal"
+                    required></label>
+            <label class="field"><span th:text="#{ui.actual.currency}"></span><select name="currency">
+                    <option>USD</option>
+                    <option>KHR</option>
+                </select></label>
+            <label><input type="checkbox" name="confirmed" value="true" required> <span
+                    th:text="#{billing.refund.confirm}"></span></label>
+            <button class="btn btn-primary" th:text="#{billing.refund.record}"></button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.outstanding.invoices}">Outstanding invoices</h2>
+        <p th:unless="${manual}" th:text="#{ui.manual.billing.verification.is.disabled}">Manual billing verification is
+            disabled.</p>
+        <p th:if="${open.isEmpty()}" th:text="#{ui.no.outstanding.invoices}">No outstanding invoices.</p>
+        <article th:each="i : ${open}">
+            <h3
+                th:text="#{format.inv(${#strings.toString(i.id)},${#strings.toString(i.name)},${#strings.toString(i.currency)},${#strings.toString(i.total)})}">
+            </h3>
+            <form th:if="${manual}" method="post" th:action="@{/admin/billing/{id}/verify(id=${i.id})}">
+                <div class="form-grid"><label class="field"><span th:text="#{ui.bank.reference}">Bank
+                            reference</span><input class="form-control" name="reference" maxlength="160"
+                            required></label><label class="field"><span th:text="#{ui.actual.amount}">Actual
+                            amount</span><input class="form-control" name="amount" inputmode="decimal"
+                            required></label><label class="field"><span th:text="#{ui.actual.currency}">Actual
+                            currency</span><select name="currency" class="form-select">
+                            <option>USD</option>
+                            <option>KHR</option>
+                        </select></label></div><label class="field"><input type="checkbox" name="confirmed" value="true"
+                        required> <span th:text="#{ui.i.independently.verified.this.transfer.against.the.statement}">I
+                        independently verified this transfer against the statement.</span></label><button
+                    class="btn btn-primary" th:text="#{ui.confirm.payment}">Confirm payment</button>
+            </form>
+        </article>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.promotions}">Promotions</h2>
+        <form method="post" th:if="${!plans.isEmpty()}" th:action="@{/admin/billing/promotions}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.code}">Code</span><input
+                        class="form-control" name="code" maxlength="40" required></label><label class="field"><span
+                        th:text="#{ui.plan}">Plan</span><select class="form-select" name="plan">
+                        <option th:each="p : ${plans}" th:value="${p.id}" th:text="${p.code}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.discount}">Discount (%)</span><input
+                        class="form-control" type="number" name="discount" min="1" max="100" required></label><label
+                    class="field"><span th:text="#{ui.expiry.date}">Expiry date</span><input class="form-control"
+                        type="date" name="expires" required></label><label class="field"><span
+                        th:text="#{ui.maximum.redemptions}">Maximum redemptions</span><input class="form-control"
+                        type="number" name="limit" min="1" required></label></div><button
+                class="btn btn-outline-primary" th:text="#{ui.create.promotion}">Create promotion</button>
+        </form>
+        <p th:each="p : ${promotions}"
+            th:text="#{format.used(${#strings.toString(p.code)},${#strings.toString(@uiText.code(p.plan_code,#locale))},${#strings.toString(p.discount)},${#strings.toString(p.used)},${#strings.toString(p.max_uses)})}">
+        </p>
+    </section>
+</main>
+
+</html>

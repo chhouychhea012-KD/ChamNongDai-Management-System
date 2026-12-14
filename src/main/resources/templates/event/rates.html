@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{rate.schedule},~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <h2 th:text="#{rate.schedule}">Exchange rates and conversion history</h2>
+    <p th:text="#{rate.current(${activeRate})}"></p>
+    <th:block
+        th:with="editable=${canManage and (event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE')}">
+        <form class="panel" method="post" th:if="${editable}" th:action="@{/events/{id}/rates(id=${event.id})}">
+            <label class="field"><span th:text="#{rate.khr}">KHR per USD</span><input name="fx" type="number"
+                    class="form-control" min="0.0001" step="0.0001" required></label>
+            <label class="field"><span th:text="#{rate.effective}">Effective time in Phnom Penh (blank for
+                    now)</span><input name="effective" type="datetime-local" class="form-control"></label>
+            <label class="field"><span th:text="#{rate.source}">Source</span><input name="source" maxlength="120"
+                    required class="form-control"></label><button class="btn btn-primary"
+                th:text="#{ui.save}">Save</button>
+        </form>
+        <form class="panel" method="get"><label class="field"><span th:text="#{rate.from}">From</span><input type="date"
+                    name="from" th:value="${from}"></label>
+            <label class="field"><span th:text="#{rate.through}">Through</span><input type="date" name="through"
+                    th:value="${through}"></label><button class="btn btn-secondary"
+                th:text="#{ui.filter}">Filter</button>
+        </form>
+        <section class="panel">
+            <h3 th:text="#{ui.accounting.rate.history}">Accounting rate history</h3>
+            <ul>
+                <li th:each="r : ${rateHistory}">
+                    <span th:text="|${r.local_time} · ${r.fx} · ${r.source} · ${r.display_name ?: ''}|"></span> <strong
+                        th:if="${r.reason != null}" th:text="#{rate.cancelled(${r.reason})}"></strong>
+                    <form class="inline-form" th:if="${editable and r.scheduled}" method="post"
+                        th:action="@{/events/{id}/rates/{rate}/cancel(id=${event.id},rate=${r.id})}"><input
+                            name="reason" required maxlength="240" th:placeholder="#{ui.reason}"
+                            th:aria-label="#{ui.reason}"><button class="btn btn-sm btn-outline-danger"
+                            th:text="#{rate.cancel}">Cancel scheduled rate</button></form>
+                </li>
+            </ul>
+        </section>
+        <section class="panel">
+            <h3 th:text="#{rate.postings}">Signed postings by recorded rate</h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th th:text="#{rate.khr}">KHR per USD</th>
+                            <th>USD</th>
+                            <th>KHR</th>
+                            <th th:text="#{rate.eq.usd}">USD equivalent</th>
+                            <th th:text="#{rate.eq.khr}">KHR equivalent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${rateTotals}">
+                            <td th:text="${r.fx}"></td>
+                            <td th:text="${r.usd}"></td>
+                            <td th:text="${r.khr}"></td>
+                            <td th:text="${r.equivalent_usd}"></td>
+                            <td th:text="${r.equivalent_khr}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </th:block>
+</main>
+
+</html>

@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(1rem, 4vw, 4rem); color: #382b34; background: #f7f1eb; font: 1.05rem/1.55 Georgia, serif; }
+main { max-width: 40rem; margin: auto; padding: clamp(1.5rem, 6vw, 4rem); border-top: 5px solid #78485a; background: #fffdf9; }
+h1 { line-height: 1.13; font-size: clamp(2rem, 7vw, 3.5rem); overflow-wrap: anywhere; }
+.brand, dt, label, button { font-family: system-ui, sans-serif; }
+.brand { color: #74425a; } .message { white-space: pre-line; overflow-wrap: anywhere; }
+dl { margin: 2rem 0; } dt { margin-top: .5rem; font-weight: 650; } dd { margin: 0; }
+label { display: block; margin: 1rem 0; } input, select, textarea { display:block; width:100%; padding:.65rem; font:inherit; border:1px solid #98838b; border-radius:.25rem; }
+button { padding:.7rem 1.2rem; font:inherit; background:#63374d; color:white; border:0; border-radius:.3rem; cursor:pointer; }
+.photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.photos figure { margin:0; } .photos img { display:block; width:100%; height:auto; } .photos figcaption { padding:.25rem 0; }
+.garden { background:#f0f4eb;color:#193b32; } .garden main { border-color:#4c6e55; } .garden .brand { color:#385642; } .garden button { background:#285343; }
+@media print { body, main { padding:0; background:white; } form { display:none; } }
+.invitation-page[data-accent="PLUM"] main { border-top-color: #773d67; }
+.invitation-page[data-accent="FOREST"] main { border-top-color: #315c49; }
+.invitation-page[data-accent="INDIGO"] main { border-top-color: #3e487a; }

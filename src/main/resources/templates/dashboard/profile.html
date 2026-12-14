@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.profile}, ~{::main})}">
+<main>
+<p><a th:href="@{/profile/settings}" th:text="#{settings.title}"></a></p>
+    <section class="panel">
+        <h2 th:text="#{ui.my.profile}">My profile</h2>
+        <p th:text="${currentUser.display_name}"></p>
+        <p th:text="${currentUser.email}"></p><span class="status"
+            th:text="${@uiText.code(currentUser.role,#locale)}"></span>
+        <form class="mt-3" method="post" th:action="@{/profile}">
+            <label class="field"><span th:text="#{ui.display.name}">Display name</span><input class="form-control"
+                    name="name" maxlength="120" th:value="${currentUser.display_name}" required></label>
+            <button class="btn btn-primary mt-3" th:text="#{ui.save.profile}">Save profile</button>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.change.password}">Change password</h2>
+        <form method="post" th:action="@{/profile/password}">
+            <label class="field"><span th:text="#{ui.current.password}">Current password</span><input
+                    class="form-control" type="password" autocomplete="current-password" name="currentPassword"
+                    required></label>
+            <label class="field"><span th:text="#{ui.new.password}">New password</span><input class="form-control"
+                    type="password" autocomplete="new-password" name="newPassword" minlength="12" required></label>
+            <label class="field"><span th:text="#{ui.confirm.new.password}">Confirm new password</span><input
+                    class="form-control" type="password" autocomplete="new-password" name="confirm" required></label>
+            <button class="btn btn-primary mt-3" th:text="#{ui.change.password}">Change password</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.contact.details.and.language}">Contact details and language</h2>
+        <form method="post" th:action="@{/profile/preferences}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.khmer.name}">Khmer name</span><input class="form-control"
+                        name="nameKm" maxlength="120" th:value="${profile.name_km}"></label><label class="field"><span
+                        th:text="#{ui.phone}">Phone</span><span th:text="${profile.phone ?: '—'}"></span>
+                        <a th:href="@{/account/phone}" th:text="#{phone.manage}"></a></label>
+                <label class="field"><span th:text="#{ui.address}">Address</span><input name="address"
+                        class="form-control" maxlength="320" th:value="${profile.postal_address}"></label><label
+                    class="field"><span th:text="#{ui.language}">Language</span><select name="locale"
+                        class="form-select">
+                        <option value="en" th:selected="${profile.locale == 'en'}">English</option>
+                        <option value="km" th:selected="${profile.locale == 'km'}">ខ្មែរ</option>
+                    </select></label><label class="field"><span th:text="#{ui.timezone}">Timezone</span><input
+                        class="form-control" name="timezone" th:value="${profile.timezone}" required></label>
+            </div><button class="btn btn-primary" th:text="#{ui.save.preferences}">Save preferences</button>
+        </form>
+    </section>
+    <section th:replace="~{fragments/presentation :: settings}"></section>
+    <section class="panel">
+        <h2 th:text="#{ui.account.security}">Account security</h2>
+        <p><a th:href="@{/account/mfa}" th:text="#{ui.two.factor.authentication}">Two-factor authentication</a></p>
+        <p
+            th:text="|${currentUser.email} · ${profile.verified_at != null ? #messages.msg('ui.verified') : #messages.msg('pref.unverified')}|">
+        </p><a th:if="${profile.verified_at == null}" th:href="@{/resend-verification}"
+            th:text="#{ui.verify.email.address}">Verify email address</a>
+        <p th:text="#{format.last.login(${@displayFormat.date(profile.last_login,currentUser)})}"></p>
+        <h3 th:text="#{ui.active.sessions}">Active sessions</h3>
+        <div th:each="s : ${sessions}" class="section-links"><span
+                th:text="#{format.signed.in.expires(${@displayFormat.date(s.created_at,currentUser)},${@displayFormat.date(s.expires_at,currentUser)})}"></span>
+            <form method="post" th:action="@{/profile/sessions/{key}/revoke(key=${s.session_key})}"><button
+                    class="btn btn-outline-secondary btn-sm" th:text="#{ui.end.session}">End session</button></form>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.private.profile.photo}">Private profile photo</h2><img th:if="${profile.has_avatar}"
+            th:src="@{/profile/avatar}" alt="Your profile photo" width="96" th:alt="#{ui.your.profile.photo}">
+        <form method="post" enctype="multipart/form-data" th:action="@{/profile/avatar}"><label class="field"><span
+                    th:text="#{ui.jpeg.or.png}">JPEG or PNG</span><input name="image" class="form-control" type="file"
+                    accept="image/jpeg,image/png" required></label><button class="btn btn-outline-primary"
+                th:text="#{ui.save.photo}">Save photo</button></form>
+        <form th:if="${profile.has_avatar}" method="post" th:action="@{/profile/avatar/remove}"><button
+                class="btn btn-outline-secondary mt-2" th:text="#{ui.remove.photo}">Remove photo</button></form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.account.changes}">Account changes</h2>
+        <details th:if="${mailAvailable}">
+            <summary th:text="#{ui.change.account.email}">Change account email</summary>
+            <form method="post" th:action="@{/profile/email}"><label class="field"><span th:text="#{ui.new.email}">New
+                        email</span><input class="form-control" type="email" name="email" required></label><label
+                    class="field"><span th:text="#{ui.current.password}">Current password</span><input
+                        class="form-control" type="password" name="password" autocomplete="current-password"
+                        required></label><button class="btn btn-outline-primary"
+                    th:text="#{ui.send.verification.link}">Send verification link</button></form>
+        </details>
+        <details th:if="${currentUser.role == 'CLIENT'}">
+            <summary th:text="#{ui.close.my.account}">Close my account</summary>
+            <form method="post" th:action="@{/profile/close}">
+                <p th:text="#{ui.you.will.lose.access.existing.ceremony.and.gift.records.retain}">You will lose access.
+                    Existing ceremony and gift records retain their historical references.</p><label class="field"><span
+                        th:text="#{ui.current.password}">Current password</span><input name="password"
+                        class="form-control" type="password" required autocomplete="current-password"></label><label
+                    class="field"><input name="confirm" type="checkbox" value="true" required> <span
+                        th:text="#{ui.confirm.closure}">Confirm closure</span></label><button
+                    class="btn btn-outline-secondary" th:text="#{ui.close.account}">Close account</button>
+            </form>
+        </details>
+    </section>
+</main>
+
+</html>

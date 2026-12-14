@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.review.account.changes}, ~{::main})}">
+<main>
+    <section class="panel reading-page">
+        <h1 th:text="#{ui.review.account.changes}">Review account changes</h1>
+        <p
+            th:text="#{format.accounts(${#strings.toString(enabled ? 'Enable' : 'Suspend')},${#strings.toString(targets.size())})}">
+        </p>
+        <p th:text="${reason}"></p>
+        <ul>
+            <li th:each="u : ${targets}" th:text="|${u.display_name} · ${u.email}|"></li>
+        </ul>
+        <form method="post" th:action="@{/admin/users/bulk/apply}"><input th:each="u : ${targets}" type="hidden"
+                name="ids" th:value="${u.id}"><input type="hidden" name="enabled" th:value="${enabled}"><input
+                type="hidden" name="reason" th:value="${reason}"><button class="btn btn-primary"
+                th:text="#{ui.confirm.changes}">Confirm changes</button> <a th:href="@{/admin}"
+                th:text="#{ui.cancel}">Cancel</a></form>
+    </section>
+</main>
+
+</html>

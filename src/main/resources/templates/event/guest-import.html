@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.guest.import}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.guest.import}">Guest import</h1>
+
+    <section class="panel">
+        <h2 th:text="#{ui.upload.a.guest.list}">Upload a guest list</h2>
+        <p th:text="#{ui.use.a.single.sheet.xlsx.workbook.or.utf.8.csv}">Use a single-sheet XLSX workbook or UTF-8 CSV
+            with a header and up to 500 rows. Include name and side (BRIDE, GROOM or SHARED). Phone, invited headcount
+            and an existing group name are optional. Columns may appear in any order.</p>
+        <a th:href="@{/events/{e}/guests/import/template(e=${event.id})}" th:text="#{ui.download.csv.template}">Download
+            CSV template</a> · <a th:href="@{/events/{e}/guests/import/template.xlsx(e=${event.id})}"
+            th:text="#{ui.download.xlsx.template}">Download XLSX template</a>
+        <form th:if="${editable}" method="post" enctype="multipart/form-data"
+            th:action="@{/events/{e}/guests/import/preview(e=${event.id})}">
+            <label class="field"><span th:text="#{ui.guest.file.250.kb.maximum}">Guest file (250 KB
+                    maximum)</span><input class="form-control" type="file" name="file" accept=".xlsx,.csv,text/csv"
+                    required></label><button class="btn btn-primary mt-2" th:text="#{ui.preview.guest.list}">Preview
+                guest list</button>
+        </form>
+    </section>
+    <section th:if="${job!=null}" class="panel mt-3">
+        <h2 th:text="#{ui.import.preview}">Import preview</h2>
+        <p th:if="${job.created_count != null}"
+            th:text="#{format.guests.imported(${#strings.toString(job.created_count)})}"></p>
+        <p th:if="${job.created_count == null}"
+            th:text="#{ui.fix.any.marked.rows.before.importing.this.preview.expires.after}">Fix any marked rows before
+            importing. This preview expires after 30 minutes.</p>
+        <a th:href="@{/events/{e}/guests/import/{j}/errors(e=${event.id},j=${job.id})}"
+            th:text="#{ui.download.row.errors}">Download row errors</a>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.row}">Row</th>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.side}">Side</th>
+                        <th th:text="#{ui.invited}">Invited</th>
+                        <th th:text="#{ui.validation}">Validation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r:${rows}">
+                        <td th:text="${r.line}"></td>
+                        <td th:text="${r.name}"></td>
+                        <td th:text="${@uiText.code(r.side,#locale)}"></td>
+                        <td th:text="${r.invited}"></td>
+                        <td th:text="${@uiText.message(r.issue,#locale) ?: #messages.msg('ui.ready')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form method="post" th:if="${editable and job.created_count == null}"
+            th:action="@{/events/{e}/guests/import/commit(e=${event.id})}"><input type="hidden" name="job"
+                th:value="${job.id}"><button class="btn btn-primary" th:text="#{ui.import.all.rows}">Import all
+                rows</button></form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.your.recent.imports}">Your recent imports</h2>
+        <p th:if="${#lists.isEmpty(history)}" th:text="#{ui.no.imports.yet}">No imports yet.</p>
+        <ul>
+            <li th:each="j:${history}"><a th:href="@{/events/{e}/guests/import(e=${event.id},job=${j.id})}"
+                    th:text="|${j.created_at} · ${j.display_name} · ${#messages.msg('sweep.'+j.status)}|"></a> <span
+                    th:if="${j.row_count!=null}" th:text="#{sweep.rows(${j.row_count},${j.error_count})}"></span></li>
+        </ul>
+    </section>
+
+</main>
+
+</html>

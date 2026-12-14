@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.guests}, ~{::main})}">
+<main class="ui-pilot guest-workspace">
+  <div th:replace="~{fragments/event-nav :: nav}"></div>
+  <details class="guest-tools" th:if="${canGuests or canManage or eventRole == 'RECEPTION'}">
+    <summary th:text="#{ui.guest.operations}"></summary>
+    <nav class="event-tabs" aria-label="Guest operations" th:aria-label="#{ui.guest.operations}">
+      <a th:if="${canGuests}" th:href="@{/events/{e}/attendance(e=${event.id})}"
+        th:text="#{ui.attendance}">Attendance</a>
+      <a th:if="${canManage or eventRole == 'RECEPTION'}" th:href="@{/events/{e}/groups(e=${event.id})}"
+        th:text="#{ui.groups.and.relationships}">Groups and relationships</a>
+      <a th:if="${event.show_invitations and (canManage or eventRole == 'RECEPTION')}" th:href="@{/events/{e}/invitations(e=${event.id})}"
+        th:text="#{ui.invitations.and.rsvp}">Invitations and RSVP</a>
+      <a th:if="${event.show_seating and (canManage or eventRole == 'RECEPTION')}" th:href="@{/events/{e}/seating(e=${event.id})}"
+        th:text="#{ui.seating.plan}">Seating plan</a>
+      <a th:if="${canManage}" th:href="@{/events/{e}/guests/import(e=${event.id})}"
+        th:text="#{ui.import.guest.list}">Import guest list</a>
+      <a th:if="${canManage}"
+        th:href="@{/events/{e}/guests/export(e=${event.id},q=${q},side=${filter.side},group=${filter.group},stateCode=${filter.stateCode},sort=${filter.sort})}"
+        th:text="#{ui.export.csv}">Export CSV</a>
+      <a th:if="${canManage}"
+        th:href="@{/events/{e}/guests/export.xlsx(e=${event.id},q=${q},side=${filter.side},group=${filter.group},stateCode=${filter.stateCode},sort=${filter.sort})}"
+        th:text="#{ui.export.xlsx}">Export XLSX</a>
+    </nav>
+  </details>
+  <section class="panel" th:if="${event.status=='ACTIVE' and canGuests}">
+    <details>
+      <summary th:text="#{ui.scan.a.check.in.card}">Scan a check-in card</summary>
+      <form id="guest-scan" th:data-use="#{ui.use.camera}" th:data-stop="#{ui.stop.camera}"
+        th:data-point="#{ui.point.the.camera.at.the.guest.check.in.code}"
+        th:data-unavailable="#{ui.camera.unavailable.use.a.scanner.or.search.the.guest.directory}" method="post"
+        class="inline-form" th:action="@{/events/{e}/attendance/scan(e=${event.id})}">
+        <label class="field">
+          <span th:text="#{ui.code.from.guest.card}">Code from guest card</span>
+          <input name="code" class="form-control" maxlength="68" required autocomplete="off">
+        </label>
+        <button class="btn btn-primary" th:text="#{ui.find.guest}">Find guest</button>
+      </form>
+      <button type="button" id="start-camera" hidden class="btn btn-outline-primary" th:text="#{ui.use.camera}">Use
+        camera</button>
+      <video id="scan-preview" width="260" hidden autoplay playsinline muted></video>
+      <p id="scan-status" aria-live="polite"></p>
+    </details>
+    <script th:src="@{/js/guest-scan.js}" defer></script>
+  </section>
+  <section class="panel directory-panel" id="guest-directory">
+    <div class="section-head">
+      <h2 th:text="#{ui.guest.directory}">Guest directory</h2>
+      <a class="btn btn-primary" href="#guest-editor"
+        th:if="${canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
+        th:text="${editing == null ? #messages.msg('ui.register.guest') : #messages.msg('ui.edit.guest')}"></a>
+    </div>
+    <form method="get" th:action="@{/events/{id}/guests(id=${event.id})}" class="directory-filters">
+      <label class="field">
+        <span th:text="#{ui.search.guests}"></span>
+        <input class="form-control" name="q" th:value="${q}" aria-label="Search guests" placeholder="Name or guest code"
+          th:placeholder="#{ui.name.or.guest.code}" th:aria-label="#{ui.search.guests}">
+      </label>
+      <label class="field">
+        <span th:text="#{ui.side}">Side</span>
+        <select class="form-select" name="side">
+          <option value="" th:text="#{ui.all.sides}">All sides</option>
+          <option th:each="s:${ {'BRIDE','GROOM','SHARED'} }" th:text="${@uiText.code(s,#locale)}"
+            th:selected="${filter.side==s}" th:value="${s}"></option>
+        </select>
+      </label>
+      <label class="field">
+        <span th:text="#{ui.group}">Group</span>
+        <select class="form-select" name="group">
+          <option value="" th:text="#{ui.all.groups}">All groups</option>
+          <option th:each="g:${groups}" th:text="${#locale.language == 'km' and g.name_km != null ? g.name_km : g.name}"
+            th:value="${g.id}" th:selected="${filter.group==g.id}"></option>
+        </select>
+      </label>
+      <label class="field">
+        <span th:text="#{ui.status}">Status</span>
+        <select class="form-select" name="stateCode">
+          <option th:each="s:${ {'ACTIVE','ALL','ARCHIVED','ACCEPTED','DECLINED','CANCELLED','PENDING'} }"
+            th:text="${@uiText.code(s,#locale)}" th:selected="${filter.stateCode==s}" th:value="${s}"></option>
+        </select>
+      </label>
+      <label class="field">
+        <span th:text="#{ui.sort}">Sort</span>
+        <select class="form-select" name="sort">
+          <option th:each="s:${ {'NAME','NEWEST','ATTENDANCE'} }" th:text="${@uiText.code(s,#locale)}"
+            th:selected="${filter.sort==s}" th:value="${s}"></option>
+        </select>
+      </label>
+      <button class="btn btn-outline-primary" th:text="#{ui.search}">Search</button>
+    </form>
+    <div class="table-responsive">
+      <table class="table align-middle guest-table">
+        <thead>
+          <tr>
+            <th th:text="#{ui.name}">Name</th>
+            <th th:text="#{ui.side.group}">Side / group</th>
+            <th th:text="#{ui.invited}">Invited</th>
+            <th th:text="#{ui.attended}">Attended</th>
+            <th th:text="#{ui.actions}">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="g : ${guests}">
+            <td>
+              <input th:if="${canManage}" form="bulk-group" type="checkbox" name="selected" th:value="${g.id}"
+                th:aria-label="#{format.select(${#strings.toString(g.name)})}">
+              <a th:href="@{/events/{e}/guests/{g}(e=${event.id},g=${g.id})}" class="guest-name"
+                th:text="${g.name}"></a>
+              <small class="d-block" th:text="#{format.g(${#strings.toString(g.id)},'')}"></small>
+              <span class="status" th:if="${g.archived}" th:text="#{ui.archived}"></span>
+              <small class="d-block text-muted" th:text="${g.phone}"></small>
+            </td>
+            <td>
+              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.side.group}"></small>
+              <span th:text="${@uiText.code(g.side,#locale)}"></span>
+              <small class="d-block" th:text="${g.group_name}"></small>
+            </td>
+            <td>
+              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.invited}"></small>
+              <span th:text="${g.invited}"></span>
+              <small class="status" th:text="${@uiText.code(g.invitation_status,#locale)}"></small>
+            </td>
+            <td>
+              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.attended}"></small>
+              <span th:text="${g.attended}"></span>
+              <small class="d-block" th:if="${g.attended > g.invited}" th:text="#{ui.above.invited.headcount}">Above
+                invited headcount</small>
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-2">
+                <a th:if="${!g.archived and canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
+                  class="btn btn-sm btn-outline-secondary"
+                  th:href="@{/events/{id}/guests#guest-editor(id=${event.id},edit=${g.id})}"
+                  th:text="#{ui.edit}">Edit</a>
+                <form method="post" data-confirm="Change this guest’s archive status?"
+                  th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
+                  th:action="@{/events/{event}/guests/{id}/archive(event=${event.id},id=${g.id})}"
+                  th:data-confirm="#{ui.change.this.guest.s.archive.status}">
+                  <button class="btn btn-sm btn-outline-danger"
+                    th:text="${g.archived ? #messages.msg('ui.reactivate') : #messages.msg('ui.archive')}"></button>
+                  <input type="hidden" name="archive" th:value="${!g.archived}">
+                </form>
+                <a th:if="${!g.archived and canRecord and event.status == 'ACTIVE'}"
+                  class="btn btn-sm btn-outline-primary" th:href="@{/events/{id}/record(id=${event.id},guest=${g.id})}"
+                  th:text="#{ui.gift}">Gift</a>
+                <form th:if="${!g.archived and canGuests and event.status == 'ACTIVE'}" method="post"
+                  th:action="@{/events/{id}/guests/check-in(id=${event.id})}" class="inline-form">
+                  <input type="hidden" name="guest" th:value="${g.id}">
+                  <input type="hidden" name="key" th:value="${g.attendance_key}">
+                  <input type="hidden" name="version" th:value="${g.attendance_version}">
+                  <label th:if="${g.attended>0}" class="field">
+                    <span th:text="#{ui.reason.if.changing.count}">Reason if changing count</span>
+                    <input class="form-control" name="reason" maxlength="240">
+                  </label>
+                  <input type="number" class="form-control form-control-sm small-input" name="actual"
+                    th:aria-label="#{ui.attended}" min="0" max="10000"
+                    th:value="${g.attended == 0 ? g.invited : g.attended}" required>
+                  <button class="btn btn-sm btn-outline-primary" th:text="#{ui.check.in}">Check in</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="directory-empty" th:if="${guests.isEmpty()}" th:text="#{ui.no.guests.match.your.search}"></p>
+    <form id="bulk-group" th:if="${canManage}" method="post" class="inline-form"
+      th:action="@{/events/{e}/guests/groups/preview(e=${event.id})}">
+      <label class="field">
+        <span th:text="#{ui.move.selected.guests.to.group}">Move selected guests to group</span>
+        <select class="form-select" name="group">
+          <option value="" th:text="#{ui.unassigned}">Unassigned</option>
+          <option th:each="g:${groups}" th:if="${!g.archived}" th:value="${g.id}" th:text="${g.name}"></option>
+        </select>
+      </label>
+      <button name="action" value="GROUP" class="btn btn-outline-secondary" th:text="#{ui.preview.move}">Preview
+        move</button>
+      <button name="action" value="ARCHIVE" class="btn btn-outline-secondary" th:text="#{guest.preview.archive}">Preview
+        archive</button>
+      <button name="action" value="RESTORE" class="btn btn-outline-secondary" th:text="#{guest.preview.restore}">Preview
+        restore</button>
+    </form>
+    <nav class="directory-pages" aria-label="Pages" th:aria-label="#{ui.pages}">
+      <a class="btn btn-outline-secondary btn-sm" th:if="${page > 1}"
+        th:href="@{/events/{id}/guests(id=${event.id},q=${q},side=${filter.side},group=${filter.group},stateCode=${filter.stateCode},sort=${filter.sort},page=${page - 1})}"
+        th:text="#{ui.previous}">Previous</a>
+      <span th:text="#{format.page(${#strings.toString(page)})}"></span>
+      <a class="btn btn-outline-secondary btn-sm" th:if="${hasNext}"
+        th:href="@{/events/{id}/guests(id=${event.id},q=${q},side=${filter.side},group=${filter.group},stateCode=${filter.stateCode},sort=${filter.sort},page=${page + 1})}"
+        th:text="#{ui.next}">Next</a>
+    </nav>
+  </section>
+  <div class="two-col">
+    <section id="guest-editor" class="panel"
+      th:if="${canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
+      <h2 th:text="${editing != null ? #messages.msg('ui.edit.guest') : #messages.msg('ui.register.guest')}"></h2>
+      <form method="post" th:action="@{/events/{id}/guests/save(id=${event.id})}">
+        <input type="hidden" name="id" th:value="${editing != null ? editing.id : ''}">
+        <div class="form-grid">
+          <label class="field">
+            <span th:text="#{ui.guest.name}">Guest name</span>
+            <input class="form-control" type="text" name="name" th:value="${editing != null ? editing.name : ''}"
+              required>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.phone.optional}">Phone (optional)</span>
+            <input class="form-control" type="text" name="phone" th:value="${editing != null ? editing.phone : ''}">
+          </label>
+          <label class="field">
+            <span th:text="#{ui.wedding.side}">Wedding side</span>
+            <select name="side" class="form-select">
+              <option th:each="s : ${ {'BRIDE','GROOM','SHARED'} }" th:value="${s}" th:text="${@uiText.code(s,#locale)}"
+                th:selected="${editing != null and editing.side == s}"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.group}">Group</span>
+            <select class="form-select" name="group">
+              <option value="" th:text="#{ui.none}">None</option>
+              <option th:each="g : ${groups}" th:if="${!g.archived or (editing != null and editing.group_id == g.id)}"
+                th:value="${g.id}" th:text="${#locale.language=='km' and g.name_km!=null ? g.name_km : g.name}"
+                th:selected="${editing != null and editing.group_id == g.id}"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.invited.persons}">Invited persons</span>
+            <input class="form-control" type="number" name="invited" th:value="${editing != null ? editing.invited : 1}"
+              required min="0" max="10000">
+          </label>
+        </div>
+        <label class="mt-2">
+          <input type="checkbox" name="duplicate" value="true">
+          <span th:text="#{ui.allow.legitimate.duplicate.name.phone}">Allow legitimate duplicate name/phone</span>
+        </label>
+        <label class="field">
+          <span th:text="#{ui.reason.for.duplicate.override}">Reason for duplicate override</span>
+          <input class="form-control" name="duplicateReason" maxlength="240">
+        </label>
+        <button class="btn btn-primary mt-3" th:text="#{ui.save.guest}">Save guest</button>
+      </form>
+    </section>
+    <section class="panel"
+      th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
+      <h2 th:text="#{ui.guest.groups}">Guest groups</h2>
+      <form method="post" th:action="@{/events/{id}/groups(id=${event.id})}">
+        <label class="field">
+          <span th:text="#{ui.group.name}">Group name</span>
+          <input class="form-control" type="text" name="name" required>
+        </label>
+        <button class="btn btn-primary mt-3" th:text="#{ui.add.group}">Add group</button>
+      </form>
+      <div class="mt-3">
+        <div th:each="g : ${groups}">
+          <div class="d-flex flex-wrap gap-2 my-2">
+            <form method="post" class="inline-form"
+              th:action="@{/events/{event}/groups/{id}/rename(event=${event.id},id=${g.id})}">
+              <label class="field">
+                <span th:text="#{ui.name}">Name</span>
+                <input class="form-control" name="name" required maxlength="120" th:value="${g.name}">
+              </label>
+              <button class="btn btn-sm btn-outline-secondary" th:text="#{ui.rename}">Rename</button>
+            </form>
+            <form method="post" data-confirm="Delete this entry?"
+              th:action="@{/events/{event}/groups/{id}/delete(event=${event.id},id=${g.id})}"
+              th:data-confirm="#{ui.delete.this.entry}">
+              <button class="btn btn-sm btn-outline-danger" th:text="#{ui.delete}">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <details class="mt-3">
+        <summary th:text="#{ui.bulk.import.from.excel.tsv}">Bulk import from Excel / TSV</summary>
+        <p th:text="#{ui.paste.up.to.500.rows.without.a.header.name.phone}">Paste up to 500 rows without a header: name,
+          phone, side, invited (tab-separated). Side must be BRIDE, GROOM or SHARED. Any invalid row rolls back the
+          import.</p>
+        <form method="post" th:action="@{/events/{id}/guests/import(id=${event.id})}">
+          <textarea class="form-control" name="content" rows="5" placeholder="Name&#9;Phone&#9;BRIDE&#9;2" required
+            th:placeholder="#{ui.name.phone.bride.2}"></textarea>
+          <button class="btn btn-primary mt-3" th:text="#{ui.import.guests}">Import guests</button>
+        </form>
+      </details>
+    </section>
+  </div>
+</main>
+
+</html>

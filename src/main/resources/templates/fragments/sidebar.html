@@ -1,0 +1,18 @@
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sidebar">
+    <div class="eyebrow">WORKSPACE</div><a th:href="@{/dashboard}" th:text="#{ui.my.weddings.8258f9}">▦ &nbsp; My
+        weddings</a><a th:href="@{/events/new}" th:text="#{ui.create.wedding.a012e1}">＋ &nbsp; Create wedding</a><a
+        th:href="@{/calendar}" th:text="#{ui.calendar}">Calendar</a><a th:href="@{/workspaces}"
+        th:text="#{ui.workspaces}">Workspaces</a><a th:href="@{/notifications}"
+        th:text="#{ui.notifications}">Notifications</a><a th:href="@{/profile}" th:text="#{ui.my.profile.0148fe}">○
+        &nbsp; My profile</a>
+    <th:block th:if="${currentUser.role == 'ADMIN' or currentUser.role == 'SUPER_ADMIN'}">
+        <div class="eyebrow mt-4">PLATFORM</div><a th:href="@{/admin}" th:text="#{ui.administration.68c257}">▤ &nbsp;
+            Administration</a><a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/audit}"
+            th:text="#{ui.platform.audit.b3396d}">◷ &nbsp; Platform audit</a>
+    </th:block>
+    <div class="sidebar-bottom"><span class="avatar"
+            th:text="${#strings.substring(currentUser.display_name,0,1)}"></span>
+        <div><strong th:text="${currentUser.display_name}"></strong><small
+                th:text="${@uiText.code(currentUser.role,#locale)}"></small></div>
+    </div>
+</nav>

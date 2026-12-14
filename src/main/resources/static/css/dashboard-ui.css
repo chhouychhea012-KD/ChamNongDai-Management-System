@@ -1,0 +1,117 @@
+/* DropX-inspired application surfaces. Public Sans and Battambang are bundled locally. */
+body:has(.ui-pilot) {
+  --rose: #4f46c8;
+  --rose-dark: #37309b;
+  --ink: #202538;
+  --muted: #585f75;
+  --line: #dde1ec;
+  --bg: #f5f6fb;
+}
+
+.app-shell:has(.ui-pilot) .sidebar a:is(.active, :hover),
+.ui-pilot .event-tabs a:is(.active, :hover) {
+  background: #eeedff;
+  color: var(--rose-dark);
+}
+
+.app-shell:has(.ui-pilot) .avatar { background: #eeedff; }
+.app-shell:has(.ui-pilot) .admin-sidebar { border-inline-start: 0; }
+.ui-pilot { display: grid; gap: 1.25rem; min-width: 0; }
+.ui-pilot > *, .ui-pilot .two-col > * { min-width: 0; }
+.ui-pilot .page-heading, .ui-pilot .event-tabs, .ui-pilot .panel + .panel { margin: 0; }
+.ui-pilot .event-nav { display: grid; gap: 1rem; min-width: 0; }
+.ui-pilot .page-heading h1 { margin: 0 0 .35rem; }
+.ui-pilot :is(.panel, .metric) {
+  border-radius: .875rem;
+  box-shadow: 0 2px 6px rgb(32 37 56 / 5%);
+}
+.ui-pilot .summary-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ui-pilot .metric {
+  --indicator: #5149cb;
+  border-top: 3px solid var(--indicator);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ui-pilot .metric:nth-child(2) { --indicator: #8652ad; }
+.ui-pilot .metric:nth-child(3) { --indicator: #167a75; }
+.ui-pilot .metric:nth-child(4) { --indicator: #ac6729; }
+.ui-pilot .metric small { color: var(--muted); font-size: .86rem; font-weight: 600; }
+.ui-pilot .metric strong { font-size: clamp(1.85rem, 3vw, 2.7rem); line-height: 1.15; }
+.ui-pilot .metric :is(p, a) { margin: auto 0 0; padding-top: .6rem; font-size: .83rem; }
+.ui-pilot .metric a { font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+.ui-pilot .overview-panels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 1rem; }
+.ui-pilot .registration-panel h2 { margin-bottom: .35rem; }
+.ui-pilot .registration-panel p { font-size: .87rem; }
+.registration-chart {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem;
+  list-style: none; margin: 1rem 0 0; padding: 0; font-variant-numeric: tabular-nums;
+}
+.registration-chart li { display: grid; justify-items: center; align-items: end; gap: .4rem; }
+.registration-chart svg {
+  display: block; width: min(75%, 2.75rem); height: 5rem;
+  border-radius: .25rem; background: #f2f1fc; fill: var(--rose);
+}
+.registration-chart time { color: var(--muted); font-size: .75rem; }
+.event-state-list { margin: 0; }
+.event-state-list > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.event-state-list dt { font-size: .85rem; overflow-wrap: anywhere; }
+.event-state-list dd, .ui-pilot .status {
+  margin: 0; padding: .16rem .55rem; border-radius: 1rem;
+  background: #eeedff; color: var(--rose-dark); font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.ui-pilot .directory-panel > h2, .ui-pilot .section-head h2 { margin: 0; }
+.ui-pilot .section-head { margin: 0; }
+.directory-filters {
+  display: flex; flex-wrap: wrap; align-items: end; gap: .65rem;
+  padding: 1rem 0; margin: .25rem 0 .75rem; border-bottom: 1px solid var(--line);
+}
+.directory-filters .field { flex: 1 1 7rem; min-width: 0; margin: 0; font-size: .82rem; color: var(--muted); }
+.directory-filters .field:first-child { flex: 2 1 12rem; }
+.directory-filters .btn { min-height: 2.6rem; }
+.ui-pilot .table { --bs-table-bg: transparent; margin: 0; }
+.ui-pilot .table th { background: #f3f5fa; color: #515b73; }
+.ui-pilot .table :is(td, th) { padding: .75rem .65rem; }
+.ui-pilot .table tbody tr:hover { background: #fafaff; }
+.ui-pilot .table td small { color: var(--muted); }
+.ui-pilot .directory-panel > details, .ui-pilot #bulk-group { margin-top: .9rem; }
+.directory-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding-top: .85rem; font-size: .88rem; }
+.directory-pages span { color: var(--muted); }
+.directory-empty { margin: .8rem 0; padding: 1rem; border: 1px dashed var(--line); border-radius: .65rem; text-align: center; }
+.guest-tools { border-block-end: 1px solid var(--line); padding-bottom: .6rem; }
+.guest-tools .event-tabs { margin-top: .6rem; flex-wrap: wrap; }
+.guest-tools summary, .ui-pilot summary { width: fit-content; }
+.guest-name { font-weight: 700; }
+.ui-pilot .mobile-field-label { display: none; }
+.ui-pilot .btn-outline-primary {
+  --bs-btn-active-bg: var(--rose-dark); --bs-btn-active-border-color: var(--rose-dark);
+}
+.ui-pilot .guest-table .status { display: block; width: fit-content; }
+.ui-pilot #guest-editor { scroll-margin-block-start: 1rem; }
+:lang(km) .ui-pilot :is(h1, h2, th) { letter-spacing: normal; line-height: 1.65; }
+
+@media (max-width: 1100px) {
+  .ui-pilot .summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .ui-pilot .overview-panels { grid-template-columns: minmax(0, 1fr); }
+  .ui-pilot .summary-cards { gap: .65rem; }
+  .directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-filters .field:first-child { grid-column: 1 / -1; }
+  .guest-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guest-table, .guest-table tbody { display: block; }
+  .guest-table tbody tr {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: .7rem 0; padding: .65rem; border: 1px solid var(--line); border-radius: .75rem;
+  }
+  .ui-pilot .guest-table td { display: block; padding: .4rem; border: 0; }
+  .guest-table td:first-child, .guest-table td:last-child { grid-column: 1 / -1; }
+  .ui-pilot .mobile-field-label { display: block; font-size: .72rem; font-weight: 650; }
+  .guest-table .inline-form, .guest-table .field { min-width: 0; max-width: 100%; }
+  .guest-table .status { white-space: normal; }
+  .ui-pilot #bulk-group { align-items: end; }
+}
+@media print {
+  .ui-pilot .guest-tools, .ui-pilot .directory-pages { display: none; }
+  .registration-chart svg { print-color-adjust: exact; }
+}

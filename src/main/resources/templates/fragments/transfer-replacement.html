@@ -1,0 +1,42 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="no-print" th:fragment="line(r)">
+        <small class="d-block" th:if="${r.source_id!=null}" th:text="#{digital.replaces(${r.source_id})}"></small>
+        <small class="d-block" th:if="${r.replacement_id!=null}"
+            th:text="#{digital.replaced(${r.replacement_id})}"></small>
+        <details
+            th:if="${canRecord and r.status=='REJECTED' and r.replacement_id==null and (event.status=='ACTIVE' or event.status=='RECONCILING')}">
+            <summary th:text="#{digital.replace}"></summary>
+            <form method="post" th:action="@{/events/{e}/payments/{p}/replace(e=${event.id},p=${r.id})}"
+                class="form-grid">
+                <input type="hidden" name="gift" th:value="${gift.id}"><input type="hidden" name="key"
+                    th:value="${adjustmentKey}">
+                <label class="field"><span th:text="#{ui.method}"></span><select class="form-select" name="method">
+                        <option th:each="v : ${ {'BANK','QR'} }" th:value="${v}" th:selected="${v==r.method}"
+                            th:text="${@uiText.code(v,#locale)}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.currency}"></span><select class="form-select" name="currency">
+                        <option th:each="v : ${ {'USD','KHR'} }" th:value="${v}" th:selected="${v==r.currency}"
+                            th:text="${v}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.amount}"></span><input class="form-control" type="number"
+                        name="amount" min="0.01" step="0.01" th:value="${r.amount}" required></label>
+                <label class="field"><span th:text="#{digital.legacy}"></span><select class="form-select" name="account"
+                        required>
+                        <option th:each="a : ${transferAccounts}" th:value="${a.id}"
+                            th:selected="${a.id==r.receiving_account_id}"
+                            th:text="|${a.bank_name} · ${a.account_suffix} · ${a.currency}|"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.reference}"></span><input class="form-control" name="reference"
+                        maxlength="160" required></label>
+                <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                        maxlength="500" required></label>
+                <button class="btn btn-outline-primary" th:text="#{digital.replace}"></button>
+            </form>
+        </details>
+    </div>
+</body>
+
+</html>

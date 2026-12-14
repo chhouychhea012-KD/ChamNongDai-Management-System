@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <title th:text="${invitation.heading}"></title>
+    <link rel="stylesheet" th:href="@{/css/invitation.css}">
+    <link rel="stylesheet" th:href="@{/css/branding.css}">
+</head>
+
+<body class="invitation-page" th:attr="data-stationery=${invitation.stationery},data-accent=${invitation.accent}"
+    th:classappend="${invitation.theme=='GARDEN' ? 'garden' : 'classic'}">
+    <main>
+        <form method="post" th:action="@{/invite/{t}/language(t=${token})}"><input type="hidden" name="locale"
+                th:value="${#locale.language == 'km' ? 'en' : 'km'}"><button
+                th:text="${#locale.language == 'km' ? 'English' : 'ខ្មែរ'}"></button></form>
+        <p lang="km" class="brand">សូមគោរពអញ្ជើញ</p>
+        <h1 th:text="${invitation.heading}"></h1>
+        <p class="hosts" th:if="${invitation.hosts}" th:text="${invitation.hosts}"></p>
+        <p class="salutation"><span th:text="#{ui.dear}">Dear</span> <strong th:text="${invitation.name}"></strong>,</p>
+        <p class="message" th:text="${invitation.message}"></p>
+        <p class="public-story" th:if="${invitation.public_story!=null}" th:text="${invitation.public_story}"></p>
+        <div class="photos" th:if="${!#lists.isEmpty(gallery)}">
+            <figure th:each="photo:${gallery}"><img loading="lazy"
+                    th:src="@{/invite/{t}/media/{i}(t=${token},i=${photo.image_id})}" th:alt="${photo.caption}">
+                <figcaption th:text="${photo.caption}"></figcaption>
+            </figure>
+        </div>
+        <p th:if="${daysUntil>0}"><span th:text="${daysUntil}"></span> <span
+                th:text="#{ui.days.until.the.ceremony}">days until the ceremony</span></p>
+        <dl>
+            <dt th:text="#{ui.ceremony.date}">Ceremony date</dt>
+            <dd><span th:text="${invitation.scheduled}"></span> <time th:if="${invitation.start_time}"
+                    th:text="${invitation.start_time}"></time></dd>
+            <dt th:text="#{ui.venue}">Venue</dt>
+            <dd th:text="${invitation.venue}"></dd>
+            <dt th:text="#{ui.please.respond.by}">Please respond by</dt>
+            <dd th:text="${invitation.deadline}"></dd>
+        </dl>
+        <form th:if="${invitation.acknowledged_at == null}" method="post"
+            th:action="@{/invite/{t}/received(t=${token})}"><button th:text="#{ui.confirm.invitation.received}">Confirm
+                invitation received</button></form>
+        <details>
+            <summary th:text="#{ui.reception.check.in.card}">Reception check-in card</summary>
+            <p th:text="#{ui.show.this.code.to.reception.on.arrival}">Show this code to reception on arrival.</p><img
+                width="240" height="240" th:src="${checkinQr}" alt="Your private check-in QR code"
+                th:alt="#{ui.your.private.check.in.qr.code}">
+        </details>
+        <section th:if="${bankInstructions!=null}">
+            <h2 th:text="#{ui.optional.bank.instructions}">Optional bank instructions</h2>
+            <p th:text="|${bankInstructions.bank} · ${bankInstructions.currency}|"></p>
+            <p th:text="${bankInstructions.identifier}"></p>
+            <p th:text="#{ui.giving.is.voluntary.you.can.rsvp.without.making.a.payment}">Giving is voluntary. You can
+                RSVP without making a payment.</p><img th:if="${bankInstructions.qrAvailable}" width="240"
+                style="max-width:100%;height:auto" th:alt="#{bank.qr}"
+                th:src="@{/invite/{token}/payment-qr(token=${token})}">
+        </section>
+        <h2 th:text="#{ui.your.rsvp}">Your RSVP</h2>
+        <p th:if="${success}" role="status" th:text="${@uiText.message(success,#locale)}"></p>
+        <p th:if="${error}" role="alert" th:text="${@uiText.message(error,#locale)}"></p>
+        <p
+            th:text="#{format.current.response.attending(${#strings.toString(@uiText.code(invitation.response,#locale))},${#strings.toString(invitation.party_count)})}">
+        </p>
+        <form th:if="${accepting}" method="post" th:action="@{/invite/{t}/rsvp(t=${token})}">
+            <label><span th:text="#{ui.response}">Response</span><select name="response">
+                    <option value="ACCEPTED" th:selected="${invitation.response=='ACCEPTED'}" th:text="#{ui.accept}">
+                        Accept</option>
+                    <option value="DECLINED" th:selected="${invitation.response=='DECLINED'}" th:text="#{ui.decline}">
+                        Decline</option>
+                    <option value="CANCELLED" th:selected="${invitation.response=='CANCELLED'}"
+                        th:text="#{ui.withdraw.response}">Withdraw response</option>
+                </select></label>
+            <label><span th:text="#{ui.people.attending}">People attending</span><input type="number" min="0"
+                    th:max="${invitation.invited}" name="people" required
+                    th:value="${invitation.response=='PENDING' ? invitation.invited : invitation.party_count}"></label>
+            <label><span th:text="#{ui.dietary.or.accessibility.note.optional}">Dietary or accessibility note
+                    (optional)</span><textarea maxlength="300" name="note"
+                    th:text="${invitation.note}"></textarea></label><button th:text="#{ui.save.rsvp}">Save RSVP</button>
+        </form>
+        <p th:unless="${accepting}" th:text="#{ui.the.rsvp.deadline.has.passed.contact.your.host.to.update}">The RSVP
+            deadline has passed. Contact your host to update your response.</p>
+        <form th:if="${invitation.email_allowed}" method="post" th:action="@{/invite/{t}/unsubscribe(t=${token})}">
+            <button th:text="#{ui.stop.invitation.emails}">Stop invitation emails</button></form><button
+            class="card-download" id="download-card" type="button" th:text="#{sweep.download.card}">Download printable
+            card</button>
+    </main>
+    <script defer th:src="@{/js/invitation-card.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+<form xmlns:th="http://www.thymeleaf.org" th:fragment="form(s)" method="post"
+    th:action="@{/events/{id}/stations/save(id=${event.id})}">
+    <input th:if="${s != null}" type="hidden" name="id" th:value="${s.id}">
+    <div class="form-grid"><label class="field"><span th:text="#{station.code}">Station code</span><input name="code"
+                class="form-control" maxlength="32" required th:value="${s?.code}"></label>
+        <label class="field"><span th:text="#{ui.name}">Name</span><input name="name" class="form-control" required
+                maxlength="120" th:value="${s?.name}"></label>
+        <label class="field"><span th:text="#{station.location}">Location</span><input class="form-control"
+                name="location" maxlength="180" th:value="${s?.location}"></label>
+        <label class="field"><span th:text="#{ui.side}">Side</span><select class="form-select" name="side">
+                <option value="">—</option>
+                <option th:each="side : ${ {'BRIDE','GROOM','SHARED'} }" th:value="${side}" th:text="${side}"
+                    th:selected="${side==s?.side}"></option>
+            </select></label>
+    </div>
+    <label><input type="checkbox" name="enabled" value="true" th:checked="${s==null or s.enabled}"> <span
+            th:text="#{station.enabled}">Enabled</span></label>
+    <fieldset>
+        <legend th:text="#{station.methods}">Accepted methods</legend>
+        <label><input type="checkbox" name="cash" value="true" th:checked="${s==null or s.cash_allowed}"> <span
+                th:text="#{station.cash}">Cash</span></label>
+        <label><input type="checkbox" name="bank" value="true" th:checked="${s==null or s.bank_allowed}"> <span
+                th:text="#{ui.bank.transfer}">Bank transfer</span></label>
+        <label><input type="checkbox" name="qr" value="true" th:checked="${s==null or s.qr_allowed}"> QR</label>
+    </fieldset>
+    <button class="btn btn-primary" th:text="#{ui.save}">Save</button>
+</form>

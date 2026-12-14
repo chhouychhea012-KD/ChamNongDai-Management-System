@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.workspaces}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/dashboard}" th:text="#{ui.dashboard}">← Dashboard</a>
+            <h1 th:text="#{ui.workspaces}">Workspaces</h1>
+        </div>
+    </div>
+    <section class="panel" th:unless="${#lists.isEmpty(invites)}">
+        <h2 th:text="#{ui.your.invitations}">Your invitations</h2>
+        <form th:each="i : ${invites}" method="post" th:action="@{/workspaces/invitations/{id}(id=${i.id})}">
+            <strong th:text="${i.name}"></strong> · <span th:text="${@uiText.code(i.role,#locale)}"></span>
+            <label class="field"><span th:text="#{work.invitation.code}">Invitation code</span><input name="code"
+                    class="form-control" autocomplete="off" maxlength="43" pattern="[A-Za-z0-9_\-]{43}"
+                    required></label>
+            <button name="accept" value="true" class="btn btn-primary" th:text="#{ui.accept}">Accept</button>
+            <button name="accept" value="false" class="btn btn-outline-secondary"
+                th:text="#{ui.decline}">Decline</button>
+        </form>
+    </section>
+    <div class="feature-grid">
+        <article class="panel" th:each="s : ${spaces}"><small th:text="${@uiText.code(s.kind,#locale)}"></small>
+            <h2><a th:href="@{/workspaces/{id}(id=${s.id})}" th:text="${s.name}"></a></h2>
+            <span th:text="${@uiText.code(s.access_role,#locale)}"></span> <span th:if="${s.archived}"
+                th:text="#{ui.archived}">Archived</span>
+        </article>
+    </div>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.create.workspace}">Create workspace</h2>
+        <form th:action="@{/workspaces}" method="post">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.workspace.name}">Workspace name</span><input
+                        class="form-control" type="text" name="name" maxlength="160" required></label><label
+                    class="field"><span th:text="#{ui.type}">Type</span><select class="form-select" name="kind">
+                        <option value="FAMILY" th:text="#{code.family}">FAMILY</option>
+                        <option value="BUSINESS" th:text="#{code.business}">BUSINESS</option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.language}">Language</span><select class="form-select"
+                        name="locale">
+                        <option value="en">English</option>
+                        <option value="km">ខ្មែរ</option>
+                    </select></label><label class="field"><span th:text="#{ui.reporting.currency}">Reporting
+                        currency</span><select class="form-select" name="currency">
+                        <option value="USD">USD</option>
+                        <option value="KHR">KHR</option>
+                    </select></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.create.workspace}">Create workspace</button>
+        </form>
+    </section>
+</main>
+
+</html>

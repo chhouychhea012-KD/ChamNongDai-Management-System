@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, content)">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" th:content="#{meta.description}">
+    <title th:text="${title} + ' | ' + ${siteSettings?.brand ?: 'ChamNongDai'}">ChamNongDai</title>
+    <link th:href="@{/vendor/bootstrap-5.3.3.min.css}" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-ui.css}">
+    <link rel="stylesheet" th:href="@{/css/branding.css}">
+    <link rel="stylesheet" th:href="@{/css/presentation.css}">
+</head>
+
+<body
+    th:attr="data-large-text=${currentUser?.large_text},data-high-contrast=${currentUser?.high_contrast},data-reduced-motion=${currentUser?.reduced_motion},data-palette=${siteSettings?.palette ?: 'original'}"
+    th:data-saving="#{ui.saving}">
+    <a class="visually-hidden-focusable px-3 py-2" href="#page-content" th:text="#{nav.skip}">Skip to content</a>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <aside role="status" class="alert alert-info mb-0" th:if="${maintenanceNotice!=null}"><strong
+            th:text="#{maintenance.window}"></strong> <span
+            th:text="${#locale.language=='km'?maintenanceNotice.notice_km:maintenanceNotice.notice_en}"></span> · <span
+            th:text="#{maintenance.until(${#strings.toString(maintenanceNotice.ends_at)})}"></span></aside>
+    <div class="app-shell" th:classappend="${currentUser != null} ? ' signed-in' : ''">
+        <aside th:if="${currentUser != null}">
+            <nav th:if="${adminArea == true}" th:insert="~{fragments/admin-sidebar :: sidebar}" th:remove="tag"></nav>
+            <nav th:unless="${adminArea == true}" th:insert="~{fragments/sidebar :: sidebar}" th:remove="tag"></nav>
+        </aside>
+        <div class="workspace" id="page-content" tabindex="-1">
+            <div class="container-fluid page-wrap">
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+                <div th:replace="${content}"></div>
+            </div>
+        </div>
+    </div>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <script th:src="@{/js/app.js}" defer></script>
+</body>
+
+</html>

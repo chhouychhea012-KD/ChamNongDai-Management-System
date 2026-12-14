@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.invalid.request}, ~{::main})}">
+<main>
+    <section class="panel">
+        <h2 th:text="#{ui.invalid.request}">Invalid request</h2>
+        <p th:text="#{ui.return.to.your.workspace.and.check.your.access.or.input}">Return to your workspace and check
+            your access or input.</p><a class="btn btn-primary" th:href="@{/dashboard}"
+            th:text="#{ui.back.to.workspace}">Back to workspace</a>
+    </section>
+</main>
+
+</html>

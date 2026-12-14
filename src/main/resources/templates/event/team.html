@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.team.and.stations}, ~{::main})}">
+<main>
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <div class="two-col">
+        <section class="panel">
+            <h2 th:text="#{ui.event.team}">Event team</h2>
+            <p><a th:href="@{/events/{id}/setup(id=${event.id})}"
+                    th:text="#{ui.ceremony.profile.and.staff.schedule}">Ceremony profile and staff schedule</a></p><a
+                th:if="${eventRole=='OWNER'}" th:href="@{/events/{id}/roles(id=${event.id})}"
+                th:text="#{ui.manage.event.permissions}">Manage event permissions</a>
+            <p th:text="#{ui.staff.must.register.an.account.first.platform.roles.do.not}">Staff must register an account
+                first. Platform roles do not grant access to wedding finances.</p>
+            <div
+                th:if="${eventRole == 'OWNER' and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE' or event.status == 'RECONCILING')}">
+                <form method="post" th:action="@{/events/{id}/team/add(id=${event.id})}"><label class="field"><span
+                            th:text="#{ui.registered.email}">Registered email</span><input class="form-control"
+                            type="email" name="email" required></label><label class="field"><span
+                            th:text="#{ui.event.role}">Event role</span><select class="form-select" name="role">
+                            <option value="MANAGER" th:text="#{ui.manager}">Manager</option>
+                            <option value="FINANCE" th:text="#{ui.finance}">Finance</option>
+                            <option value="CASHIER" th:text="#{ui.cashier}">Cashier</option>
+                            <option value="RECEPTION" th:text="#{ui.reception}">Reception</option>
+                            <option value="FAMILY_MEMBER" th:text="#{ui.family.member}">Family member</option>
+                            <option value="VIEWER" th:text="#{ui.viewer}">Viewer</option>
+                        </select></label><button class="btn btn-primary mt-3" th:text="#{ui.assign.role}">Assign
+                        role</button></form>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th th:text="#{ui.member}">Member</th>
+                            <th th:text="#{ui.role}">Role</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${members}">
+                            <td><strong th:text="${r.display_name}"></strong><small class="d-block"
+                                    th:text="${r.email}"></small><small class="d-block" data-staff-activity
+                                    th:text="#{team.activity(${r.assigned_tasks},${r.shift_count},${r.recorded_count})}"></small>
+                            </td>
+                            <td><span th:text="${@uiText.code(r.role,#locale)}"></span><small th:if="${!r.enabled}"
+                                    th:text="#{ui.disabled}">Disabled</small><small class="d-block"
+                                    th:if="${r.shift_status}" th:text="${r.station+' · '+r.shift_status}"></small></td>
+                            <td>
+                                <form method="post"
+                                    th:if="${eventRole=='OWNER' and r.enabled and (event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE' or event.status=='RECONCILING')}"
+                                    th:action="@{/events/{id}/team/{user}/role(id=${event.id},user=${r.user_id})}">
+                                    <input type="hidden" name="expected" th:value="${r.role}"><label class="field"><span
+                                            th:text="#{ui.event.role}">Event role</span><select class="form-select"
+                                            name="role">
+                                            <option
+                                                th:each="choice : ${ {'MANAGER','FINANCE','CASHIER','RECEPTION','FAMILY_MEMBER','VIEWER'} }"
+                                                th:value="${choice}" th:selected="${choice==r.role}"
+                                                th:text="${@uiText.code(choice,#locale)}"></option>
+                                        </select></label>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        th:text="#{work.member.change}">Change role</button>
+                                </form>
+                                <form method="post" th:if="${eventRole=='OWNER'}"
+                                    th:action="@{/events/{id}/team/remove(id=${event.id})}"><input type="hidden"
+                                        name="user" th:value="${r.user_id}"><button
+                                        class="btn btn-sm btn-outline-danger" th:text="#{ui.remove}">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2 th:text="#{ui.recording.stations}">Recording stations</h2>
+            <div
+                th:if="${event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE'}">
+                <form method="post" th:action="@{/events/{id}/stations(id=${event.id})}"><label class="field"><span
+                            th:text="#{ui.station.name}">Station name</span><input class="form-control" type="text"
+                            name="name" required></label><button class="btn btn-primary mt-3"
+                        th:text="#{ui.add.station}">Add station</button></form>
+            </div>
+            <ul class="list-group mt-3">
+                <li class="list-group-item" th:each="s : ${stations}"><span th:text="${s.name}"></span>
+                    <div
+                        th:if="${event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE'}">
+                        <div class="d-flex flex-wrap gap-2 my-2">
+                            <form method="post" class="inline-form"
+                                th:action="@{/events/{event}/stations/{id}/rename(event=${event.id},id=${s.id})}">
+                                <label class="field"><span th:text="#{ui.name}">Name</span><input class="form-control"
+                                        name="name" required maxlength="120" th:value="${s.name}"></label>
+                                <button class="btn btn-sm btn-outline-secondary" th:text="#{ui.rename}">Rename</button>
+                            </form>
+                            <form method="post" data-confirm="Delete this entry?"
+                                th:action="@{/events/{event}/stations/{id}/delete(event=${event.id},id=${s.id})}"
+                                th:data-confirm="#{ui.delete.this.entry}">
+                                <button class="btn btn-sm btn-outline-danger" th:text="#{ui.delete}">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </div>
+    <section class="panel mt-3">
+        <form method="get"><label class="field"><span th:text="#{ui.find.team.member}">Find team member</span><input
+                    name="q" class="form-control" th:value="${q}"></label><button class="btn btn-outline-primary"
+                th:text="#{ui.search.team}">Search team</button></form>
+        <a th:if="${page>1}" th:href="@{/events/{id}/team(id=${event.id},q=${q},page=${page-1})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/events/{id}/team(id=${event.id},q=${q},page=${page+1})}" th:text="#{ui.next}">Next</a>
+    </section>
+    <section class="panel mt-3"
+        th:if="${eventRole=='OWNER' and (event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE')}">
+        <h2 th:text="#{ui.invite.a.staff.member}">Invite a staff member</h2>
+        <p th:text="#{ui.the.recipient.signs.in.with.their.verified.email.and.enters}">The recipient signs in with their
+            verified email and enters the code on their dashboard. The code expires in seven days.</p>
+        <p th:if="${staffCode!=null}"><span th:text="#{ui.staff.invitation.code}">Staff invitation code</span> <strong
+                th:text="${staffCode}"></strong></p>
+        <form method="post" th:action="@{/events/{id}/team/invite(id=${event.id})}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.invited.email}">Invited email</span><input
+                        name="email" required type="email" class="form-control"></label>
+                <label class="field"><span th:text="#{ui.event.role}">Event role</span><select name="role"
+                        class="form-select">
+                        <option th:each="r : ${ {'CASHIER','RECEPTION','FINANCE','MANAGER','VIEWER','FAMILY_MEMBER'} }"
+                            th:text="${@uiText.code(r,#locale)}" th:value="${r}"></option>
+                    </select></label>
+            </div><button class="btn btn-primary" th:text="#{ui.issue.invitation}">Issue invitation</button>
+        </form>
+        <form method="post" th:each="i : ${invites}"
+            th:action="@{/events/{id}/team/invitations/revoke(id=${event.id})}"><span
+                th:text="${i.email+' · '+i.role}"></span><input type="hidden" name="invite" th:value="${i.id}"><button
+                class="btn btn-outline-secondary" th:text="#{ui.revoke.invitation}">Revoke invitation</button></form>
+    </section>
+    <p th:if="${canFinance}"><a th:href="@{/events/{id}/stations/manage(id=${event.id})}"
+            th:text="#{station.directory}">Station directory</a></p>
+    <section class="panel mt-3"
+        th:if="${eventRole=='OWNER' and !#lists.isEmpty(members) and !({'COMPLETED','ARCHIVED','CANCELLED'}.contains(event.status))}">
+        <h2 th:text="#{ownership.title}"></h2>
+        <p th:text="#{ownership.explain}"></p>
+        <form method="post" th:action="@{/events/{id}/team/ownership(id=${event.id})}">
+            <label class="field"><span th:text="#{ownership.recipient}"></span><select name="recipient" required
+                    class="form-select">
+                    <option th:each="r : ${members}" th:if="${r.enabled}" th:value="${r.user_id}"
+                        th:text="${r.display_name}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.reason}"></span><input required maxlength="240" name="reason"
+                    class="form-control"></label>
+            <label class="field"><span th:text="#{ui.current.password}"></span><input required type="password"
+                    name="password" autocomplete="current-password" class="form-control"></label>
+            <button class="btn btn-outline-primary mt-2" th:text="#{ownership.propose}"></button>
+        </form>
+    </section>
+</main>
+
+</html>

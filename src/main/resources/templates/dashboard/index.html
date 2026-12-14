@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.my.weddings}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><span class="eyebrow" th:text="#{ui.your.workspace}">YOUR WORKSPACE</span>
+            <h1 th:text="#{ui.my.weddings}">My weddings</h1>
+            <p th:text="#{ui.manage.your.celebrations.and.assigned.events}">Manage your celebrations and assigned
+                events.</p>
+        </div><a class="btn btn-primary" th:href="@{/events/new}" th:text="#{ui.new.wedding.cfc660}">+ New wedding</a>
+    </div>
+    <form class="panel form-grid mb-3" method="get" th:action="@{/dashboard}"><label class="field"><span
+                th:text="#{ui.find.event}">Find event</span><input class="form-control" name="q"
+                th:value="${q}"></label>
+        <label class="field"><span th:text="#{ui.workspace}">Workspace</span><select class="form-select"
+                name="workspace">
+                <option value="" th:text="#{ui.all.assigned.events}">All assigned events</option>
+                <option th:each="w : ${spaces}" th:value="${w.id}" th:text="${w.name}" th:selected="${w.id==workspace}">
+                </option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.status}">Status</span><select class="form-select" name="status">
+                <option value="" th:text="#{ui.all.states}">All states</option>
+                <option
+                    th:each="st : ${ {'DRAFT','PREPARING','READY','ACTIVE','RECONCILING','COMPLETED','ARCHIVED','CANCELLED'} }"
+                    th:text="${@uiText.code(st,#locale)}" th:selected="${st==status}" th:value="${st}"></option>
+            </select></label><label class="field"><span th:text="#{ui.ceremony.type}">Ceremony type</span><select
+                class="form-select" name="type">
+                <option value="" th:text="#{dash.all.types}">All types</option>
+                <option th:each="t : ${types}" th:selected="${t.code==type}" th:value="${t.code}"
+                    th:text="${#locale.language=='km' ? t.name_km : t.name_en}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{dash.from.date}">From date</span><input class="form-control" type="date"
+                name="start" th:value="${start}"></label>
+        <label class="field"><span th:text="#{dash.through.date}">Through date</span><input class="form-control"
+                type="date" name="end" th:value="${end}"></label>
+        <label class="field"><span th:text="#{dash.layout}">Layout</span><select class="form-select" name="view">
+                <option value="cards" th:selected="${view=='cards'}" th:text="#{dash.cards}">Cards</option>
+                <option value="list" th:selected="${view=='list'}" th:text="#{dash.list}">List</option>
+            </select></label>
+        <div><button class="btn btn-outline-primary" th:text="#{ui.filter}">Filter</button></div>
+    </form>
+    <div class="metric-grid mb-3">
+        <article class="metric"><small th:text="#{ui.events}">Events</small><strong th:text="${eventCount}"></strong>
+        </article>
+        <th:block th:if="${financeSummary.allowed_count>0}">
+            <article class="metric"><small th:text="#{ui.original.usd}"></small><strong
+                    th:text="${@displayFormat.number(financeSummary.usd,currentUser)}"></strong></article>
+            <article class="metric"><small th:text="#{ui.original.khr}"></small><strong
+                    th:text="${@displayFormat.number(financeSummary.khr,currentUser)}"></strong></article>
+            <article class="metric"><small th:text="#{dash.confirmed.estimate}"></small><strong
+                    th:text="${@displayFormat.number(financeSummary.equivalent,currentUser)}"></strong></article>
+        </th:block>
+    </div>
+    <section id="first-event-guide" class="panel mb-3"
+        th:if="${eventCount==0 and q.isEmpty() and status.isEmpty() and type.isEmpty() and workspace==null and start==null and end==null}">
+        <h2 th:text="#{guide.first}"></h2>
+        <ol>
+            <li th:text="#{guide.create}"></li>
+            <li th:text="#{guide.prepare}"></li>
+            <li th:text="#{guide.open}"></li>
+        </ol><a th:href="@{/events/new}" th:text="#{guide.create.link}"></a> · <a th:href="@{/help}"
+            th:text="#{nav.help}"></a>
+    </section>
+    <div th:class="${view=='list'?'d-grid gap-2':'feature-grid'}">
+        <article class="panel wedding-card" th:each="e : ${events}">
+            <div class="d-flex justify-content-between"><span class="feature-icon">♡</span><span class="status"
+                    th:text="${@uiText.code(e.status,#locale)}"></span></div>
+            <h2 th:text="${e.name}"></h2>
+            <p th:if="${e.ceremony_code!='WEDDING'}" th:text="${e.host_name}"></p>
+            <p th:if="${e.ceremony_code=='WEDDING'}"><span th:text="${e.bride}"></span> &amp; <span
+                    th:text="${e.groom}"></span></p>
+            <p th:text="${@displayFormat.date(e.event_date,currentUser)} + ' · ' + ${e.venue}"></p>
+            <p class="eyebrow" th:text="${@uiText.code(e.event_role,#locale)}"></p><a class="btn btn-outline-primary"
+                th:href="@{/events/{id}(id=${e.id})}" th:text="#{ui.open.workspace}">Open workspace →</a>
+            <a th:if="${(e.event_role=='OWNER' or e.event_role=='MANAGER' or e.event_role=='RECEPTION') and (e.status=='DRAFT' or e.status=='PREPARING' or e.status=='READY' or e.status=='ACTIVE')}"
+                th:href="@{/events/{id}/guests(id=${e.id})}" th:text="#{ui.guests}"></a>
+            <a th:if="${(e.event_role=='OWNER' or e.event_role=='MANAGER' or e.event_role=='CASHIER') and e.status=='ACTIVE'}"
+                th:href="@{/events/{id}/record(id=${e.id})}" th:text="#{ui.record.gift}"></a>
+            <a th:if="${reviewsByEvent.containsKey(e.id)}" th:href="@{/reviews(event=${e.id},mode='ELIGIBLE')}" th:text="#{review.inbox}"></a>
+        </article>
+    </div>
+    <section class="panel empty" th:if="${#lists.isEmpty(events)}">
+        <h2 th:text="#{ui.your.first.wedding.starts.here}">Your first wedding starts here.</h2>
+        <p th:text="#{ui.create.an.event.or.ask.its.owner.to.assign.you}">Create an event or ask its owner to assign you
+            by your registered email.</p><a class="btn btn-primary" th:href="@{/events/new}"
+            th:text="#{ui.create.wedding}">Create wedding</a>
+    </section>
+    <nav aria-label="Event pages" th:aria-label="#{ui.event.pages}"><a th:if="${page>1}"
+            th:href="@{/dashboard(q=${q},status=${status},workspace=${workspace},type=${type},start=${start},end=${end},view=${view},page=${page-1})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/dashboard(q=${q},status=${status},workspace=${workspace},type=${type},start=${start},end=${end},view=${view},page=${page+1})}"
+            th:text="#{ui.next}">Next</a></nav>
+    <div class="two-col mt-3">
+        <section class="panel" th:if="${!activity.isEmpty()}">
+            <h2 th:text="#{dash.activity}"></h2>
+            <ul>
+                <li th:each="a : ${activity}"><a th:href="@{/events/{id}(id=${a.id})}" th:text="${a.name}"></a> · <span
+                        th:text="${@uiText.code(a.action,#locale)}"></span></li>
+            </ul>
+        </section>
+        <section class="panel" th:if="${!milestones.isEmpty()}">
+            <h2 th:text="#{dash.milestones}"></h2>
+            <ul>
+                <li th:each="m : ${milestones}"><span th:text="${m.due_date}"></span> · <span
+                        th:text="${m.name}"></span> · <a th:href="@{/events/{id}(id=${m.id})}"
+                        th:text="${m.event_name}"></a></li>
+            </ul>
+        </section>
+    </div>
+    <p th:if="${pendingReviews>0}"><strong id="eligible-review-count" th:text="${pendingReviews}"></strong> <span
+            th:text="#{dash.pending}"></span></p>
+    <p><a th:href="@{/reviews}" th:text="#{review.inbox}"></a> · <a th:href="@{/calendar}" th:text="#{ui.calendar}"></a>
+        · <a th:href="@{/help}" th:text="#{dash.help}"></a></p>
+    <section class="panel mt-3" id="dashboard-notifications">
+        <h2><a th:href="@{/notifications}" th:text="#{ui.notifications}"></a></h2>
+        <p th:if="${#lists.isEmpty(dashboardNotices)}" th:text="#{ui.no.notifications.here}"></p>
+        <ul th:unless="${#lists.isEmpty(dashboardNotices)}">
+            <li th:each="n : ${dashboardNotices}" th:text="${@uiText.message(n.message,#locale)}"></li>
+        </ul>
+    </section>
+    <details class="panel mt-3">
+        <summary th:text="#{ui.respond.to.a.staff.invitation}">Respond to a staff invitation</summary>
+        <form method="post" th:action="@{/staff-invitations/respond}"><label class="field"><span
+                    th:text="#{ui.staff.invitation.code}">Staff invitation code</span><input name="code" maxlength="43"
+                    required class="form-control" autocomplete="off"></label><button class="btn btn-primary"
+                name="accept" value="true" th:text="#{ui.join.event}">Join event</button><button
+                class="btn btn-outline-secondary" name="accept" value="false" th:text="#{ui.decline}">Decline</button>
+        </form>
+    </details>
+</main>
+
+</html>

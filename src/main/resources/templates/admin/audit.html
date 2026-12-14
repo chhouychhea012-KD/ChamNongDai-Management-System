@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.platform.audit}, ~{::main})}">
+<main>
+    <section class="panel">
+        <h2 th:text="#{ui.platform.audit.trail}">Platform audit trail</h2>
+        <a th:href="@{/admin/audit/anomalies}" th:text="#{audit.signals}"></a>
+        <form method="get" class="inline-form"><label class="field"><span th:text="#{ui.action.or.actor}">Action or
+                    actor</span><input class="form-control" name="q" th:value="${q}"></label><label class="field"><span
+                    th:text="#{ui.action}"></span><input class="form-control" type="text" name="action"
+                    th:value="${filter.action}"></label>
+            <label class="field"><span th:text="#{ui.actor}"></span><input class="form-control" type="text" name="actor"
+                    th:value="${filter.actor}"></label>
+            <label class="field"><span th:text="#{audit.module}"></span><input class="form-control" type="text"
+                    name="module" th:value="${filter.module}"></label>
+            <label class="field"><span th:text="#{audit.target}"></span><input class="form-control" type="text" maxlength="100"
+                    name="target" th:value="${filter.target}"></label>
+            <label class="field"><span th:text="#{ui.from}"></span><input class="form-control" type="date" name="from"
+                    th:value="${filter.from}"></label>
+            <label class="field"><span th:text="#{ui.through}"></span><input class="form-control" type="date"
+                    name="until" th:value="${filter.until}"></label>
+            <button class="btn btn-outline-secondary" th:text="#{ui.filter}">Filter</button>
+        </form>
+        <p id="audit-count" th:text="#{admin.audit.count(${#strings.toString(auditCount)})}"></p>
+        <nav class="section-links" th:if="${exportAudit}"><a
+                th:href="@{/admin/audit/export/csv(q=${q},action=${filter.action},actor=${filter.actor},module=${filter.module},target=${filter.target},from=${filter.from},until=${filter.until},throughId=${filter.throughId})}"
+                th:text="#{admin.audit.csv}"></a><a
+                th:href="@{/admin/audit/export/xlsx(q=${q},action=${filter.action},actor=${filter.actor},module=${filter.module},target=${filter.target},from=${filter.from},until=${filter.until},throughId=${filter.throughId})}"
+                th:text="#{admin.audit.xlsx}"></a></nav>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{ui.actor}">Actor</th>
+                        <th th:text="#{ui.action}">Action</th>
+                        <th th:text="#{ui.detail}">Detail</th>
+                        <th th:text="#{ui.time}">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.id}"></td>
+                        <td th:text="${r.display_name}"></td>
+                        <td><a th:href="@{/admin/audit/entries/{id}(id=${r.id})}" th:text="${r.action}"></a></td>
+                        <td th:text="${r.detail}"></td>
+                        <td th:text="${r.created_at}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}">
+                        <td colspan="5" class="text-muted text-center py-4" th:text="#{ui.no.records.yet}">No records
+                            yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div><a th:if="${page > 1}"
+            th:href="@{/admin/audit(page=${page - 1},q=${q},action=${filter.action},actor=${filter.actor},module=${filter.module},target=${filter.target},from=${filter.from},until=${filter.until},throughId=${filter.throughId})}"
+            th:text="#{ui.previous}">Previous</a> <a th:if="${hasNext}"
+            th:href="@{/admin/audit(page=${page + 1},q=${q},action=${filter.action},actor=${filter.actor},module=${filter.module},target=${filter.target},from=${filter.from},until=${filter.until},throughId=${filter.throughId})}"
+            th:text="#{ui.next}">Next</a>
+    </section>
+</main>
+
+</html>

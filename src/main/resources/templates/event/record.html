@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{ui.record.gift}, ~{::main})}">
+<main>
+  <div th:replace="~{fragments/event-nav :: nav}"></div><a th:if="${event.status=='ACTIVE'}"
+    th:href="@{/events/{e}/attendance(e=${event.id},returnTo='RECORD')}+'#walk-in'"
+    th:text="#{guest.add.for.recording}">Add a walk-in guest</a>
+  <section class="panel">
+    <h2 th:text="#{ui.record.a.gift.a8fcb8}">Record a gift · កត់ចំណងដៃ</h2>
+    <p th:text="#{ui.cash.is.confirmed.on.submission.bank.and.qr.amounts.remain}">Cash is confirmed on submission. Bank
+      and QR amounts remain pending until verified.</p>
+    <p class="alert alert-warning" th:if="${event.status != 'ACTIVE'}"
+      th:text="#{ui.this.wedding.is.not.accepting.new.gifts}">This wedding is not accepting new gifts.</p>
+    <form method="get" th:action="@{/events/{id}/record(id=${event.id})}" class="inline-form mb-3"><input
+        class="form-control" autofocus name="q" th:value="${q}" placeholder="Find guest by name"
+        th:placeholder="#{ui.find.guest.by.name}"><button class="btn btn-outline-primary"
+        th:text="#{ui.search}">Search</button><a th:href="@{/events/{id}/guests(id=${event.id})}"
+        class="btn btn-outline-secondary" th:text="#{ui.add.guest}">Add guest</a></form>
+    <a class="btn btn-outline-primary mb-3" th:if="${lastGift != null}"
+      th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${lastGift})}" th:text="#{capture.last.receipt}">View
+      last receipt</a>
+    <details class="subpanel mb-3" th:if="${event.status == 'ACTIVE'}" th:open="${walkInName != null}">
+      <summary th:text="#{capture.walkin}">Add a walk-in giver</summary>
+      <form method="post" th:action="@{/events/{id}/record/guest(id=${event.id})}" class="inline-form mt-2">
+        <label class="field"><span th:text="#{ui.name}">Name</span><input class="form-control" name="name"
+            th:value="${walkInName}" required maxlength="160"></label>
+        <label class="field"><span th:text="#{ui.side}">Side</span><select class="form-select" name="side">
+            <option th:each="side : ${ {'SHARED','BRIDE','GROOM'} }" th:value="${side}"
+              th:selected="${walkInSide == side}" th:text="${@uiText.code(side,#locale)}"></option>
+          </select></label>
+        <button class="btn btn-outline-primary" th:text="#{capture.use.giver}">Use this giver</button>
+      </form>
+    </details>
+    <form method="post" th:action="@{/events/{id}/record(id=${event.id})}" th:if="${event.status == 'ACTIVE'}"
+      data-capture-form th:attr="data-retry=#{capture.retry},data-session=#{capture.session}">
+      <p role="status" aria-live="polite" data-capture-status></p><input type="hidden" name="key"
+        th:value="${requestKey}"><label class="field"><span th:text="#{ui.guest}">Guest</span><select name="guest"
+          class="form-select" required>
+          <option value="" th:text="#{ui.select.guest}">Select guest</option>
+          <option th:each="g : ${guests}" th:value="${g.id}" th:text="${g.name + ' · ' + @uiText.code(g.side,#locale)}"
+            th:selected="${selectedGuest == g.id}"></option>
+        </select></label>
+      <div class="two-col">
+        <div class="subpanel">
+          <h3 th:text="#{ui.physical.cash}">Physical cash</h3>
+          <p th:text="#{ui.open.a.cashier.shift.before.accepting.cash}">Open a cashier shift before accepting cash.</p>
+          <label class="field">USD<input class="form-control" type="number" name="cashUsd"
+              th:readonly="${!event.accept_usd or (captureStation != null and !captureStation.cash_allowed)}"
+              th:value="${input['cashUsd'] ?: '0'}" min="0" step="0.01" required></label><label class="field">KHR<input
+              class="form-control" type="number" name="cashKhr"
+              th:readonly="${!event.accept_khr or (captureStation != null and !captureStation.cash_allowed)}"
+              th:value="${input['cashKhr'] ?: '0'}" min="0" step="1" required></label>
+        </div>
+        <div class="subpanel">
+          <h3 th:text="#{ui.digital.payment}">Digital payment</h3><label class="field"><span
+              th:text="#{ui.method}">Method</span><select class="form-select" name="method">
+              <option th:if="${captureStation == null or captureStation.bank_allowed}" value="BANK"
+                th:text="#{ui.bank.transfer}">Bank transfer</option>
+              <option th:if="${captureStation == null or captureStation.qr_allowed}" value="QR"
+                th:selected="${input['method'] == 'QR'}" th:text="#{ui.qr.transfer}">QR transfer</option>
+            </select></label><label class="field">USD<input class="form-control" type="number" name="digitalUsd"
+              th:readonly="${!event.accept_usd or (captureStation!=null and !captureStation.bank_allowed and !captureStation.qr_allowed)}"
+              th:value="${input['digitalUsd'] ?: '0'}" min="0" step="0.01" required></label><label class="field"><span
+              th:text="#{ui.usd.receiving.account}">USD receiving account</span><select class="form-select"
+              name="usdAccount">
+              <option value="" th:text="#{ui.use.only.verified.usd.account}">Use only verified USD account</option>
+              <option th:each="a : ${receivingAccounts}" th:if="${a.currency == 'USD'}" th:value="${a.id}"
+                th:selected="${a.id == usdAccount}" th:text="|${a.bank_name} ····${a.account_suffix}|"></option>
+            </select></label><label class="field"><span th:text="#{ui.usd.bank.reference}">USD bank
+              reference</span><input class="form-control" type="text" name="refUsd"
+              th:value="${input['refUsd']}"></label><label class="field">KHR<input class="form-control" type="number"
+              name="digitalKhr" th:readonly="${!event.accept_khr or (captureStation!=null and !captureStation.bank_allowed and !captureStation.qr_allowed)}"
+              th:value="${input['digitalKhr'] ?: '0'}" min="0" step="1" required></label><label
+            class="field"><span th:text="#{ui.khr.receiving.account}">KHR receiving account</span><select
+              class="form-select" name="khrAccount">
+              <option value="" th:text="#{ui.use.only.verified.khr.account}">Use only verified KHR account</option>
+              <option th:each="a : ${receivingAccounts}" th:if="${a.currency == 'KHR'}" th:value="${a.id}"
+                th:selected="${a.id == khrAccount}" th:text="|${a.bank_name} ····${a.account_suffix}|"></option>
+            </select></label><label class="field"><span th:text="#{ui.khr.bank.reference}">KHR bank
+              reference</span><input class="form-control" type="text" name="refKhr"
+              th:value="${input['refKhr']}"></label>
+        </div>
+      </div>
+      <div id="extra-payment-lines">
+        <th:block th:each="line : ${extraInput}">
+          <fieldset th:replace="~{event/digital-entry :: line(${line})}"></fieldset>
+        </th:block>
+      </div>
+      <template id="extra-payment-template">
+        <fieldset th:replace="~{event/digital-entry :: line(null)}"></fieldset>
+      </template>
+      <button class="btn btn-outline-secondary my-2" type="button" id="add-payment-line"
+        th:if="${!receivingAccounts.empty and (captureStation==null or captureStation.bank_allowed or captureStation.qr_allowed)}"
+        th:text="#{capture.extra.add}">Add digital payment line</button><label class="field"><span
+          th:text="#{ui.non.monetary.gift.optional}">Non-monetary gift (optional)</span><input class="form-control"
+          type="text" name="item" th:value="${input['item']}"></label><label class="field"><span
+          th:text="#{ui.category}">Category</span><select name="itemCategory" class="form-select">
+          <option value="" th:text="#{sweep.default}">Event default</option>
+          <option th:each="c : ${itemCategories}" th:value="${c.id}"
+            th:selected="${#strings.toString(c.id)==itemCategory}"
+            th:text="${#locale.language=='km' and c.khmer_name!=null ? c.khmer_name : c.name}"></option>
+        </select></label>
+      <label class="field"><span th:text="#{ui.quantity}">Quantity</span><input type="number" name="itemQuantity"
+          class="form-control" min="1" max="10000" th:value="${itemQuantity ?: 1}"></label>
+      <label class="field"><span th:text="#{sweep.unit}">Item unit</span><select name="itemUnit" class="form-select">
+          <option value="" th:text="#{sweep.default}">Event default</option>
+          <option th:each="u : ${ {'PIECE','PAIR','SET','BOX'} }" th:value="${u}" th:selected="${u==itemUnit}"
+            th:text="${@uiText.code(u,#locale)}"></option>
+        </select></label><label class="field"><span th:text="#{ui.note.optional}">Note (optional)</span><input
+          class="form-control" type="text" name="note" th:value="${input['note']}"></label>
+      <div class="subpanel mt-3">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th scope="col" th:text="#{ui.method}">Method</th>
+                <th scope="col">USD</th>
+                <th scope="col">KHR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" th:text="#{capture.cash.on.save}">Cash confirmed on save</th>
+                <td id="preview-cashUsd">0.00</td>
+                <td id="preview-cashKhr">0</td>
+              </tr>
+              <tr>
+                <th scope="row" th:text="#{capture.digital.pending}">Digital pending review</th>
+                <td id="preview-digitalUsd">0.00</td>
+                <td id="preview-digitalKhr">0</td>
+              </tr>
+              <tr>
+                <th scope="row" th:text="#{ui.total}">Total</th>
+                <td id="preview-totalUsd">0.00</td>
+                <td id="preview-totalKhr">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <strong th:text="#{ui.entered.value.estimate}">Entered value (estimate): </strong><span id="estimate"
+          th:attr="data-fx=${event.fx}">$0.00</span><small class="d-block"
+          th:text="#{ui.only.verified.payments.count.in.reports}">Only verified payments count in reports.</small>
+      </div><button class="btn btn-primary mt-3" th:text="#{ui.confirm.and.save.gift}">Confirm and save gift</button>
+      <button class="btn btn-primary mt-3" type="submit" name="another" value="true" th:text="#{capture.save.next}">Save
+        and next giver</button>
+    </form>
+  </section>
+</main>
+
+</html>

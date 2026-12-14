@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.invitations.and.rsvp}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.invitations.and.rsvp}">Invitations and RSVP</h1>
+
+    <section th:if="${telegramComposer != null}" class="panel"><a class="btn btn-primary" th:href="${telegramComposer}"
+            target="_blank" rel="noopener noreferrer" th:text="#{guest.telegram.open}">Choose a private Telegram
+            chat</a>
+        <p th:text="#{guest.telegram.explain}">Choose the invited household in Telegram and confirm there. Delivery
+            status is unavailable.</p>
+    </section>
+    <section th:if="${shareToken != null}" class="panel">
+        <h2 th:text="#{ui.private.guest.link}">Private guest link</h2>
+        <p th:text="#{ui.copy.this.link.for.the.invited.household.issuing.another.link}">Copy this link for the invited
+            household. Issuing another link replaces this one.</p>
+        <button type="button" id="copy-invitation" class="btn btn-outline-secondary"
+            th:attr="data-copied=#{sweep.copied}" th:text="#{sweep.copy}">Copy invitation link</button> <span
+            id="copy-status" role="status"></span> <a id="issued-invitation" rel="noreferrer"
+            th:href="@{/invite/{token}(token=${shareToken})}" th:text="#{ui.open.personal.invitation}">Open personal
+            invitation</a><img th:if="${shareQr}" th:src="${shareQr}" width="210" height="210"
+            alt="Guest invitation QR code" th:alt="#{ui.guest.invitation.qr.code}">
+    </section>
+    <section th:if="${manager and editable}" class="panel">
+        <details>
+            <summary th:text="#{ui.publish.invitation.details}">Publish invitation details</summary>
+            <form method="post" th:action="@{/events/{e}/invitations/publish(e=${event.id})}">
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{sweep.hosts}">Couple or hosts</span><input name="hosts"
+                            class="form-control" maxlength="240" th:value="${editor?.hosts}"></label>
+                    <label class="field"><span th:text="#{sweep.start}">Ceremony start time</span><input
+                            name="startTime" type="time" class="form-control" th:value="${editor?.start_time}"></label>
+                    <label class="field"><span th:text="#{sweep.color}">Invitation color</span><select name="accent"
+                            class="form-select">
+                            <option th:each="f : ${ {'THEME','PLUM','FOREST','INDIGO'} }" th:value="${f}"
+                                th:selected="${editor?.accent==f}" th:text="${#messages.msg('sweep.'+f)}"></option>
+                        </select></label><label class="field"><span th:text="#{ui.invitation.heading}">Invitation
+                            heading</span><input class="form-control" name="heading" required maxlength="160"
+                            th:value="${editor == null ? event.name : editor.heading}"></label>
+                    <label class="field"><span th:text="#{ui.venue}">Venue</span><input class="form-control"
+                            name="venue" required maxlength="240"
+                            th:value="${editor == null ? event.venue : editor.venue}"></label>
+                    <label class="field"><span th:text="#{ui.ceremony.date}">Ceremony date</span><input type="date"
+                            class="form-control" name="scheduled" required
+                            th:value="${editor == null ? event.event_date : editor.scheduled}"></label>
+                    <label class="field"><span th:text="#{ui.rsvp.deadline}">RSVP deadline</span><input type="date"
+                            class="form-control" name="deadline" required
+                            th:value="${editor == null ? event.event_date : editor.deadline}"></label>
+                </div>
+                <label class="field"><span th:text="#{ui.message.to.guests}">Message to guests</span><textarea
+                        name="message" class="form-control" maxlength="1500" required
+                        th:text="${editor?.message}"></textarea></label>
+                <fieldset th:if="${!#lists.isEmpty(galleryChoices)}">
+                    <legend th:text="#{ui.invitation.photo.gallery}">Invitation photo gallery</legend>
+                    <p th:text="#{ui.choose.up.to.six.ceremony.photos.that.the.people.pictured}">Choose up to six
+                        ceremony photos that the people pictured have agreed to share with invited guests.</p>
+                    <label th:each="image:${galleryChoices}"><input type="checkbox" name="photos" th:value="${image.id}"
+                            th:checked="${image.selected}"> <span th:text="${image.caption}"></span></label>
+                    <label class="field"><span th:text="#{ui.photo.sharing.consent}">Photo sharing consent</span><input
+                            class="form-control" name="photoConsent" maxlength="240" th:value="${photoConsent}"></label>
+                </fieldset>
+                <label class="field"><span th:text="#{story.public.excerpt}"></span><textarea class="form-control"
+                        name="publicStory" maxlength="1200" th:text="${editor?.public_story}"></textarea></label>
+                <label class="d-block"><input type="checkbox" name="storyConsent" value="true"
+                        th:checked="${editor?.public_story!=null}"> <span
+                        th:text="#{story.public.consent}"></span></label>
+
+                <fieldset class="invitation-choices">
+                    <legend th:text="#{ui.card.style}">Card style</legend>
+                    <label class="invitation-choice classic"><input type="radio" name="theme" value="CLASSIC"
+                            th:checked="${editor?.theme!='GARDEN'}"><span th:text="#{ui.classic.rose}">Classic
+                            rose</span></label>
+                    <label class="invitation-choice garden"><input type="radio" name="theme" value="GARDEN"
+                            th:checked="${editor?.theme=='GARDEN'}"><span th:text="#{ui.garden.green}">Garden
+                            green</span></label>
+                </fieldset>
+                <button class="btn btn-outline-secondary"
+                    th:formaction="@{/events/{e}/invitations/draft(e=${event.id})}"
+                    th:text="#{ui.save.private.draft}">Save private draft</button>
+                <p th:text="#{ui.publishing.a.new.version.requires.issuing.fresh.guest.links}">Publishing a new version
+                    requires issuing fresh guest links.</p><button class="btn btn-primary"
+                    th:text="#{ui.publish.invitation}">Publish invitation</button>
+            </form>
+            <form method="post" th:if="${publication?.published}"
+                th:action="@{/events/{e}/invitations/unpublish(e=${event.id})}"><button
+                    class="btn btn-outline-danger mt-2" th:text="#{ui.unpublish.all.invitations}">Unpublish all
+                    invitations</button></form>
+        </details>
+        <details th:if="${editor != null}">
+            <summary th:text="#{ui.preview.guest.card}">Preview guest card</summary>
+            <article class="panel invitation-preview" th:classappend="${editor.theme}"
+                th:attr="data-accent=${editor.accent}">
+                <h2 th:text="${editor.heading}"></h2>
+                <p th:text="${editor.hosts}"></p><time th:text="${editor.start_time}"></time>
+                <p th:if="${previewDays!=null and previewDays>0}"><span th:text="${previewDays}"></span> <span
+                        th:text="#{ui.days.until.the.ceremony}">days until the ceremony</span></p><img
+                    th:each="image:${galleryChoices}" th:if="${image.selected}" width="160" loading="lazy"
+                    th:src="@{/events/{e}/files/image/{i}(e=${event.id},i=${image.id})}" th:alt="${image.caption}">
+                <p th:text="${editor.message}"></p>
+                <p class="story-preview" th:if="${editor.public_story!=null}" th:text="${editor.public_story}"></p>
+                <p th:text="|${editor.venue} · ${editor.scheduled}|"></p>
+                <p th:text="#{format.rsvp.by(${#strings.toString(editor.deadline)})}"></p>
+            </article>
+        </details>
+    </section>
+    <section th:if="${canPublishBank and editable and publication?.published == true}" class="panel">
+        <details>
+            <summary th:text="#{ui.optional.bank.instructions}">Optional bank instructions</summary>
+            <form th:if="${!#lists.isEmpty(destinations)}" method="post"
+                th:action="@{/events/{e}/invitations/payment-instructions(e=${event.id})}">
+                <label class="field"><span th:text="#{ui.verified.destination}">Verified destination</span><select
+                        class="form-select" name="account">
+                        <option th:each="a:${destinations}" th:value="${a.id}"
+                            th:text="|${a.bank_name} · ${a.currency} · …${a.account_suffix}|"></option>
+                    </select></label><label class="field"><span
+                        th:text="#{ui.re.enter.the.verified.account.identifier}">Re-enter the verified account
+                        identifier</span><input class="form-control" name="identifier" maxlength="80" required
+                        autocomplete="off"></label><label><input type="checkbox" name="consent" required> <span
+                        th:text="#{ui.share.this.account.identifier.with.guests.holding.a.current.invitation}">Share
+                        this account identifier with guests holding a current invitation link</span></label><button
+                    class="btn btn-primary" th:text="#{ui.publish.bank.instructions}">Publish bank instructions</button>
+            </form>
+            <form method="post" th:action="@{/events/{e}/invitations/payment-instructions/withdraw(e=${event.id})}">
+                <button class="btn btn-outline-secondary" th:text="#{ui.withdraw.bank.instructions}">Withdraw bank
+                    instructions</button></form>
+        </details>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.rsvp.directory}">RSVP directory</h2>
+        <p
+            th:text="#{format.household.responses.invitations.issued.people.expected(${#strings.toString(summary.replied)},${#strings.toString(summary.households)},${#strings.toString(summary.response_rate == null ? 'No response rate yet' : summary.response_rate + '% responded')},${#strings.toString(summary.people)})}">
+        </p>
+        <p th:if="${publication?.published==true}"
+            th:text="#{format.rsvp.by(${#strings.toString(publication.deadline)})}"></p>
+        <p><span th:text="${summary.submitted}"></span> <span th:text="#{sweep.submitted}">households with email
+                submitted to the mail provider</span></p>
+        <p><span th:text="${summary.acknowledged}"></span> <span th:text="#{ui.households.confirmed.receipt}">households
+                confirmed receipt</span></p>
+        <form method="get" class="inline-form"><label class="field"><span th:text="#{ui.guest.name}">Guest
+                    name</span><input class="form-control" name="q" th:value="${q}"></label>
+            <label class="field"><span th:text="#{ui.response}">Response</span><select class="form-select"
+                    name="status">
+                    <option value="" th:text="#{ui.all.responses}">All responses</option>
+                    <option th:each="s : ${ {'PENDING','ACCEPTED','DECLINED','CANCELLED'} }" th:value="${s}"
+                        th:text="${@uiText.code(s,#locale)}" th:selected="${status==s}"></option>
+                </select></label>
+            <button class="btn btn-outline-primary" th:text="#{ui.filter}">Filter</button>
+        </form>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.guest}">Guest</th>
+                        <th th:text="#{ui.invited}">Invited</th>
+                        <th th:text="#{ui.response}">Response</th>
+                        <th th:text="#{ui.actions}">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g : ${directory}">
+                        <td th:text="${g.name}"></td>
+                        <td th:text="${g.invited}"></td>
+                        <td
+                            th:text="${g.revoked == true ? #messages.msg('ui.revoked') : (g.invitation_id == null ? #messages.msg('ui.no.invitation') : g.response)}">
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <details th:if="${manager and editable}">
+                                    <summary th:text="#{ui.invitation.email.consent}">Invitation email consent</summary>
+                                    <form method="post"
+                                        th:action="@{/events/{e}/invitations/{g}/consent(e=${event.id},g=${g.id})}">
+                                        <label class="field"><span th:text="#{ui.guest.email}">Guest email</span><input
+                                                class="form-control" type="email" name="email"
+                                                maxlength="254"></label><label class="field"><span
+                                                th:text="#{ui.consent.source}">Consent source</span><input
+                                                class="form-control" name="source" maxlength="200"></label>
+                                        <label><input type="checkbox" name="agreed"> <span
+                                                th:text="#{ui.guest.agreed.to.invitation.emails.and.reminders}">Guest
+                                                agreed to invitation emails and reminders</span></label><button
+                                            class="btn btn-sm btn-outline-primary"
+                                            th:text="#{ui.save.email.preference}">Save email preference</button>
+                                    </form>
+                                </details>
+                                <details
+                                    th:if="${manager and editable and mailReady and g.consented and publication?.published == true}">
+                                    <summary th:text="#{ui.preview.email}">Preview email</summary>
+                                    <p th:text="#{ui.the.guest.receives.a.new.private.invitation.link.the.previous}">The
+                                        guest receives a new private invitation link. The previous link expires.</p>
+                                    <blockquote th:lang="${#locale.language}"><strong th:text="${inviteCopy.subject}"></strong><br><span
+                                            th:text="${inviteCopy.body}"></span></blockquote>
+                                    <blockquote th:lang="${#locale.language}" th:if="${g.invitation_id!=null and g.response=='PENDING'}">
+                                        <strong th:text="${reminderCopy.subject}"></strong><br><span
+                                            th:text="${reminderCopy.body}"></span></blockquote>
+                                    <form method="post"
+                                        th:action="@{/events/{e}/invitations/{g}/send(e=${event.id},g=${g.id})}"><input
+                                            type="hidden" name="key" th:value="${deliveryKey}"><label
+                                            th:if="${g.invitation_id != null and g.response=='PENDING'}"><input
+                                                type="checkbox" name="reminder"> <span
+                                                th:text="#{ui.send.as.an.rsvp.reminder}">Send as an RSVP
+                                                reminder</span></label><button class="btn btn-sm btn-primary"
+                                            th:text="#{ui.send.invitation.email}">Send invitation email</button></form>
+                                </details>
+                                <small th:if="${g.dispatch_status}"
+                                    th:text="|Email: ${@uiText.code(g.dispatch_status,#locale)}|"></small>
+                                <form th:if="${manager and editable and publication?.published == true}" method="post"
+                                    th:action="@{/events/{e}/invitations/{g}/share(e=${event.id},g=${g.id})}"><button
+                                        class="btn btn-sm btn-outline-primary" th:text="#{ui.issue.private.link}">Issue
+                                        private link</button></form>
+                                <details
+                                    th:if="${manager and editable and telegramAvailable and publication?.published == true}">
+                                    <summary th:text="#{guest.telegram.share}">Share via Telegram</summary>
+                                    <form method="post"
+                                        th:action="@{/events/{e}/invitations/{g}/telegram(e=${event.id},g=${g.id})}">
+                                        <label><input type="checkbox" name="agreed" required> <span
+                                                th:text="#{guest.telegram.permission}">The guest agreed to receive a
+                                                private invitation through Telegram.</span></label>
+                                        <button class="btn btn-sm btn-outline-primary"
+                                            th:text="#{guest.telegram.prepare}">Prepare a replacement link</button>
+                                    </form>
+                                </details>
+                                <form th:if="${manager and editable and g.invitation_id != null and g.revoked == false}"
+                                    method="post"
+                                    th:action="@{/events/{e}/invitations/{g}/revoke(e=${event.id},g=${g.id})}"><button
+                                        class="btn btn-sm btn-outline-danger" th:text="#{ui.revoke}">Revoke</button>
+                                </form>
+                                <details th:if="${editable and g.invitation_id != null and g.revoked == false}">
+                                    <summary th:text="#{ui.enter.response}">Enter response</summary>
+                                    <form method="post"
+                                        th:action="@{/events/{e}/rsvp/{g}/update(e=${event.id},g=${g.id})}">
+                                        <label class="field"><span th:text="#{ui.response}">Response</span><select
+                                                name="response" class="form-select">
+                                                <option th:each="s : ${ {'ACCEPTED','DECLINED','CANCELLED'} }"
+                                                    th:text="${@uiText.code(s,#locale)}" th:selected="${s==g.response}"
+                                                    th:value="${s}"></option>
+                                            </select></label>
+                                        <label class="field"><span th:text="#{ui.people.coming}">People
+                                                coming</span><input class="form-control" type="number" min="0"
+                                                th:max="${g.invited}" name="people" th:value="${g.party_count}"
+                                                required></label>
+                                        <label class="field"><span th:text="#{ui.dietary.or.accessibility.note}">Dietary
+                                                or accessibility note</span><input class="form-control" name="note"
+                                                maxlength="300"></label><button class="btn btn-primary"
+                                            th:text="#{ui.save.response}">Save response</button>
+                                    </form>
+                                </details>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(directory)}">
+                        <td colspan="4" th:text="#{ui.no.guests.match.your.search}">No guests match your search.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Pages" th:aria-label="#{ui.pages}"><a th:if="${page>1}"
+                th:href="@{/events/{e}/rsvp(e=${event.id},q=${q},status=${status},page=${page-1})}"
+                th:text="#{ui.previous}">Previous</a> <span th:text="#{format.page(${#strings.toString(page)})}"></span>
+            <a th:if="${hasNext}" th:href="@{/events/{e}/rsvp(e=${event.id},q=${q},status=${status},page=${page+1})}"
+                th:text="#{ui.next}">Next</a></nav>
+    </section>
+
+</main>
+
+</html>

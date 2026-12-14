@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.ceremony.types}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" th:text="#{ui.administration.bd67f1}">← Administration</a>
+    <h1 th:text="#{ui.ceremony.types}">Ceremony types</h1>
+    <section class="panel">
+        <h2 th:text="#{ui.add.ceremony.type}">Add ceremony type</h2>
+        <form method="post" th:action="@{/admin/ceremony-types}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.stable.code}">Stable code</span><input class="form-control"
+                        type="text" name="code" pattern="[A-Za-z][A-Za-z0-9_]{1,31}" maxlength="32" required></label>
+                <label class="field"><span th:text="#{ui.english.name}">English name</span><input class="form-control"
+                        type="text" name="nameEn" required></label><label class="field"><span
+                        th:text="#{ui.khmer.name}">Khmer name</span><input class="form-control" type="text"
+                        name="nameKm" required></label>
+                <label class="field"><span th:text="#{ui.availability}">Availability</span><select name="active"
+                        class="form-select">
+                        <option value="true" th:text="#{ui.enabled}">Enabled</option>
+                        <option value="false" th:text="#{ui.disabled}">Disabled</option>
+                    </select></label>
+            </div><button class="btn btn-primary mt-2" th:text="#{ui.save.type}">Save type</button>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.configured.types}">Configured types</h2>
+        <details class="mb-3" th:each="t : ${types}">
+            <summary th:text="${t.name_en+' · '+t.name_km}"></summary>
+            <form method="post" th:action="@{/admin/ceremony-types}">
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{ui.stable.code}">Stable code</span><input class="form-control"
+                            type="text" name="code" th:value="${t.code}" readonly></label>
+                    <label class="field"><span th:text="#{ui.english.name}">English name</span><input
+                            class="form-control" type="text" name="nameEn" th:value="${t.name_en}"
+                            required></label><label class="field"><span th:text="#{ui.khmer.name}">Khmer
+                            name</span><input class="form-control" type="text" name="nameKm" th:value="${t.name_km}"
+                            required></label>
+                    <label class="field"><span th:text="#{ui.availability}">Availability</span><select name="active"
+                            class="form-select">
+                            <option value="true" th:text="#{ui.enabled}">Enabled</option>
+                            <option value="false" th:selected="${!t.active}" th:text="#{ui.disabled}">Disabled</option>
+                        </select></label>
+                </div><button class="btn btn-primary mt-2" th:text="#{ui.save.type}">Save type</button>
+            </form>
+        </details>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.add.ceremony.field}">Add ceremony field</h2>
+        <form method="post" th:action="@{/admin/ceremony-types/fields}">
+            <div class="form-grid">
+                <label class="field"><span th:text="#{ui.ceremony.type}">Ceremony type</span><select name="ceremony"
+                        class="form-select">
+                        <option th:each="t : ${types}" th:if="${t.active}" th:value="${t.code}" th:text="${t.name_en}">
+                        </option>
+                    </select></label>
+                <label class="field"><span th:text="#{ui.field.code}">Field code</span><input class="form-control"
+                        type="text" name="code" required></label><label class="field"><span
+                        th:text="#{ui.label}">Label</span><input class="form-control" type="text" name="label"
+                        required></label><label class="field"><span th:text="#{ui.input.type}">Input type</span><select
+                        class="form-select" name="kind">
+                        <option value="TEXT" th:text="#{code.text}">TEXT</option>
+                        <option value="DATE" th:text="#{code.date}">DATE</option>
+                        <option value="NUMBER" th:text="#{code.number}">NUMBER</option>
+                        <option value="CHOICE" th:text="#{code.choice}">CHOICE</option>
+                    </select></label><label class="field"><span th:text="#{ui.choices.comma.separated}">Choices
+                        (comma-separated)</span><input class="form-control" type="text" name="choices"></label><label
+                    class="field"><span th:text="#{ui.display.order}">Display order</span><input class="form-control"
+                        type="number" name="position" min="0" max="999" value="0" required></label>
+            </div><button class="btn btn-primary mt-3" th:text="#{ui.add.field}">Add field</button>
+        <label><input type="checkbox" name="required" value="true"> <span th:text="#{type.required}"></span></label></form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{event.group.templates}"></h2>
+        <ul>
+            <li th:each="g : ${groupDefaults}"
+                th:text="${g.ceremony_code+' · '+g.name_en+' · '+g.name_km+' · '+g.side+' · '+g.position+' · '+g.active}">
+            </li>
+        </ul>
+        <form method="post" th:action="@{/admin/ceremony-types/groups}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.ceremony.type}"></span><select
+                        name="ceremony" class="form-select">
+                        <option th:each="t : ${types}" th:value="${t.code}"
+                            th:text="${#locale.language=='km'?t.name_km:t.name_en}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{event.en.label}"></span><input class="form-control" name="en"
+                        required maxlength="120"></label><label class="field"><span
+                        th:text="#{ui.khmer.name}"></span><input class="form-control" name="km" required
+                        maxlength="120"></label><label class="field"><span th:text="#{ui.side}"></span><select
+                        name="side" class="form-select">
+                        <option th:each="k : ${ {'SHARED','BRIDE','GROOM'} }" th:value="${k}"
+                            th:text="${@uiText.code(k,#locale)}"></option>
+                    </select></label>
+                <label class="field"><span th:text="#{event.display.order}"></span><input type="number" min="0"
+                        max="999" name="position" required value="10" class="form-control"></label><label><input
+                        type="checkbox" name="active" value="true" checked> <span
+                        th:text="#{event.enabled}"></span></label>
+            </div><button class="btn btn-outline-primary" th:text="#{plan.save}"></button>
+        </form>
+    </section>
+<section class="panel mt-3"><h2 th:text="#{type.template}"></h2><p th:text="#{type.future}"></p>
+<form th:each="t : ${types}" th:if="${t.active}" method="post" th:action="@{/admin/ceremony-types/template}" class="mb-3">
+<h3 th:text="${#locale.language=='km'?t.name_km:t.name_en}"></h3><input type="hidden" name="ceremony" th:value="${t.code}">
+<label th:if="${t.code!='WEDDING'}" class="field"><span th:text="#{type.host.en}"></span><input class="form-control" name="en" maxlength="100" th:value="${t.host_label_en}"></label>
+<label th:if="${t.code!='WEDDING'}" class="field"><span th:text="#{type.host.km}"></span><input class="form-control" name="km" maxlength="100" th:value="${t.host_label_km}"></label>
+<label><input type="checkbox" name="seating" th:checked="${t.show_seating}"> <span th:text="#{ui.seating.plan}"></span></label>
+<label><input type="checkbox" name="invitations" th:checked="${t.show_invitations}"> <span th:text="#{ui.invitations.and.rsvp}"></span></label>
+<button class="btn btn-outline-primary" th:text="#{plan.save}"></button></form></section></main>
+
+</html>

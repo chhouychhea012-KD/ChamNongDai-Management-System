@@ -1,0 +1,8 @@
+<footer xmlns:th="http://www.thymeleaf.org" th:fragment="footer" class="footer">
+    <strong th:text="#{ui.chamnongdai}">ChamNongDai · ចំណងដៃ</strong>
+    <nav aria-label="Information" th:aria-label="#{ui.information}"><a
+            th:each="p : ${ { 'about','features','pricing','contact','privacy-policy','terms' } }"
+            th:href="@{/{path}(path=${p})}" th:text="#{__${'nav.'+(p == 'privacy-policy' ? 'privacy' : p)}__}"></a>
+    </nav>
+    <span lang="en">Designed &amp; developed by <a href="https://datadropx.net">DataDropX</a></span>
+</footer>

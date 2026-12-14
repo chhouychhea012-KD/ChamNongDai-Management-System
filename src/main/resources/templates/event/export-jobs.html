@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.export.jobs}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/reports(e=${eventId})}" th:text="#{ui.financial.report}">← Financial report</a>
+    <h1 th:text="#{ui.private.workbook.exports}">Private workbook exports</h1>
+    <section class="panel">
+        <form method="post" th:action="@{/events/{e}/reports/exports(e=${eventId})}"><input type="hidden" name="key"
+                th:value="${key}">
+            <div>
+                <div th:replace="~{fragments/gift-filters :: fields}"></div><button class="btn btn-primary"
+                    th:text="#{ui.queue.workbook}">Queue workbook</button>
+            </div>
+        </form>
+    </section>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.your.recent.exports}">Your recent exports</h2><a
+            th:href="@{/events/{e}/reports/exports(e=${eventId})}" th:text="#{ui.refresh.status}">Refresh status</a>
+        <p th:if="${#lists.isEmpty(jobs)}" th:text="#{ui.no.exports.requested}">No exports requested.</p>
+        <div class="table-responsive">
+            <table class="table" th:unless="${#lists.isEmpty(jobs)}">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.requested}">Requested</th>
+                        <th th:text="#{ui.filter}">Filter</th>
+                        <th th:text="#{ui.status}">Status</th>
+                        <th th:text="#{ui.download}">Download</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="j : ${jobs}">
+                        <td th:text="${j.created_at}"></td>
+                        <td th:text="${j.side+' '+j.query}"></td>
+                        <td th:text="${@uiText.code(j.status,#locale)}"></td>
+                        <td><a th:if="${j.status=='READY'}"
+                                th:href="@{/events/{e}/reports/exports/{key}(e=${eventId},key=${j.id})}"
+                                th:text="#{feedback.workbook.rows(${#strings.toString(j.rows_exported)})}"></a><small
+                                th:if="${j.status=='READY'}"
+                                th:text="#{feedback.expires(${#strings.toString(j.expires_at)})}"></small></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{roles.catalog}, ~{::main})}">
+<main>
+  <h1 th:text="${#messages.msg(permissions ? 'roles.catalog.grants' : 'roles.catalog')}"></h1>
+  <nav class="section-links" th:aria-label="#{roles.catalog}">
+    <a th:href="@{/admin/roles}" th:text="#{roles.catalog}"></a>
+    <a th:href="@{/admin/permissions}" th:text="#{roles.catalog.grants}"></a>
+  </nav>
+  <form method="get" class="inline-form mb-3">
+    <label class="field"><span th:text="#{roles.scope}"></span><select class="form-select" name="scope">
+        <option th:each="s : ${scopes}" th:value="${s}" th:selected="${s.name()==scope}"
+          th:text="${#messages.msg('roles.scope.'+s.name())}"></option>
+      </select></label><button class="btn btn-outline-primary" th:text="#{ui.filter}"></button>
+  </form>
+  <section class="panel table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th th:text="#{roles.scope}"></th>
+          <th th:text="${#messages.msg(permissions ? 'ui.permissions' : 'ui.role.name')}"></th>
+          <th th:text="#{roles.code}"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="entry : ${entries}">
+          <td th:text="${#messages.msg('roles.scope.'+entry.scope)}"></td>
+          <td th:text="${permissions ? #messages.msg('roles.grant.'+entry.code) : @uiText.code(entry.code,#locale)}">
+          </td>
+          <td><code th:text="${entry.code}"></code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+</html>

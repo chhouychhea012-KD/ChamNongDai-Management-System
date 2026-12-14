@@ -1,0 +1,60 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.expenses}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/planning(e=${eid})}" th:text="#{ui.expenses}"></a>
+    <h1 th:text="#{ui.expenses}"></h1>
+    <a th:href="@{/events/{e}/planning/export(e=${eid},status=${filter.status},category=${filter.category},vendor=${filter.vendor},start=${filter.start},end=${filter.end})}"
+        th:text="#{ui.download.expenses.xlsx}"></a>
+    <section class="panel">
+        <h2 th:text="#{expense.original.totals}"></h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th th:text="#{ui.currency}"></th>
+                        <th th:text="#{ui.amount}"></th>
+                        <th th:text="#{expense.paid}"></th>
+                        <th th:text="#{expense.balance}"></th>
+                        <th th:text="#{expense.estimate}"></th>
+                        <th th:text="#{expense.unpriced}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${result.totals}">
+                        <td th:each="v : ${r}" th:text="${v}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th th:text="#{expense.description}"></th>
+                        <th th:text="#{ui.status}"></th>
+                        <th th:text="#{ui.currency}"></th>
+                        <th th:text="#{ui.amount}"></th>
+                        <th th:text="#{expense.paid}"></th>
+                        <th th:text="#{expense.balance}"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${result.rows}">
+                        <td th:text="${r[0]}"></td>
+                        <td th:text="${r[1]}"></td>
+                        <td th:text="${@uiText.code(r[4],#locale)}"></td>
+                        <td th:text="${r[6]}"></td>
+                        <td th:text="${r[7]}"></td>
+                        <td th:text="${r[8]}"></td>
+                        <td th:text="${r[9]}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</html>

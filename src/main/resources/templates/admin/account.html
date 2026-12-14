@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{admin.account.detail}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" th:text="#{ui.user.directory}"></a>
+    <h1 th:text="${person.display_name}"></h1>
+    <div class="two-col">
+        <section class="panel">
+            <h2 th:text="#{admin.account.detail}"></h2>
+            <dl>
+                <dt th:text="#{ui.email}"></dt>
+                <dd th:text="${person.email}"></dd>
+                <dt th:text="#{ui.role}"></dt>
+                <dd th:text="${@uiText.code(person.role,#locale)}"></dd>
+                <dt th:text="#{ui.status}"></dt>
+                <dd th:text="${@uiText.code(person.lifecycle,#locale)}"></dd>
+                <dt th:text="#{ui.registered}"></dt>
+                <dd th:text="${person.created_at}"></dd>
+                <dt th:text="#{ui.verified.email}"></dt>
+                <dd th:text="${person.verified_at ?: '—'}"></dd>
+            </dl>
+            <form th:if="${editProfile}" method="post" th:action="@{/admin/users/{id}/profile(id=${person.id})}">
+                <label class="field"><span th:text="#{ui.display.name}"></span><input class="form-control" name="name"
+                        maxlength="120" required th:value="${person.display_name}"></label>
+                <label class="field"><span th:text="#{ui.khmer.name}"></span><input class="form-control" name="khmer"
+                        maxlength="120" th:value="${person.name_km}"></label>
+                <label class="field"><span th:text="#{ui.phone}"></span><input class="form-control" name="phone"
+                        maxlength="40" th:value="${person.phone}"></label>
+                <label class="field"><span th:text="#{ui.address}"></span><input class="form-control" name="address"
+                        maxlength="320" th:value="${person.postal_address}"></label>
+                <button class="btn btn-primary" th:text="#{ui.save}"></button>
+            </form>
+        </section>
+        <section class="panel">
+            <h2 th:text="#{admin.account.history}"></h2>
+            <p th:if="${history.isEmpty()}" th:text="#{ui.no.records.yet}"></p>
+            <ul>
+                <li th:each="row : ${history}"><time th:text="${row.created_at}"></time> · <span
+                        th:text="${row.display_name}"></span> · <span
+                        th:text="${@uiText.code(row.action,#locale)}"></span></li>
+            </ul>
+            <a th:if="${page>1}" th:href="@{/admin/users/{id}(id=${person.id},page=${page-1})}"
+                th:text="#{ui.previous}"></a>
+            <a th:if="${more}" th:href="@{/admin/users/{id}(id=${person.id},page=${page+1})}" th:text="#{ui.next}"></a>
+        </section>
+    </div>
+    <section class="panel mt-3" th:if="${root and person.role!='SUPER_ADMIN' and person.lifecycle=='PENDING'}">
+        <form method="post" th:action="@{/admin/users/{id}/invitation/revoke(id=${person.id})}"><button
+                class="btn btn-outline-danger" th:text="#{ui.revoke.invitation}"></button></form>
+    </section>
+    <section class="panel mt-3" th:if="${root and person.role!='SUPER_ADMIN' and person.lifecycle=='ACTIVE'}">
+        <h2 th:text="#{ui.platform.role}"></h2>
+        <form method="post" th:action="@{/admin/users/{id}/role(id=${person.id})}"><label class="field"><span
+                    th:text="#{ui.role}"></span><select class="form-select" name="role">
+                    <option th:each="r : ${ {'CLIENT','ADMIN'} }" th:value="${r}" th:text="${@uiText.code(r,#locale)}"
+                        th:selected="${r==person.role}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                    maxlength="240" required></label>
+            <button class="btn btn-outline-secondary" th:text="#{ui.save}"></button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${root and person.role=='ADMIN' and person.lifecycle=='ACTIVE'}">
+        <h2 th:text="#{admin.delegation}"></h2>
+        <form class="my-3" th:each="key : ${catalog}" method="post"
+            th:action="@{/admin/users/{id}/grants(id=${person.id})}">
+            <strong th:text="${#messages.msg('admin.grant.'+key)}"></strong>
+            <p th:text="${grants.contains(key)?#messages.msg('ui.enabled'):#messages.msg('ui.disabled')}"></p>
+            <input type="hidden" name="key" th:value="${key}"><input type="hidden" name="granted"
+                th:value="${!grants.contains(key)}">
+            <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                    maxlength="240" required></label>
+            <button class="btn btn-outline-secondary"
+                th:text="${grants.contains(key)?#messages.msg('ui.revoke'):#messages.msg('admin.grant.action')}"></button>
+        </form>
+    </section>
+    <section class="panel mt-3" th:if="${root and !grantHistory.isEmpty()}">
+        <h2 th:text="#{admin.grant.history}"></h2>
+        <ul>
+            <li th:each="change : ${grantHistory}"><time th:text="${change.created_at}"></time> · <span
+                    th:text="${change.display_name}"></span> ·
+                <span th:text="${#messages.msg('admin.grant.'+change.permission)}"></span> · <span
+                    th:text="${change.granted?#messages.msg('ui.enabled'):#messages.msg('ui.revoked')}"></span> · <span
+                    th:text="${change.reason}"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+</html>

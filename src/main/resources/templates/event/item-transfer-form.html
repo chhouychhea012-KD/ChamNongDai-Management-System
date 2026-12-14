@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <form th:fragment="request(b,confirm)" method="post" th:action="@{/events/{e}/items/custody(e=${event.id})}">
+        <input type="hidden" name="item" th:value="${b.item_id}"><input type="hidden" name="key"
+            th:value="${b.request_key}">
+        <input th:if="${confirm}" type="hidden" name="kind" value="CONFIRM">
+        <label th:unless="${confirm}" class="field"><span th:text="#{ui.type}"></span><select name="kind"
+                class="form-select">
+                <option value="HANDOVER" th:text="#{item.kind.HANDOVER}"></option>
+                <option th:if="${b.holder!=b.initial_custodian}" value="RETURN" th:text="#{item.kind.RETURN}"></option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.quantity}"></span><input class="form-control" name="quantity"
+                type="number" min="1" step="1" required th:max="${b.available}" th:value="${b.available}"
+                th:readonly="${confirm}"></label>
+        <label class="field"><span th:text="#{ui.recipient}"></span><select name="recipient" class="form-select"
+                required>
+                <option value="">—</option>
+                <option th:each="u : ${recipients}" th:value="${u.id}" th:text="|${u.display_name} · #${u.id}|">
+                </option>
+            </select></label>
+        <label class="field"><span th:text="#{ui.storage.location}"></span><input class="form-control" name="location"
+                maxlength="160"></label>
+        <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason" required
+                maxlength="240"></label>
+        <button class="btn btn-primary" th:text="#{item.request}"></button>
+    </form>
+    <div th:fragment="summary(r)">
+        <h3 th:text="|${#messages.msg('item.kind.'+r.kind)} · ${r.description}|"></h3>
+        <p th:text="|${r.quantity} ${#messages.msg('inventory.unit.'+r.unit)} · ${r.sender} → ${r.receiver}|"></p>
+        <small th:text="${r.requested_local}"></small>
+        <p th:text="${r.reason}"></p>
+        <p th:text="${r.location}"></p>
+    </div>
+</body>
+
+</html>

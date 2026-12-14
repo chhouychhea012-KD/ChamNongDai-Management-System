@@ -1,0 +1,70 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <section class="panel" th:fragment="calendar">
+        <h2 th:text="#{schedule.calendar}">Task calendar</h2>
+        <p th:text="#{schedule.counts(${calendar.total},${calendar.done},${calendar.overdue})}"></p>
+        <form method="get" th:action="@{/events/{e}/tasks(e=${event.id})}" class="form-grid">
+            <label class="field"><span th:text="#{schedule.period}"></span><select name="period" class="form-select">
+                    <option th:each="p : ${ {'DAY','WEEK','MONTH'} }" th:value="${p}"
+                        th:selected="${p==calendar.period}" th:text="${#messages.msg('schedule.'+p)}"></option>
+                </select></label>
+            <label class="field"><span th:text="#{ui.date}"></span><input class="form-control" type="date" name="date"
+                    th:value="${calendar.date}"></label>
+            <label class="field"><span th:text="#{ui.status}"></span><select name="state" class="form-select">
+                    <option th:each="s : ${ {'ALL','TO_DO','IN_PROGRESS','BLOCKED','DONE'} }" th:value="${s}"
+                        th:selected="${s==calendar.state}" th:text="${@uiText.code(s,#locale)}"></option>
+                </select></label>
+            <label><input type="checkbox" name="overdueOnly" value="true" th:checked="${calendar.overdueOnly}"> <span
+                    th:text="#{ui.overdue}"></span></label>
+            <button class="btn btn-outline-primary" th:text="#{ui.filter}"></button>
+        </form>
+        <p><a th:href="@{/events/{e}/tasks(e=${event.id},period=${calendar.period},date=${calendar.previous},state=${calendar.state},overdueOnly=${calendar.overdueOnly})}"
+                th:text="#{ui.previous}"></a> ·
+            <a th:href="@{/events/{e}/tasks(e=${event.id},period=${calendar.period},date=${calendar.next},state=${calendar.state},overdueOnly=${calendar.overdueOnly})}"
+                th:text="#{ui.next}"></a>
+        </p>
+        <ol class="list-group" id="task-calendar">
+            <li class="list-group-item" th:each="day : ${calendar.days}">
+                <time th:datetime="${day.key}" th:text="${day.key}"></time>
+                <ul th:if="${!day.value.empty}">
+                    <li th:each="t : ${day.value}">
+                        <a th:href="|#task-${t.id}|"
+                            th:text="${t.readiness_check!=null ? @uiText.message(t.title,#locale) : t.title}"></a>
+                        <small th:if="${t.overdue}" th:text="#{ui.overdue}"></small>
+                    </li>
+                </ul>
+            </li>
+        </ol>
+    </section>
+    <section class="panel" th:fragment="milestones" th:if="${!milestones.empty}">
+        <h2 th:text="#{schedule.dependencies}"></h2>
+        <article th:each="m : ${milestones}">
+            <h3 th:text="${m.name}"></h3>
+            <p><span th:text="${m.start_date}"></span> – <span th:text="${m.due_date}"></span></p>
+            <p th:if="${m.completed_at!=null}" th:text="|${@uiText.code('DONE',#locale)} · ${m.completed_at}|"></p>
+            <th:block th:if="${ {'DRAFT','PREPARING','READY','ACTIVE'}.contains(event.status) }">
+                <form th:if="${manage and m.completed_at==null}" method="post"
+                    th:action="@{/events/{e}/tasks/milestones/{id}/schedule(e=${event.id},id=${m.id})}"
+                    class="form-grid">
+                    <label class="field"><span th:text="#{schedule.start}"></span><input class="form-control"
+                            type="date" name="start" th:value="${m.start_date}"></label>
+                    <label class="field"><span th:text="#{schedule.prerequisite}"></span><select name="prerequisite"
+                            class="form-select">
+                            <option value="">—</option>
+                            <option th:each="option : ${milestones}" th:if="${option.id!=m.id}" th:value="${option.id}"
+                                th:selected="${option.id==m.prerequisite_id}" th:text="${option.name}"></option>
+                        </select></label>
+                    <button class="btn btn-outline-primary" th:text="#{ui.save}"></button>
+                </form>
+                <form method="post" th:action="@{/events/{e}/tasks/milestones/{id}/complete(e=${event.id},id=${m.id})}">
+                    <button class="btn btn-outline-primary" name="complete" th:value="${m.completed_at==null}"
+                        th:text="${m.completed_at==null ? #messages.msg('schedule.finish') : #messages.msg('schedule.reopen')}"></button>
+                </form>
+            </th:block>
+        </article>
+    </section>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{ui.event.permissions}, ~{::main})}">
+<main>
+  <a th:href="@{/events/{id}/team(id=${event.id})}" th:text="#{ui.team.ddf07f}">← Team</a>
+  <h1 th:text="#{ui.event.permissions}">Event permissions</h1>
+  <p><span th:text="#{ui.grant.additional.read.access.to.selected.viewers.and.family.members}">Grant additional read
+      access to selected viewers and family members at</span> <span th:text="${event.name}"></span>.</p>
+  <div th:with="editable=${event.status!='ARCHIVED' and event.status!='COMPLETED' and event.status!='CANCELLED'}">
+    <section class="panel">
+      <h2 th:text="#{ui.read.access.roles}">Read access roles</h2>
+      <article class="mb-3" th:each="r : ${roles}">
+        <h3 th:text="${r.name}"></h3>
+        <p th:text="${r.description}"></p>
+        <p th:text="${r.grants}"></p><small
+          th:text="${r.assignments+' ' + #messages.msg('ui.assignments.3e10aa')}"></small>
+        <details th:if="${r.active and editable}">
+          <summary th:text="#{ui.edit.permissions}">Edit permissions</summary>
+          <form method="post" th:action="@{/events/{id}/roles(id=${event.id})}">
+            <input type="hidden" name="id" th:value="${r.id}">
+            <label class="field"><span th:text="#{ui.role.name}">Role name</span><input name="name" maxlength="80"
+                class="form-control" required th:value="${r.name}"></label>
+            <label class="field"><span th:text="#{ui.description}">Description</span><input name="description"
+                maxlength="240" class="form-control" th:value="${r.description}"></label>
+            <fieldset>
+              <legend class="h6" th:text="#{ui.permissions}">Permissions</legend><label class="d-block"
+                th:each="g : ${permissions}"><input type="checkbox" name="grants" th:value="${g.code}"
+                  th:checked="${#strings.contains(r.grants,g.code)}"> <span
+                  th:text="${#messages.msg('roles.grant.' + g.code)}"></span></label>
+            </fieldset>
+            <button class="btn btn-primary" th:text="#{ui.save.role}">Save role</button>
+          </form>
+        </details>
+        <details th:if="${r.active and editable}">
+          <summary th:text="#{roles.copy}">Copy role</summary>
+          <form method="post" th:action="@{/events/{id}/roles/copy(id=${event.id})}">
+            <input type="hidden" name="sourceRole" th:value="${r.id}">
+            <label class="field"><span th:text="#{ui.role.name}"></span><input class="form-control" name="name"
+                maxlength="80" required></label>
+            <button class="btn btn-outline-primary" th:text="#{roles.copy}"></button>
+          </form>
+        </details>
+        <form th:if="${r.active and editable and r.assignments==0}"
+          th:action="@{/events/{id}/roles/deactivate(id=${event.id})}" method="post"><input type="hidden" name="id"
+            th:value="${r.id}"><button class="btn btn-link" th:text="#{ui.deactivate.unused.role}">Deactivate unused
+            role</button></form>
+      </article>
+      <p th:if="${#lists.isEmpty(roles)}" th:text="#{ui.no.custom.roles}">No custom roles.</p>
+      <details th:if="${editable}">
+        <summary th:text="#{ui.create.role}">Create role</summary>
+        <form method="post" th:action="@{/events/{id}/roles(id=${event.id})}">
+
+          <label class="field"><span th:text="#{ui.role.name}">Role name</span><input name="name" maxlength="80"
+              class="form-control" required></label>
+          <label class="field"><span th:text="#{ui.description}">Description</span><input name="description"
+              maxlength="240" class="form-control"></label>
+          <fieldset>
+            <legend class="h6" th:text="#{ui.permissions}">Permissions</legend><label class="d-block"
+              th:each="g : ${permissions}"><input type="checkbox" name="grants" th:value="${g.code}"> <span
+                th:text="${#messages.msg('roles.grant.' + g.code)}"></span></label>
+          </fieldset>
+          <button class="btn btn-primary" th:text="#{ui.save.role}">Save role</button>
+        </form>
+      </details>
+    </section>
+    <section class="panel mt-3">
+      <h2 th:text="#{ui.assignments}">Assignments</h2>
+      <p th:if="${#lists.isEmpty(members)}" th:text="#{ui.add.a.viewer.or.family.member.on.the.team.page}">Add a viewer
+        or family member on the Team page to assign read access.</p>
+      <form th:each="u : ${members}" th:action="@{/events/{id}/roles/assign(id=${event.id})}" method="post">
+        <input type="hidden" name="member" th:value="${u.id}"><label class="field"><span
+            th:text="${u.display_name}"></span><select class="form-select" name="role" th:disabled="${!editable}">
+            <option value="" th:text="#{ui.default.access}">Default access</option>
+            <option th:each="r : ${roles}" th:if="${r.active}" th:value="${r.id}"
+              th:text="${@uiText.code(r.name,#locale)}" th:selected="${u.role_id==r.id}"></option>
+          </select></label>
+        <button th:if="${editable}" class="btn btn-outline-primary" th:text="#{ui.save.assignment}">Save
+          assignment</button>
+      </form>
+    </section>
+  </div>
+  <section class="panel mt-3">
+    <h2 th:text="#{roles.effective}">Effective financial read permissions</h2>
+    <form class="inline-form" method="get" th:action="@{/events/{id}/roles(id=${event.id})}">
+      <label class="field"><span th:text="#{roles.member}"></span><select name="member" class="form-select">
+          <option th:each="person : ${previewPeople}" th:value="${person.id}" th:text="${person.display_name}"
+            th:selected="${previewMember == person.id}"></option>
+        </select></label>
+      <label class="field"><span th:text="#{roles.module}"></span><select name="module" class="form-select">
+          <option th:each="section : ${ {'ALL','GIFTS','REPORTS'} }" th:value="${section}"
+            th:text="${#messages.msg('roles.module.'+section)}" th:selected="${previewModule==section}"></option>
+        </select></label>
+      <button class="btn btn-outline-primary" th:text="#{ui.filter}"></button>
+    </form>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th th:text="#{roles.module}"></th>
+            <th th:text="#{ui.permissions}"></th>
+            <th th:text="#{roles.access}"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${previewRows}">
+            <td th:text="${#messages.msg('roles.module.'+row.module)}"></td>
+            <td th:text="${#messages.msg('roles.grant.'+row.key)}"></td>
+            <td th:text="${#messages.msg(row.granted ? 'roles.allowed' : 'roles.denied')}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+</html>

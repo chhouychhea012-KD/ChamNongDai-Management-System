@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.ceremony.gift.book}, ~{::main})}">
+<main>
+    <aside th:if="${notice != null}" class="alert alert-info"><strong th:text="${notice.title}"></strong> <span
+            th:text="${notice.body}"></span></aside>
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="khmer-title" lang="km">សៀវភៅចំណងដៃឌីជីថល</p>
+            <h1 th:text="#{home.title}"></h1>
+            <p th:text="#{about.body}"></p><a class="btn btn-primary btn-lg" th:href="@{/register}"
+                th:text="#{home.start}"></a>
+        </div>
+        <div class="hero-art"><img th:src="@{/images/brand.png}" alt="ChamNongDai"></div>
+    </section>
+    <div class="feature-grid mt-4">
+        <article class="panel" th:each="key : ${ { 'guests','record','close' } }">
+            <h2 th:text="#{__${'home.'+key}__}"></h2>
+            <p th:text="#{__${'home.'+key+'.detail'}__}"></p>
+        </article>
+    </div>
+</main>
+
+</html>

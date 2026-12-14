@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.budget.and.expenses}, ~{::main})}">
+<main>
+    <div class="page-heading">
+        <div><a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
+            <h1 th:text="#{ui.budget.and.expenses}">Budget and expenses</h1>
+        </div>
+    </div>
+    <div
+        th:with="editable=${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE'}">
+        <div th:replace="~{event/planning-reviews :: reviews}"></div>
+        <section class="panel">
+            <h2 th:text="#{ui.budget.by.category}">Budget by category</h2><a
+                th:href="@{/events/{id}/planning/budget-workbook(id=${event.id})}"
+                th:text="#{plan.budget.workbook}"></a>
+            <p th:if="${#lists.isEmpty(summary)}" th:text="#{ui.approved.allocations.and.expenses.will.appear.here}">
+                Approved allocations and expenses will appear here.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(summary)}">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th th:text="#{ui.category}">Category</th>
+                            <th th:text="#{ui.currency}">Currency</th>
+                            <th th:text="#{ui.planned}">Planned</th>
+                            <th th:text="#{ui.approved.expenses}">Approved expenses</th>
+                            <th th:text="#{ui.actually.paid}">Actually paid</th>
+                            <th th:text="#{plan.utilization}"></th>
+                            <th th:text="#{ui.available.to.commit}">Available to commit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${summary}">
+                            <td th:text="${r.category}"></td>
+                            <td th:text="${r.currency}"></td>
+                            <td th:text="${r.planned}"></td>
+                            <td th:text="${r.committed}"></td>
+                            <td th:text="${r.paid}"></td>
+                            <td th:text="${r.utilization==null ? '—' : r.utilization+'%'}"></td>
+                            <td th:text="${r.available}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <details class="panel mt-3" th:if="${editable and role!='FINANCE'}">
+            <summary th:text="#{plan.controls}"></summary>
+            <form th:if="${role=='OWNER'}" method="post" th:action="@{/events/{e}/planning/policy(e=${event.id})}">
+                <label><input type="checkbox" name="block" value="true" th:checked="${event.block_over_budget}"> <span
+                        th:text="#{plan.block}"></span></label> <button class="btn btn-outline-primary"
+                    th:text="#{plan.save}"></button></form>
+            <form method="post" th:action="@{/events/{e}/planning/category(e=${event.id})}"><label class="field"><span
+                        th:text="#{plan.custom.category}"></span><input class="form-control" name="name" maxlength="80"
+                        required></label><button class="btn btn-outline-primary" th:text="#{plan.save}"></button></form>
+        </details>
+        <div class="two-col">
+            <section class="panel mt-3" th:if="${editable}">
+                <h2 th:text="#{ui.submit.budget.allocation}">Submit budget allocation</h2>
+                <form method="post" th:action="@{/events/{id}/planning/budgets(id=${event.id})}">
+                    <div class="form-grid"><label class="field"><span th:text="#{ui.category}">Category</span><select
+                                class="form-select" name="category">
+                                <option th:each="c : ${categories}" th:text="${c}"></option>
+                            </select></label><label class="field"><span th:text="#{ui.amount}">Amount</span><input
+                                class="form-control" type="number" name="amount" step="any" min="0.01"
+                                required></label><label class="field"><span
+                                th:text="#{ui.currency}">Currency</span><select class="form-select" name="currency">
+                                <option value="USD">USD</option>
+                                <option value="KHR">KHR</option>
+                            </select></label><label class="field"><span th:text="#{ui.reason.for.this.version}">Reason
+                                for this version</span><input class="form-control" type="text" name="reason"
+                                required></label><label class="field"><span th:text="#{dash.from.date}"></span><input
+                                type="date" class="form-control" name="effectiveFrom"></label><label class="field"><span
+                                th:text="#{dash.through.date}"></span><input type="date" class="form-control"
+                                name="effectiveUntil"></label></div><button class="btn btn-primary mt-3"
+                        th:text="#{ui.submit.budget.allocation}">Submit budget allocation</button>
+                </form>
+            </section>
+            <section class="panel mt-3" th:if="${editable}">
+                <h2 th:text="#{ui.submit.expense}">Submit expense</h2>
+                <form method="post" th:action="@{/events/{id}/planning/expenses(id=${event.id})}">
+                    <div class="form-grid"><label class="field"><span th:text="#{ui.category}">Category</span><select
+                                class="form-select" name="category">
+                                <option th:each="c : ${categories}" th:text="${c}"></option>
+                            </select></label><label class="field"><span
+                                th:text="#{ui.description}">Description</span><input class="form-control" type="text"
+                                name="description" required></label><label class="field"><span
+                                th:text="#{ui.vendor}">Vendor</span><select class="form-select" name="vendor">
+                                <option value="" th:text="#{ui.no.vendor}">No vendor</option>
+                                <option th:each="v : ${vendors}" th:text="${v.name}" th:value="${v.id}"></option>
+                            </select></label><label class="field"><span th:text="#{ui.amount}">Amount</span><input
+                                class="form-control" type="number" name="amount" step="any" min="0.01"
+                                required></label><label class="field"><span
+                                th:text="#{ui.currency}">Currency</span><select class="form-select" name="currency">
+                                <option value="USD">USD</option>
+                                <option value="KHR">KHR</option>
+                            </select></label><label class="field"><span th:text="#{ui.due.date}">Due date</span><input
+                                class="form-control" type="date" name="due"></label><label class="field"><span
+                                th:text="#{ui.invoice.reference}">Invoice reference</span><input class="form-control"
+                                type="text" name="invoice"></label><label class="field"><span
+                                th:text="#{plan.expense.date}"></span><input class="form-control" type="date"
+                                name="date"></label></div><button class="btn btn-primary mt-3" name="intent"
+                        value="PENDING" th:text="#{ui.submit.expense}">Submit expense</button> <button
+                        class="btn btn-outline-secondary mt-3" name="intent" value="DRAFT"
+                        th:text="#{ui.save.draft}">Save draft</button>
+                </form>
+            </section>
+        </div>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.budget.revisions}">Budget revisions</h2>
+            <p th:if="${#lists.isEmpty(budgets)}" th:text="#{ui.no.budget.revisions}">No budget revisions.</p>
+            <article th:each="b : ${budgets}"><strong th:text="${b.category+' · '+b.currency+' '+b.amount}"></strong>
+                <span class="status" th:text="${@uiText.code(b.status,#locale)}"></span>
+                <p th:text="${b.reason}"></p>
+                <p th:if="${b.effective_from!=null or b.effective_until!=null}"><span
+                        th:text="${b.effective_from}"></span> – <span th:text="${b.effective_until}"></span></p>
+                <form
+                    th:if="${editable and b.status=='PENDING' and b.requested_by!=actor and !hiddenReviewActions.contains('budget-'+b.id)}"
+                    method="post" th:action="@{/events/{id}/planning/review(id=${event.id})}">
+                    <input type="hidden" name="type" value="budget"><input type="hidden" name="id" th:value="${b.id}">
+                    <button class="btn btn-outline-primary" name="approve" value="true"
+                        th:text="#{ui.approve}">Approve</button> <button class="btn btn-outline-danger" name="approve"
+                        value="false" th:text="#{ui.reject}">Reject</button>
+                </form>
+            </article>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.expenses.and.payments}">Expenses and payments</h2>
+            <p th:if="${#lists.isEmpty(expenses)}" th:text="#{ui.no.submitted.expenses}">No submitted expenses.</p>
+            <article class="mt-3" th:each="e : ${expenses}">
+                <h3 th:text="${e.description}"></h3><a
+                    th:href="@{/events/{e}/files/EXPENSE/{target}(e=${event.id},target=${e.id})}"
+                    th:text="#{ui.invoice.images}">Invoice images</a>
+                <p><span th:text="${e.category+' · '+e.currency+' '+e.amount}"></span> · <span
+                        th:text="${e.vendor_name}"></span> <span class="status"
+                        th:text="${@uiText.code(e.display_status,#locale)}"></span></p>
+                <form th:if="${editable and e.requested_by==actor and (e.status=='DRAFT' or e.status=='PENDING')}"
+                    method="post" th:action="@{/events/{id}/planning/expenses/state(id=${event.id})}"><input
+                        type="hidden" name="expense" th:value="${e.id}">
+                    <button th:if="${e.status=='DRAFT'}" name="next" value="PENDING" class="btn btn-outline-primary"
+                        th:text="#{ui.submit.for.review}">Submit for review</button><button
+                        class="btn btn-outline-secondary" name="next" value="CANCELLED"
+                        th:text="#{ui.cancel.expense}">Cancel expense</button>
+                </form>
+                <p
+                    th:text="${#messages.msg('ui.paid') + ' '+e.paid+' ' + #messages.msg('ui.outstanding') + ' '+(e.amount-e.paid)}">
+                </p>
+                <p th:if="${e.decision_note}" th:text="${e.decision_note}"></p>
+                <form
+                    th:if="${editable and e.status=='PENDING' and e.requested_by!=actor and !hiddenReviewActions.contains('expense-'+e.id)}"
+                    method="post" th:action="@{/events/{id}/planning/review(id=${event.id})}">
+                    <input type="hidden" name="type" value="expense"><input type="hidden" name="id" th:value="${e.id}">
+                    <label class="field"><span th:text="#{ui.exception.or.decision.note}">Exception or decision
+                            note</span><input class="form-control" type="text" name="note"></label><button
+                        class="btn btn-outline-primary" name="approve" value="true"
+                        th:text="#{ui.approve}">Approve</button> <button class="btn btn-outline-danger" name="approve"
+                        value="false" th:text="#{ui.reject}">Reject</button>
+                </form>
+                <details th:if="${editable and role!='MANAGER' and e.status=='APPROVED' and e.paid lt e.amount}">
+                    <summary th:text="#{ui.record.actual.payment}">Record actual payment</summary>
+                    <form method="post" th:action="@{/events/{id}/planning/payments(id=${event.id})}"><input
+                            type="hidden" name="expense" th:value="${e.id}">
+                        <div class="form-grid"><label class="field"><span th:text="#{ui.amount.actually.paid}">Amount
+                                    actually paid</span><input class="form-control" type="number" name="amount"
+                                    step="any" min="0.01" required></label><label class="field"><span
+                                    th:text="#{ui.method}">Method</span><select class="form-select" name="method">
+                                    <option value="CASH" th:text="#{code.cash}">CASH</option>
+                                    <option value="BANK" th:text="#{code.bank}">BANK</option>
+                                    <option value="QR">QR</option>
+                                </select></label><label class="field"><span
+                                    th:text="#{ui.verified.payment.reference}">Verified payment reference</span><input
+                                    class="form-control" type="text" name="reference" required></label></div>
+                        <button class="btn btn-primary mt-3" th:text="#{ui.confirm.payment.from.separate.funds}">Confirm
+                            payment from separate funds</button>
+                    </form>
+                </details>
+                <details th:if="${editable and role!='MANAGER' and e.paid>0}">
+                    <summary th:text="#{ui.record.an.actual.vendor.return}">Record an actual vendor return</summary>
+                    <form method="post" th:action="@{/events/{id}/planning/returns(id=${event.id})}"><input
+                            type="hidden" name="expense" th:value="${e.id}">
+                        <div class="form-grid"><label class="field"><span th:text="#{ui.amount.returned}">Amount
+                                    returned</span><input required class="form-control" type="number" step="any"
+                                    min="0.01" name="amount"></label><label class="field"><span
+                                    th:text="#{ui.return.reference}">Return reference</span><input required
+                                    class="form-control" name="reference"></label><label class="field"><span
+                                    th:text="#{ui.reason}">Reason</span><input required class="form-control"
+                                    name="reason"></label></div><button class="btn btn-outline-primary"
+                            th:text="#{ui.record.verified.return}">Record verified return</button>
+                    </form>
+                </details>
+            </article>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.vendors}">Vendors</h2>
+            <p th:if="${#lists.isEmpty(vendors)}" th:text="#{ui.no.event.vendors}">No event vendors.</p>
+            <p th:each="v : ${vendors}"><strong th:text="${v.name}"></strong> · <span th:text="${v.category}"></span>
+                <span th:text="${v.contact}"></span> <span th:text="${v.address}"></span> <span
+                    th:text="${v.notes}"></span></p>
+            <form th:if="${editable and role!='FINANCE' and !reusableVendors.isEmpty()}" method="post"
+                th:action="@{/events/{e}/planning/vendors/reuse(e=${event.id})}"><label class="field"><span
+                        th:text="#{plan.reuse.vendor}"></span><select name="vendor" class="form-select">
+                        <option th:each="v : ${reusableVendors}" th:value="${v.id}"
+                            th:text="${v.name+' · '+v.event_name}"></option>
+                    </select></label><button class="btn btn-outline-primary" th:text="#{plan.reuse.vendor}"></button>
+            </form>
+        </section>
+        <section class="panel mt-3" th:if="${editable and role!='FINANCE'}">
+            <h2 th:text="#{ui.add.vendor}">Add vendor</h2>
+            <form method="post" th:action="@{/events/{id}/planning/vendors(id=${event.id})}">
+                <div class="form-grid"><label class="field"><span th:text="#{ui.business.name}">Business
+                            name</span><input class="form-control" type="text" name="name" required></label><label
+                        class="field"><span th:text="#{ui.category}">Category</span><select class="form-select"
+                            name="category">
+                            <option th:each="c : ${categories}" th:text="${c}"></option>
+                        </select></label><label class="field"><span th:text="#{ui.contact}">Contact</span><input
+                            class="form-control" type="text" name="contact"></label><label class="field"><span
+                            th:text="#{ui.address}">Address</span><input class="form-control" type="text"
+                            name="address"></label><label class="field"><span
+                            th:text="#{plan.vendor.notes}"></span><input class="form-control" name="notes"
+                            maxlength="400"></label></div><button class="btn btn-primary mt-3"
+                    th:text="#{ui.add.vendor}">Add vendor</button>
+            </form>
+        </section>
+        <section class="panel mt-3">
+            <h2 th:text="#{ui.quotations.and.deliveries}">Quotations and deliveries</h2>
+            <p th:if="${#lists.isEmpty(quotes)}" th:text="#{ui.no.quotations.recorded}">No quotations recorded.</p>
+            <article th:each="r : ${quotes}">
+                <h3 th:text="${r.name+' · '+r.currency+' '+r.amount}"></h3>
+                <p th:text="${r.scope}"></p><a
+                    th:href="@{/events/{e}/files/QUOTE/{target}(e=${event.id},target=${r.id})}"
+                    th:text="#{ui.quotation.and.contract.images}">Quotation and contract images</a>
+                <p th:text="${#messages.msg('ui.valid.through') + ' '+r.valid_until}"></p>
+                <p th:text="${r.terms}"></p>
+                <p th:if="${r.selected_by!=null}" th:text="${#messages.msg('ui.selected') + ' '+r.selection_reason}">
+                </p>
+                <p th:text="${r.contract_ref}"></p>
+                <details th:if="${r.selected_by!=null}">
+                    <summary th:text="#{plan.contract}"></summary>
+                    <p th:if="${r.signed_date!=null}"><span th:text="${r.signed_date}"></span> · <span
+                            th:text="#{plan.deposit}"></span> <span th:text="${r.currency+' '+r.deposit}"></span></p>
+                    <form th:if="${editable and role!='FINANCE'}" method="post"
+                        th:action="@{/events/{e}/planning/quotes/{q}/contract(e=${event.id},q=${r.id})}"><label
+                            class="field"><span th:text="#{plan.signed}"></span><input type="date" class="form-control"
+                                name="signed" th:value="${r.signed_date}" required></label><label class="field"><span
+                                th:text="#{plan.deposit}"></span><input name="deposit" class="form-control"
+                                type="number" step="any" min="0" th:value="${r.deposit}" required></label><button
+                            class="btn btn-outline-primary" th:text="#{plan.save}"></button></form>
+                    <div th:each="d : ${deliverables[r.id]}"><strong th:text="${d.description}"></strong> · <span
+                            th:text="${d.due_date}"></span> <span th:text="${d.evidence}"></span>
+                        <form th:if="${editable and role!='FINANCE' and d.accepted_at==null}" method="post"
+                            th:action="@{/events/{e}/planning/quotes/{q}/deliverables(e=${event.id},q=${r.id})}"><input
+                                type="hidden" name="id" th:value="${d.id}"><label class="field"><span
+                                    th:text="#{ui.delivery.evidence}"></span><input class="form-control" name="evidence"
+                                    required></label><button class="btn btn-outline-primary"
+                                th:text="#{ui.accept.delivery}"></button></form>
+                    </div>
+                    <form th:if="${editable and role!='FINANCE'}" method="post"
+                        th:action="@{/events/{e}/planning/quotes/{q}/deliverables(e=${event.id},q=${r.id})}"><label
+                            class="field"><span th:text="#{plan.deliverable}"></span><input class="form-control"
+                                name="description" maxlength="240" required></label><label class="field"><span
+                                th:text="#{ui.due.date}"></span><input class="form-control" type="date" name="due"
+                                required></label><button class="btn btn-outline-primary"
+                            th:text="#{plan.save}"></button></form>
+                </details>
+                <p th:if="${r.accepted_by!=null}"
+                    th:text="${#messages.msg('ui.delivery.accepted') + ' '+r.delivery_note}"></p>
+                <form method="post" th:if="${editable and role!='FINANCE' and r.selected_by==null}"
+                    th:action="@{/events/{id}/planning/quotes/select(id=${event.id})}">
+                    <input type="hidden" name="quote" th:value="${r.id}"><label class="field"><span
+                            th:text="#{ui.reason.for.selecting}">Reason for selecting</span><input class="form-control"
+                            type="text" name="reason" required></label><label class="field"><span
+                            th:text="#{ui.contract.reference}">Contract reference</span><input class="form-control"
+                            type="text" name="contract"></label><button class="btn btn-outline-primary"
+                        th:text="#{ui.select.quotation}">Select quotation</button>
+                </form>
+                <form th:if="${editable and r.signed_date!=null}" method="post"
+                    th:action="@{/events/{e}/planning/quotes/{q}/expense(e=${event.id},q=${r.id})}"><label
+                        class="field"><span th:text="#{ui.due.date}"></span><input type="date" class="form-control"
+                            name="due"></label><button class="btn btn-outline-primary"
+                        th:text="#{contract.expense}"></button></form>
+                <form method="post"
+                    th:if="${editable and role!='FINANCE' and r.selected_by!=null and r.accepted_by==null}"
+                    th:action="@{/events/{id}/planning/quotes/accept(id=${event.id})}"><input type="hidden" name="quote"
+                        th:value="${r.id}">
+                    <label class="field"><span th:text="#{ui.delivery.evidence}">Delivery evidence</span><input
+                            class="form-control" type="text" name="evidence" required></label><button
+                        class="btn btn-outline-primary" th:text="#{ui.accept.delivery}">Accept delivery</button>
+                </form>
+            </article>
+            <form th:if="${editable and role!='FINANCE' and !#lists.isEmpty(vendors)}" method="post"
+                th:action="@{/events/{id}/planning/quotes(id=${event.id})}">
+                <h3 th:text="#{ui.add.quotation}">Add quotation</h3>
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{ui.vendor}">Vendor</span><select class="form-select"
+                            name="vendor">
+                            <option th:each="v : ${vendors}" th:text="${v.name}" th:value="${v.id}"></option>
+                        </select></label>
+                    <label class="field"><span th:text="#{ui.scope.of.work}">Scope of work</span><input
+                            class="form-control" type="text" name="scope" required></label><label class="field"><span
+                            th:text="#{ui.quoted.amount}">Quoted amount</span><input class="form-control" type="number"
+                            name="amount" step="any" required></label><label class="field"><span
+                            th:text="#{ui.currency}">Currency</span><select class="form-select" name="currency">
+                            <option value="USD">USD</option>
+                            <option value="KHR">KHR</option>
+                        </select></label><label class="field"><span th:text="#{ui.valid.through}">Valid
+                            through</span><input class="form-control" type="date" name="validUntil"
+                            required></label><label class="field"><span th:text="#{ui.terms}">Terms</span><input
+                            class="form-control" type="text" name="terms"></label>
+                </div><button class="btn btn-primary mt-3" th:text="#{ui.add.quotation}">Add quotation</button>
+            </form>
+        </section>
+    </div>
+    <section class="panel mt-3">
+        <h2 th:text="#{ui.gifts.less.actual.expenses}">Gifts less actual expenses</h2>
+        <p th:if="${#lists.isEmpty(net)}" th:text="#{ui.no.confirmed.amounts}">No confirmed amounts.</p>
+        <p th:each="r : ${net}"
+            th:text="#{format.gifts.net.expenses.paid.difference(${#strings.toString(r.currency)},${#strings.toString(r.gifts)},${#strings.toString(r.paid)},${#strings.toString(r.net)})}">
+        </p>
+        <details>
+            <summary th:text="#{ui.expense.transactions}">Expense transactions</summary>
+            <p th:each="r : ${postings}"
+                th:text="#{format.expense(${#strings.toString(r.expense_id)},${#strings.toString(@uiText.code(r.kind,#locale))},${#strings.toString(r.amount)},${#strings.toString(r.reference)})}">
+            </p>
+        </details>
+        <form method="get" class="form-grid" th:action="@{/events/{id}/planning/export(id=${event.id})}"><label
+                class="field"><span th:text="#{ui.expense.status}">Expense status</span><select name="status"
+                    class="form-select">
+                    <option
+                        th:each="s : ${ {'ALL','DRAFT','PENDING','APPROVED','PARTIALLY_PAID','PAID','REJECTED','CANCELLED'} }"
+                        th:text="${@uiText.code(s,#locale)}" th:value="${s}"></option>
+                </select></label><label class="field"><span th:text="#{ui.category}">Category</span><select
+                    name="category" class="form-select">
+                    <option value="ALL" th:text="#{code.all}">ALL</option>
+                    <option th:each="c : ${categories}" th:text="${c}"></option>
+                </select></label><label class="field"><span th:text="#{ui.vendor}"></span><select class="form-select"
+                    name="vendor">
+                    <option value="" th:text="#{code.all}"></option>
+                    <option th:each="v : ${vendors}" th:value="${v.id}" th:text="${v.name}"></option>
+                </select></label><label class="field"><span th:text="#{dash.from.date}"></span><input
+                    class="form-control" type="date" name="start"></label><label class="field"><span
+                    th:text="#{dash.through.date}"></span><input class="form-control" type="date"
+                    name="end"></label><button class="btn btn-primary"
+                th:formaction="@{/events/{e}/planning/expenses(e=${event.id})}" th:text="#{ui.filter}"></button><button
+                class="btn btn-outline-primary" th:text="#{ui.download.expenses.xlsx}">Download expenses XLSX</button>
+        </form>
+    </section>
+</main>
+
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+  <div th:fragment="opening">
+    <label class="field"><span th:text="#{shift.source}"></span><input class="form-control" name="openingSource"
+        maxlength="160"></label>
+    <label class="field"><span th:text="#{shift.supplied}"></span><select class="form-select" name="suppliedBy">
+        <option value="" th:text="#{shift.unspecified}"></option>
+        <option th:each="p : ${custodians}" th:value="${p.id}" th:text="${p.display_name}"></option>
+      </select></label>
+    <p th:text="#{shift.opening.help}"></p>
+  </div>
+  <fieldset th:fragment="closing">
+    <legend th:text="#{shift.closing}"></legend>
+    <label class="field"><span th:text="#{shift.holder}"></span><select name="holder" class="form-select" required>
+        <option th:each="p : ${custodians}" th:selected="${actorId==p.id}" th:value="${p.id}"
+          th:text="${actorId==p.id ? #messages.msg('shift.retain',p.display_name) : p.display_name}"></option>
+      </select></label>
+    <label class="field"><span th:text="#{shift.location}"></span><input name="destination" class="form-control"
+        maxlength="160"></label>
+    <p th:text="#{shift.closing.help}"></p>
+  </fieldset>
+  <section id="closing-custody" class="panel mt-3" th:fragment="receipts" th:if="${!closingCash.isEmpty()}">
+    <h2 th:text="#{shift.closing}"></h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th th:text="#{ui.shift}"></th>
+            <th th:text="#{ui.cashier}"></th>
+            <th>USD</th>
+            <th>KHR</th>
+            <th th:text="#{ui.custodian}"></th>
+            <th th:text="#{ui.status}"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${closingCash}">
+            <td th:text="${c.shift_id}"></td>
+            <td th:text="${c.counter_name}"></td>
+            <td th:text="${c.actual_usd}"></td>
+            <td th:text="${c.actual_khr}"></td>
+            <td><span th:text="${c.holder_name}"></span><small class="d-block" th:text="${c.destination}"></small></td>
+            <td><span
+                th:text="${c.counted_by==c.holder_id?#messages.msg('shift.retained'):(c.received_at==null?#messages.msg('shift.awaiting'):#messages.msg('ui.receipt.acknowledged'))}"></span>
+              <time th:if="${c.received_at!=null}" th:text="${c.received_at}"></time>
+              <form
+                th:if="${c.holder_id==actorId and c.counted_by!=actorId and c.received_at==null and (event.status=='ACTIVE' or event.status=='RECONCILING')}"
+                method="post"
+                th:action="@{/events/{event}/cash/counts/{count}/receive(event=${event.id},count=${c.count_id})}">
+                <label class="d-block"><input type="checkbox" name="received" value="true" required> <span
+                    th:text="#{shift.received}"></span></label>
+                <button class="btn btn-outline-primary" th:text="#{ui.acknowledge.physical.receipt}"></button>
+              </form>
+              <small class="d-block" th:if="${c.withdrawn_at!=null}" th:text="${c.withdrawal_reason}"></small>
+              <details
+                th:if="${actorId==c.counted_by and c.counted_by!=c.holder_id and c.received_at==null and (event.status=='ACTIVE' or event.status=='RECONCILING')}">
+                <summary th:text="#{shift.withdraw}"></summary>
+                <form method="post"
+                  th:action="@{/events/{event}/cash/counts/{count}/retain(event=${event.id},count=${c.count_id})}">
+                  <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason"
+                      maxlength="240" required></label>
+                  <label class="d-block"><input type="checkbox" name="retained" value="true" required> <span
+                      th:text="#{shift.still.hold}"></span></label>
+                  <button class="btn btn-outline-secondary" th:text="#{shift.withdraw}"></button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</body>
+
+</html>

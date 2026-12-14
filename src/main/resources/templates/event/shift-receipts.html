@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{shift.original.receipts}, ~{::main})}">
+<main>
+  <div th:replace="~{fragments/event-nav :: nav}"></div>
+  <section class="panel">
+    <a th:href="@{/events/{e}/cash(e=${event.id})}" th:text="#{ui.cash.control}"></a>
+    <h1 th:text="#{shift.original.receipts}"></h1>
+    <p><strong th:text="${shift.station}"></strong> · <span th:text="${shift.cashier}"></span>
+      · <span th:text="${shift.opened}"></span></p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th th:text="#{ui.name}"></th>
+            <th th:text="#{ui.date}"></th>
+            <th>USD</th>
+            <th>KHR</th>
+            <th th:text="#{ui.pending.payments}"></th>
+            <th th:text="#{shift.pending.requests}"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${receipts}">
+            <td><a th:href="@{/events/{e}/gifts/{g}/receipts/1(e=${event.id},g=${r.gift_id})}"
+                th:text="${r.gift_id}"></a></td>
+            <td th:text="${r.giver}"></td>
+            <td th:text="${r.recorded}"></td>
+            <td th:text="${r.usd}"></td>
+            <td th:text="${r.khr}"></td>
+            <td th:text="|${r.pending_usd} USD · ${r.pending_khr} KHR|"></td>
+            <td th:text="${r.pending}"></td>
+          </tr>
+          <tr th:if="${receipts.empty}">
+            <td colspan="7" th:text="#{ui.no.records.yet}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <nav class="d-flex gap-3">
+      <a th:if="${page > 1}"
+        th:href="@{/events/{e}/cash/shifts/{s}/receipts(e=${event.id},s=${shift.id},page=${page - 1})}"
+        th:text="#{ui.previous}"></a>
+      <a th:if="${hasNext}"
+        th:href="@{/events/{e}/cash/shifts/{s}/receipts(e=${event.id},s=${shift.id},page=${page + 1})}"
+        th:text="#{ui.next}"></a>
+    </nav>
+  </section>
+</main>
+
+</html>

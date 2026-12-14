@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.published.pages}, ~{::main})}">
+<main>
+    <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
+    <h1 th:text="#{ui.public.content}">Public content</h1>
+    <section class="panel">
+        <form method="post" th:action="@{/admin/content}">
+            <div class="form-grid"><label class="field"><span th:text="#{ui.page}">Page</span><select name="page"
+                        class="form-select">
+                        <option th:each="c : ${ { 'about','help','notice','terms','privacy-policy' } }"
+                            th:text="${@uiText.code(c,#locale)}" th:value="${c}"></option>
+                    </select></label><label class="field"><span th:text="#{ui.language}">Language</span><select
+                        name="locale" class="form-select">
+                        <option value="en">English</option>
+                        <option value="km">ខ្មែរ</option>
+                    </select></label></div>
+            <label class="field"><span th:text="#{ui.title}">Title</span><input name="title" class="form-control"
+                    maxlength="180" required></label><label class="field"><span th:text="#{ui.page.text}">Page
+                    text</span><textarea name="body" class="form-control" rows="5" maxlength="20000"
+                    required></textarea></label><button class="btn btn-primary" th:text="#{ui.save.draft}">Save
+                draft</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2 th:text="#{ui.versions}">Versions</h2>
+        <p th:if="${docs.isEmpty()}" th:text="#{ui.no.saved.versions}">No saved versions.</p>
+        <details th:each="d : ${docs}">
+            <summary
+                th:text="#{format.v(${#strings.toString(d.title)},${#strings.toString(d.page)},${#strings.toString(d.locale)},${#strings.toString(d.id)})}">
+            </summary>
+            <p class="plain-copy" th:text="${d.body}"></p><small th:if="${d.published_at != null}"
+                th:text="#{format.published(${#strings.toString(d.published_at)})}"></small>
+            <form
+                th:if="${d.published_at == null and (currentUser.role == 'SUPER_ADMIN' or d.page == 'help' or d.page == 'about')}"
+                method="post" th:action="@{/admin/content/{id}/publish(id=${d.id})}"><button
+                    class="btn btn-outline-primary" th:text="#{ui.approve.and.publish}">Approve and publish</button>
+            </form>
+        </details>
+    </section>
+</main>
+
+</html>

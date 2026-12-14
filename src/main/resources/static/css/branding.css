@@ -1,0 +1,16 @@
+.platform-logo { width: 43px; height: 43px; object-fit: contain; }
+body[data-palette="rose"] { --rose: #95193e; --rose-dark: #68122d; }
+body[data-palette="forest"] { --rose: #195846; --rose-dark: #103e30; }
+body[data-palette="indigo"] { --rose: #403b8f; --rose-dark: #272564; }
+body[data-palette="charcoal"] { --rose: #343b47; --rose-dark: #202631; }
+body[data-palette]:not([data-palette="original"]) .btn-primary {
+  --bs-btn-bg: var(--rose); --bs-btn-border-color: var(--rose);
+  --bs-btn-hover-bg: var(--rose-dark); --bs-btn-hover-border-color: var(--rose-dark);
+  color: white;
+}
+.receipt[data-stationery="ruled"], .invitation-page[data-stationery="ruled"] main {
+  border-block: 3px double currentColor; padding-block: 1.5rem;
+}
+.receipt[data-stationery="compact"], .invitation-page[data-stationery="compact"] main {
+  line-height: 1.35; max-inline-size: 48rem; padding: 1rem;
+}

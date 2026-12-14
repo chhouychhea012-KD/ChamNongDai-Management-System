@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/auth-layout :: auth-shell(#{ui.authenticator}, ~{::main})}">
+<main class="auth-content">
+    <header class="auth-heading">
+        <p class="auth-eyebrow" th:text="#{auth.account.security}">Account security</p>
+        <h1 th:text="#{ui.two.factor.authentication}">Two-factor authentication</h1>
+        <p th:text="#{auth.protect.account}">Protect your account with an authenticator.</p>
+    </header>
+        <p th:unless="${available}"
+            th:text="#{ui.contact.the.platform.administrator.to.enable.authenticator.enrollment}">Contact the platform
+            administrator to enable authenticator enrollment.</p>
+        <form class="auth-form" method="post" th:if="${available and !enrolled and seed == null}" th:action="@{/account/mfa/begin}"><label
+                class="field"><span th:text="#{ui.current.password}">Current password</span><input class="form-control"
+                    type="password" autocomplete="current-password" name="password" required></label><button
+                class="btn btn-primary auth-submit" th:text="#{ui.set.up.an.authenticator}">Set up an authenticator</button></form>
+        <form class="auth-form" method="post" th:if="${seed != null and !enrolled}" th:action="@{/account/mfa/enroll}">
+            <p th:text="#{ui.enter.this.setup.key.in.your.authenticator.app.choose.a}">Enter this setup key in your
+                authenticator app. Choose a time-based, six-digit code.</p><code th:text="${seed}"></code><label
+                class="field"><span th:text="#{ui.authenticator.code}">Authenticator code</span><input
+                    class="form-control" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6"
+                    required></label><button class="btn btn-primary auth-submit" th:text="#{ui.confirm.enrollment}">Confirm
+                enrollment</button>
+        </form>
+        <th:block th:if="${codes != null}">
+            <h2 th:text="#{ui.save.your.recovery.codes}">Save your recovery codes</h2>
+            <p th:text="#{ui.each.code.works.once.this.page.displays.them.once}">Each code works once. This page
+                displays them once.</p>
+            <ul>
+                <li th:each="c : ${codes}"><code th:text="${c}"></code></li>
+            </ul><a th:href="@{/dashboard}" th:text="#{ui.continue}">Continue</a>
+        </th:block>
+        <form class="auth-form" method="post" th:if="${enrolled and codes == null}" th:action="@{/account/mfa/challenge}"><label
+                class="field"><span th:text="#{ui.authenticator.or.recovery.code}">Authenticator or recovery
+                    code</span><input name="code" autocomplete="one-time-code" class="form-control"
+                    required></label><button class="btn btn-primary auth-submit" th:text="#{ui.verify.code}">Verify code</button>
+        </form>
+</main>
+
+</html>

@@ -1,0 +1,6 @@
+Java syntax parse passed: 16 files (not dependency compilation)
+Standalone Java money/rate smoke checks passed (8 assertions)
+JavaScript syntax passed
+Maven POM XML parsed
+HTML structural scan: 29 templates; 24 POST forms use th:action; referenced fragments exist
+No Maven/Spring/PostgreSQL/browser execution performed.

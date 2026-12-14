@@ -1,0 +1,10 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{retention.title}, ~{::main})}">
+<main><a th:href="@{/admin/settings}" th:text="#{ui.settings}"></a><h1 th:text="#{retention.title}"></h1>
+<section class="panel"><p th:unless="${enabled}" th:text="#{retention.disabled}"></p>
+<div th:if="${enabled}"><p th:text="#{retention.policy(${policy},${days})}"></p>
+<p th:text="#{retention.effects}"></p><p th:if="${candidates.empty}" th:text="#{ui.no.records.yet}"></p>
+<form class="mb-3" method="post" th:each="candidate : ${candidates}" th:action="@{/admin/settings/retention/{id}(id=${candidate.id})}">
+<p th:text="#{retention.closed(${candidate.id},${candidate.closed_at})}"></p>
+<label><input type="checkbox" name="confirmed" value="true" required> <span th:text="#{retention.confirm}"></span></label>
+<button class="btn btn-outline-danger" th:text="#{retention.redact}"></button></form>
+</div></section></main></html>

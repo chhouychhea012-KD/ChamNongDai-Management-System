@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+
+<head>
+    <title th:text="#{ui.private.receipt.chamnongdai}">Private receipt · ChamNongDai</title>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+    <main class="page-wrap">
+        <form th:if="${receipt==null}" method="post" th:action="@{/language}"><input type="hidden" name="page"
+                value="/shared-receipt"><input type="hidden" name="locale"
+                th:value="${#locale.language == 'km' ? 'en' : 'km'}"><button
+                th:text="${#locale.language == 'km' ? 'English' : 'ខ្មែរ'}"></button></form>
+        <section class="panel" th:if="${receipt==null}">
+            <h1 th:text="#{ui.open.your.private.receipt}">Open your private receipt</h1>
+            <form method="post" th:action="@{/shared-receipt}"><label class="field"><span
+                        th:text="#{ui.receipt.access.code}">Receipt access code</span><input name="code"
+                        class="form-control" autocomplete="off" maxlength="43" required></label><button
+                    class="btn btn-primary" th:text="#{ui.view.receipt}">View receipt</button></form>
+        </section>
+        <article class="panel receipt" th:if="${receipt!=null}">
+            <h1 th:text="#{ui.gift.acknowledgment.f7fa98}">Gift acknowledgment · បង្កាន់ដៃចំណងដៃ</h1>
+            <h2 th:text="${receipt.event_name}"></h2>
+            <p th:if="${receipt.hosts_at_receipt!=null}" th:text="${receipt.hosts_at_receipt}"></p>
+            <p th:text="${receipt.giver}"></p>
+            <p
+                th:text="#{format.version(${#strings.toString(receipt.version)},${#strings.toString(receipt.recorded_at)})}">
+            </p><strong th:if="${receipt.superseded}" th:text="#{ui.superseded.copy}">Superseded copy</strong>
+            <p
+                th:text="#{format.confirmed.usd.khr(${#strings.toString(receipt.usd)},${#strings.toString(receipt.khr)})}">
+            </p>
+            <p th:if="${receipt.pending_usd>0 or receipt.pending_khr>0}"
+                th:text="#{format.pending.verification.usd.khr(${#strings.toString(receipt.pending_usd)},${#strings.toString(receipt.pending_khr)})}">
+            </p>
+            <p th:text="${receipt.items}"></p>
+            <p th:text="#{ui.thank.you}">សូមអរគុណ · Thank you.</p>
+        </article>
+    </main>
+</body>
+
+</html>

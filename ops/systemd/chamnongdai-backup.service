@@ -1,0 +1,14 @@
+[Unit]
+Description=Encrypted ChamNongDai PostgreSQL backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=chamnongdai-backup
+EnvironmentFile=/etc/chamnongdai/backup.env
+ExecStart=/bin/bash /opt/chamnongdai/ops/backup-postgres.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{ui.guest.profile}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
+    <h1 th:text="#{ui.guest.profile}">Guest profile</h1>
+
+    <section class="panel">
+        <h2 th:text="${guest.name}"></h2>
+        <p
+            th:text="#{format.g.invited.attended(${#strings.toString(guest.id)},${#strings.toString(@uiText.code(guest.side,#locale))},${#strings.toString(guest.invited)},${#strings.toString(guest.attended)})}">
+        </p>
+        <p th:if="${guest.attended > guest.invited}" th:text="#{ui.recorded.attendance.exceeds.the.invited.headcount}">
+            Recorded attendance exceeds the invited headcount.</p>
+        <p th:if="${guest.group_name}" th:text="${guest.group_name}"></p>
+        <form th:if="${privateProfile}" method="post"
+            th:action="@{/events/{e}/guests/{g}/details(e=${event.id},g=${guest.id})}">
+            <fieldset th:disabled="${!editable or guest.archived}">
+                <div class="form-grid">
+                    <label class="field"><span th:text="#{ui.alternate.khmer.or.english.name}">Alternate Khmer or
+                            English name</span><input name="alternateName" class="form-control" maxlength="160"
+                            th:value="${guest.alternate_name}"></label><label class="field"><span
+                            th:text="#{ui.company}">Company</span><input name="company" class="form-control"
+                            maxlength="120" th:value="${guest.company}"></label>
+                    <label class="field"><span th:text="#{ui.address}">Address</span><input name="address"
+                            class="form-control" maxlength="240" th:value="${guest.address}"></label><label
+                        class="field"><span th:text="#{ui.relationship}">Relationship</span><select name="relationship"
+                            class="form-select">
+                            <option value="" th:text="#{ui.unspecified}">Unspecified</option>
+                            <option th:each="r:${relationships}" th:value="${r.id}" th:text="${#locale.language=='km' and r.name_km!=null ? r.name_km : r.label}"
+                                th:selected="${r.id==guest.relationship_id}"></option>
+                        </select></label>
+                </div><label class="field"><span th:text="#{ui.private.guest.note}">Private guest note</span><textarea
+                        name="note" class="form-control" maxlength="500"
+                        th:text="${guest.guest_note}"></textarea></label><button class="btn btn-primary mt-2"
+                    th:if="${editable and !guest.archived}" th:text="#{ui.save.details}">Save details</button>
+            </fieldset>
+        </form>
+    </section>
+    <section th:if="${privateProfile}" class="panel mt-3">
+        <h2 th:text="#{ui.attendance.history}">Attendance history</h2>
+        <p th:if="${#lists.isEmpty(attendance)}" th:text="#{ui.no.recorded.headcount.changes}">No recorded headcount
+            changes.</p>
+        <ul>
+            <li th:each="h:${attendance}"><span
+                    th:text="|${h.created_at} · ${h.display_name} · ${h.before_count} → ${h.after_count}|"></span> <span
+                    th:text="${h.reason}"></span></li>
+        </ul>
+    </section>
+    <section th:if="${privateProfile}" class="panel mt-3">
+        <h2 th:text="#{ui.rsvp.history}">RSVP history</h2>
+        <p th:if="${#lists.isEmpty(responses)}" th:text="#{ui.no.responses.received}">No responses received.</p>
+        <ul>
+            <li th:each="r:${responses}"
+                th:text="#{format.people(${#strings.toString(r.created_at)},${#strings.toString(@uiText.code(r.response,#locale))},${#strings.toString(r.party_count)})}">
+            </li>
+        </ul>
+    </section>
+
+    <section class="panel mt-3" th:if="${readGifts}">
+        <h2 th:text="#{ui.recorded.gifts}">Recorded gifts</h2>
+        <p th:if="${#lists.isEmpty(gifts)}" th:text="#{ui.no.matching.gifts}">No matching gifts.</p>
+        <ul>
+            <li th:each="g:${gifts}"><a th:href="@{/events/{e}/gifts/{g}(e=${event.id},g=${g.id})}"
+                    th:text="#{format.gift.a7efd2(${#strings.toString(g.id)},${#strings.toString(g.created_at)})}"></a>
+            </li>
+        </ul>
+    </section>
+</main>
+
+</html>

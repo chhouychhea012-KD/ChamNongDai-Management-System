@@ -1,0 +1,15 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: shell(#{cash.transfer.receipt}, ~{::main})}">
+<main>
+    <a class="no-print" th:href="@{/events/{e}/cash(e=${eid})}" th:text="#{ui.cash}"></a>
+    <h1 th:text="#{cash.transfer.receipt}"></h1>
+    <dl class="panel">
+        <th:block th:each="c : ${columns}" th:if="${record[c]!=null}">
+            <dt th:text="${#messages.msg('cash.field.'+c)}"></dt>
+            <dd th:text="${c=='status'?@uiText.code(record[c],#locale):record[c]}"></dd>
+        </th:block>
+    </dl>
+</main>
+
+</html>

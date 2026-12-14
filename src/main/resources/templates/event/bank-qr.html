@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{bank.qr}, ~{::main})}">
+<main>
+    <a th:href="@{/events/{e}/bank(e=${eid})}" th:text="#{digital.legacy}"></a>
+    <h1 th:text="#{bank.qr}"></h1>
+    <p th:text="#{bank.qr.instructions}"></p>
+    <p th:if="${!enabled}" th:text="#{bank.qr.unavailable}"></p>
+    <form th:if="${role=='OWNER' and enabled}" method="post" th:action="@{/events/{e}/bank/qr(e=${eid})}"
+        enctype="multipart/form-data" class="panel form-grid">
+        <label class="field"><span th:text="#{digital.legacy}"></span><select class="form-select" name="account"
+                required>
+                <option th:each="a : ${accounts}" th:value="${a.id}"
+                    th:text="|${a.bank_name} · ${a.account_suffix} · ${a.currency}|"></option>
+            </select></label>
+        <label class="field"><span th:text="#{bank.qr}"></span><input class="form-control" type="file" name="file"
+                accept="image/png,image/jpeg" required></label><button class="btn btn-primary"
+            th:text="#{ui.save}"></button>
+    </form>
+    <article class="panel" th:each="r : ${rows}">
+        <h2 th:text="|${r.bank_name} · ${r.account_suffix} · ${r.currency}|"></h2>
+        <img th:if="${enabled}" style="max-width:100%;height:auto" width="240"
+            th:src="@{/events/{e}/bank/qr/{id}/image(e=${eid},id=${r.id})}" th:alt="#{bank.qr}">
+        <p th:if="${r.approved!=null}"
+            th:text="|${@uiText.code(r.approved ? 'APPROVED' : 'REJECTED',#locale)} · ${r.reason}|"></p>
+        <form th:if="${enabled and r.approved==null and role!='OWNER' and r.uploaded_by!=actorId}" method="post"
+            class="form-grid" th:action="@{/events/{e}/bank/qr/{id}/review(e=${eid},id=${r.id})}">
+            <label class="field"><span th:text="#{bank.qr.scan}"></span><input class="form-control" name="identifier"
+                    maxlength="80" autocomplete="off"></label>
+            <label class="field"><span th:text="#{ui.reason}"></span><input class="form-control" name="reason" required
+                    maxlength="300"></label>
+            <button class="btn btn-primary" name="approve" value="true" th:text="#{ui.approve}"></button><button
+                class="btn btn-outline-danger" name="approve" value="false" th:text="#{ui.reject}"></button>
+        </form>
+        <form th:if="${enabled and role=='OWNER' and r.approved==true and !r.published}" method="post"
+            th:action="@{/events/{e}/bank/qr/{id}/publish(e=${eid},id=${r.id})}"><label><input name="consent"
+                    type="checkbox" value="true" required> <span th:text="#{bank.qr.consent}"></span></label>
+            <button class="btn btn-primary" th:text="#{bank.qr.publish}"></button>
+        </form>
+        <form th:if="${role=='OWNER' and r.published}" method="post"
+            th:action="@{/events/{e}/bank/qr/withdraw(e=${eid})}"><button class="btn btn-outline-danger"
+                th:text="#{bank.qr.withdraw}"></button></form>
+    </article>
+</main>
+
+</html>

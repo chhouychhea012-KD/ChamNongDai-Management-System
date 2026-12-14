@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: shell(#{ui.platform.settings}, ~{::main})}">
+<main>
+<p><a th:href="@{/admin/settings/preferences}" th:text="#{settings.title}"></a> · <a th:href="@{/admin/master-data}" th:text="#{settings.master}"></a></p>
+  <a class="breadcrumb-link" th:href="@{/admin}" th:text="#{ui.administration}">Administration</a>
+  <h1 th:text="#{ui.platform.settings}">Platform settings</h1>
+  <section class="panel">
+    <form th:each="k : ${ { 'brand','support','locale' } }" method="post" th:action="@{/admin/settings}"
+      class="inline-form"><input type="hidden" name="key" th:value="${k}"><label class="field"><span
+          th:text="${k == 'brand' ? #messages.msg('ui.application.name') : (k == 'support' ? #messages.msg('ui.published.support.email') : #messages.msg('ui.default.language'))}"></span><select
+          th:if="${k == 'locale'}" class="form-select" name="value">
+          <option value="en" th:selected="${siteSettings.locale == 'en'}">English</option>
+          <option value="km" th:selected="${siteSettings.locale == 'km'}">ខ្មែរ</option>
+        </select><input th:unless="${k == 'locale'}" class="form-control" name="value"
+          th:type="${k == 'support' ? 'email' : 'text'}" th:value="${siteSettings[k]}" maxlength="250"></label><button
+        class="btn btn-outline-primary" th:text="#{ui.save}">Save</button></form>
+  </section>
+  <section class="panel">
+    <h2 th:text="#{branding.appearance}"></h2>
+    <form th:each="k : ${ {'palette','stationery'} }" method="post" th:action="@{/admin/settings}" class="inline-form">
+      <input type="hidden" name="key" th:value="${k}">
+      <label class="field"><span th:text="${#messages.msg('branding.'+k)}"></span>
+        <select class="form-select" name="value">
+          <option
+            th:each="v : ${k == 'palette' ? {'original','rose','forest','indigo','charcoal'} : {'classic','ruled','compact'}}"
+            th:value="${v}" th:selected="${siteSettings[k] == v}" th:text="${#messages.msg('branding.'+v)}"></option>
+        </select>
+      </label>
+      <button class="btn btn-outline-primary" th:text="#{ui.save}"></button>
+    </form>
+    <form method="post" enctype="multipart/form-data" th:action="@{/admin/settings/logo}" class="inline-form">
+      <label class="field"><span th:text="#{branding.logo}"></span><input class="form-control" type="file" name="file"
+          accept="image/png,image/jpeg" required></label>
+      <button class="btn btn-outline-primary" th:text="#{ui.save}"></button>
+    </form>
+    <form th:if="${!#strings.isEmpty(siteSettings.logo)}" method="post" th:action="@{/admin/settings/logo/reset}"
+      class="inline-form">
+      <label><input type="checkbox" name="confirmed" value="true" required> <span
+          th:text="#{branding.reset.logo}"></span></label>
+      <button class="btn btn-outline-secondary" th:text="#{ui.restore.default}"></button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 th:text="#{ui.restore.default}"></h2>
+    <form method="post" th:action="@{/admin/settings}" class="inline-form"><input type="hidden" name="reset"
+        value="true">
+      <label class="field"><span th:text="#{ui.platform.settings}"></span><select class="form-select" name="key">
+          <option th:each="k : ${ {'brand','support','locale','palette','stationery'} }" th:value="${k}"
+            th:text="${#messages.msg('branding.'+k)}"></option>
+        </select></label>
+      <label><input type="checkbox" name="confirmed" value="true" required> <span
+          th:text="#{ui.confirm.changes}"></span></label>
+      <button class="btn btn-outline-secondary" th:text="#{ui.restore.default}"></button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2 th:text="#{ui.settings.history}">Settings history</h2>
+    <p th:if="${history.isEmpty()}" th:text="#{ui.no.changes.recorded}">No changes recorded.</p>
+    <p th:each="h : ${history}"
+      th:text="|${h.created_at} · ${h.display_name} · ${h.setting_key} · ${h.previous_value ?: #messages.msg('ui.default')} → ${h.setting_value ?: #messages.msg('ui.default')}|">
+    </p>
+  </section>
+  <section class="panel mt-3">
+    <h2 th:text="#{maintenance.window}"></h2>
+    <form method="post" th:action="@{/admin/settings/maintenance}">
+      <div class="form-grid">
+        <label class="field"><span th:text="#{maintenance.start}"></span><input type="datetime-local"
+            class="form-control" name="start" required></label>
+        <label class="field"><span th:text="#{maintenance.end}"></span><input type="datetime-local" class="form-control"
+            name="end" required></label>
+        <label class="field"><span th:text="#{maintenance.en}"></span><textarea class="form-control" name="en"
+            maxlength="500" required></textarea></label>
+        <label class="field"><span th:text="#{maintenance.km}"></span><textarea class="form-control" name="km"
+            maxlength="500" required></textarea></label>
+      </div>
+      <label class="d-block"><input type="checkbox" name="pause" value="true"> <span
+          th:text="#{maintenance.pause}"></span></label>
+      <label class="d-block"><input type="checkbox" name="confirmed" value="true" required> <span
+          th:text="#{maintenance.confirm}"></span></label>
+      <button class="btn btn-outline-primary" th:text="#{maintenance.schedule}"></button>
+    </form>
+    <article class="mt-3" th:each="w : ${windows}"><strong th:text="${w.starts_at+' – '+w.ends_at}"></strong>
+      <p th:text="${#locale.language=='km'?w.notice_km:w.notice_en}"></p>
+      <p th:if="${w.cancelled_at!=null}" th:text="#{ui.cancellation.recorded}"></p>
+      <form th:if="${w.cancellable}" method="post" th:action="@{/admin/settings/maintenance/{id}/cancel(id=${w.id})}">
+        <label class="field"><input type="checkbox" name="confirmed" value="true" required> <span
+            th:text="#{ui.confirm.cancellation}"></span></label>
+        <button class="btn btn-outline-secondary" th:text="#{ui.cancel}"></button>
+      </form>
+    </article>
+  </section>
+<p><a th:href="@{/admin/settings/retention}" th:text="#{retention.title}"></a></p>
+</main>
+
+</html>
