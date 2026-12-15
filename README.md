@@ -12,7 +12,7 @@ The [UI redesign plan](docs/UI-REDESIGN.md) maps the DropX design to ChamNongDai
 Start with the [full product implementation status](docs/IMPLEMENTATION-STATUS.md) for the 48 modules and [feature register](docs/FEATURE-TRACEABILITY.md) for the 335 numbered requirements. The [217-feature acceptance report](docs/ACCEPTANCE-FOLLOWUP.md) identifies open software work, and the [provider and venue checklist](docs/acceptance/PROVIDER-AND-VENUE.md) lists the responsible parties and evidence needed on site. The [release verification](docs/RELEASE-VERIFICATION.md) distinguishes the original 34 acceptance cases from the expanded PostgreSQL, browser and financial tests. [Deployment instructions](docs/DEPLOYMENT.md) cover first startup, upgrades, role grants and backup.
 
 ## 1. Prerequisites
-- JDK 21 or newer with a Java 21 compilation target.
+- JDK 25 or newer with a Java 25 compilation target.
 - Maven 3.9+ installed and available on PATH, internet access for Maven dependencies.
 - PostgreSQL 17 or 18. The Compose file pins PostgreSQL 17. The release acceptance run used PostgreSQL 18.4.
 - Bootstrap 5.3.3 is bundled. Install Chromium on the application host for native PDF generation.
