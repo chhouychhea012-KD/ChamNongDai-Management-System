@@ -59,7 +59,7 @@ def view_index(write=False):
                     target,fragment = match.groups()
                     if fragment not in fragments.get(target,set()): errors.append(f"{name}: missing fragment {target}::{fragment}")
                     included[target].add(name)
-                elif not (name=="fragments/layout" and expression=="${content}"):
+                elif not (name in ("fragments/layout", "fragments/auth-layout") and expression=="${content}"):
                     errors.append(f"{name}: unresolved fragment {expression}")
                 stats[name]["includes"] += 1
             if el.name=="form":

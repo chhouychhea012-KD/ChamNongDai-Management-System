@@ -1,21 +1,23 @@
 <nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sidebar admin-sidebar"
   th:aria-label="#{ui.platform.administration}">
-  <a class="admin-home" th:href="@{/admin}" th:text="#{ui.platform.administration}">Platform administration</a>
-  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/roles}" th:text="#{roles.catalog}"></a>
-  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/ceremony-types}"
-    th:text="#{ui.ceremony.types}">Ceremony types</a>
-  <a th:href="@{/admin/directory}" th:text="#{ui.workspace.directory}">Workspace directory</a>
-  <a th:href="@{/admin/support}" th:text="#{ui.support.inbox}">Support inbox</a>
-  <a th:href="@{/admin/content}" th:text="#{ui.public.content}">Public content</a>
-  <a th:href="@{/admin/health}" th:text="#{ui.service.health}">Service health</a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/settings}"
-    th:text="#{ui.platform.settings}">Platform settings</a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/plans}" th:text="#{ui.plan.catalog}">Plan
-    catalog</a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/billing}" th:text="#{ui.billing.desk}">Billing
-    desk</a>
-  <a th:if="${readAudit}" th:href="@{/admin/audit}" th:text="#{ui.platform.audit}">Platform audit</a>
-  <a th:if="${exportAudit and !readAudit}" th:href="@{/admin/audit/export/csv}" th:text="#{admin.audit.csv}"></a>
+  <div class="navigation-group"><div class="eyebrow" th:text="#{design.nav.people}">People and support</div>
+  <a th:href="@{/dashboard}"><span class="nav-symbol" aria-hidden="true">&#8962;</span><span th:text="#{nav.workspace}">Workspace</span></a>
+  <a class="admin-home" th:href="@{/admin}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{ui.platform.administration}">Platform administration</span></a>
+  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/roles}"><span class="nav-symbol" aria-hidden="true">&#9675;</span><span th:text="#{roles.catalog}"></span></a>
+  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/ceremony-types}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><span th:text="#{ui.ceremony.types}">Ceremony types</span></a>
+  <a th:href="@{/admin/directory}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><span th:text="#{ui.workspace.directory}">Workspace directory</span></a>
+  <a th:href="@{/admin/support}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><span th:text="#{ui.support.inbox}">Support inbox</span></a>
+  </div><div class="navigation-group"><div class="eyebrow" th:text="#{design.nav.platform}">Platform operations</div>
+  <a th:href="@{/admin/content}"><span class="nav-symbol" aria-hidden="true">&#9998;</span><span th:text="#{ui.public.content}">Public content</span></a>
+  <a th:href="@{/admin/master-data}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{settings.master}"></span></a>
+  <a th:href="@{/admin/health}"><span class="nav-symbol" aria-hidden="true">&#10003;</span><span th:text="#{ui.service.health}">Service health</span></a>
+  <a th:href="@{/admin/notification-deliveries}"><span class="nav-symbol" aria-hidden="true">&#9993;</span><span th:text="#{ui.notification.deliveries}">Notification deliveries</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/settings}"><span class="nav-symbol" aria-hidden="true">&#9881;</span><span th:text="#{ui.platform.settings}">Platform settings</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/plans}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><span th:text="#{ui.plan.catalog}">Plan catalog</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/billing}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><span th:text="#{ui.billing.desk}">Billing desk</span></a>
+  <a th:if="${readAudit}" th:href="@{/admin/audit}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><span th:text="#{ui.platform.audit}">Platform audit</span></a>
+  <a th:if="${exportAudit and !readAudit}" th:href="@{/admin/audit/export/csv}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><span th:text="#{admin.audit.csv}"></span></a>
+  </div>
   <div class="sidebar-bottom"><span class="avatar" th:text="${#strings.substring(currentUser.display_name,0,1)}"></span>
     <div><strong th:text="${currentUser.display_name}"></strong><small
         th:text="${@uiText.code(currentUser.role,#locale)}"></small></div>

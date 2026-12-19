@@ -2,6 +2,9 @@ target/
 .idea/
 *.iml
 .env
+.env.*
+!.env.example
 /config/application-default.properties
 *.log
 backups/
+.data/

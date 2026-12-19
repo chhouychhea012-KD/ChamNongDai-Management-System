@@ -1,25 +1,29 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.plans}, ~{::main})}">
-<main>
-    <h1 th:text="#{nav.pricing}"></h1>
-    <section th:if="${plans.isEmpty()}" class="panel">
-        <p th:text="#{plans.empty}"></p><a th:href="@{/contact}" th:text="#{nav.contact}"></a>
+<main class="public-plans">
+    <header class="section-heading page-intro">
+        <span class="eyebrow" th:text="#{pricing.eyebrow}">Plans</span>
+        <h1 th:text="#{nav.pricing}">Plans</h1>
+        <p th:text="#{pricing.intro}">Choose the plan that fits your ceremony.</p>
+    </header>
+    <section th:if="${plans.isEmpty()}" class="panel empty-state">
+        <p th:text="#{plans.empty}"></p>
+        <a class="btn btn-outline-primary" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
     </section>
-    <div class="feature-grid">
-        <article class="panel" th:each="plan : ${plans}">
-            <h2 th:text="${plan.code}"></h2><strong
-                th:text="|${plan.currency} ${plan.price} / ${plan.period}|"></strong>
-            <p th:text="${plan.details}"></p>
-            <dl>
-                <dt th:text="#{ui.events}">Events</dt>
-                <dd th:text="${plan.event_limit}"></dd>
-                <dt th:text="#{ui.guests}">Guests</dt>
-                <dd th:text="${plan.guest_limit}"></dd>
-                <dt th:text="#{ui.staff}">Staff</dt>
-                <dd th:text="${plan.staff_limit}"></dd>
-                <dt th:text="#{ui.exports}">Exports</dt>
-                <dd th:text="${plan.export_limit}"></dd>
+    <div class="feature-grid plan-grid" th:unless="${plans.isEmpty()}">
+        <article class="panel plan-card" th:each="plan : ${plans}">
+            <h2 th:text="#{__${'pricing.plan.'+plan.code}__}"></h2>
+            <p class="plan-price"><strong th:text="|${plan.currency} ${#numbers.formatDecimal(plan.price,1,'COMMA',2,'POINT')}|"></strong>
+                <small th:text="#{__${'pricing.period.'+plan.period}__}"></small></p>
+            <p class="plan-details" th:text="${plan.details}"></p>
+            <dl class="plan-limits">
+                <div><dt th:text="#{ui.events}">Events</dt><dd th:text="${plan.event_limit}"></dd></div>
+                <div><dt th:text="#{ui.guests}">Guests</dt><dd th:text="${plan.guest_limit}"></dd></div>
+                <div><dt th:text="#{ui.staff}">Staff</dt><dd th:text="${plan.staff_limit}"></dd></div>
+                <div><dt th:text="#{ui.exports}">Exports</dt><dd th:text="${plan.export_limit}"></dd></div>
             </dl>
+            <a class="btn btn-outline-primary" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{ui.get.started}">Get started</a>
+            <a class="btn btn-outline-primary" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
         </article>
     </div>
 </main>

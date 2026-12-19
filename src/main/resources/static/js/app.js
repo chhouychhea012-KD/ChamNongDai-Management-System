@@ -1,4 +1,52 @@
-document.querySelectorAll('.sidebar a,.event-tabs a').forEach(a => { if (a.pathname === location.pathname) a.classList.add('active') });
+document.querySelectorAll('.sidebar a,.event-tabs a,.top-links > a').forEach(a => {
+    if (a.pathname === location.pathname) {
+        a.classList.add('active');
+        a.setAttribute('aria-current', 'page');
+        // Reveal a nested current destination without requiring JavaScript to navigate.
+        const group = a.closest('.event-menu');
+        if (group) group.querySelector('summary').classList.add('active');
+    }
+});
+const navigationToggle = document.querySelector('[data-navigation-toggle]');
+if (navigationToggle) {
+    const smallScreen = window.matchMedia('(max-width: 850px)');
+    const syncNavigation = () => {
+        document.body.classList.remove('navigation-open');
+        navigationToggle.setAttribute('aria-expanded', String(!smallScreen.matches));
+    };
+    document.body.classList.add('navigation-ready');
+    navigationToggle.hidden = false;
+    syncNavigation();
+    smallScreen.addEventListener('change', syncNavigation);
+    navigationToggle.addEventListener('click', () => {
+        const open = document.body.classList.toggle('navigation-open');
+        navigationToggle.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.body.classList.contains('navigation-open')) {
+            syncNavigation();
+            navigationToggle.focus();
+        }
+    });
+}
+document.querySelectorAll('.event-menu').forEach(menu => {
+    menu.addEventListener('toggle', () => {
+        if (menu.open) document.querySelectorAll('.event-menu').forEach(other => {
+            if (other !== menu) other.open = false;
+        });
+    });
+    menu.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+});
+document.querySelectorAll('.table-responsive').forEach(region => {
+    if (!region.hasAttribute('tabindex')) region.tabIndex = 0;
+    if (!region.hasAttribute('role')) region.setAttribute('role', 'region');
+    if (!region.hasAttribute('aria-label') && !region.hasAttribute('aria-labelledby')) {
+        const heading = region.closest('.panel')?.querySelector('h2,h3');
+        region.setAttribute('aria-label', heading?.textContent.trim() || document.title);
+    }
+});
 document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
 const estimate = document.querySelector('#estimate');
 if (estimate) {

@@ -4,15 +4,15 @@
     <header class="auth-heading">
         <p class="auth-eyebrow" th:text="#{auth.secure.workspace}">Secure workspace</p>
         <h1 th:text="#{auth.sign.in.account}">Sign in to your account</h1>
-        <p th:text="#{auth.sign.in.description}">Enter your email or registered phone number to access your ceremony workspace.</p>
+        <p th:text="#{design.login.description}">Sign in with your registered email to continue to your ceremony workspace.</p>
     </header>
         <p class="alert alert-danger" th:if="${param.error != null}" th:text="#{auth.invalid}"></p>
         <form method="post" th:action="@{/login}" class="auth-form">
             <div class="auth-field">
-                <div class="auth-field-label"><label for="login-username" th:text="#{auth.email.phone}">Email or Phone Number</label><span class="required-mark">*</span></div>
+                <div class="auth-field-label"><label for="login-username" th:text="#{field.email}">Email</label><span class="required-mark" aria-hidden="true">*</span></div>
                 <div class="auth-input-wrap">
                     <svg class="auth-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-1.2a4.8 4.8 0 0 1 4.8-4.8h4.4a4.8 4.8 0 0 1 4.8 4.8V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path></svg>
-                    <input id="login-username" class="form-control" type="text" name="username" autocomplete="username" required>
+                    <input id="login-username" class="form-control" type="email" name="username" autocomplete="username" maxlength="254" required>
                 </div>
             </div>
             <div class="auth-field">
@@ -23,7 +23,6 @@
                     <button class="auth-password-toggle" type="button" data-password-toggle="login-password" th:aria-label="#{auth.show.password}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path><circle cx="12" cy="12" r="2.2"></circle></svg></button>
                 </div>
             </div>
-            <label class="auth-remember"><input type="checkbox"><span class="auth-checkmark" aria-hidden="true"></span><span th:text="#{auth.remember.device}">Remember this device for 7 days</span></label>
             <button class="btn btn-primary auth-submit" th:text="#{nav.login}"></button>
         </form>
         <div class="auth-signup"><span th:text="#{auth.new.to.brand}">New to ChamNongDai?</span> <a th:href="@{/register}" th:text="#{nav.register}"></a></div>
