@@ -14,20 +14,24 @@
     <link rel="stylesheet" th:href="@{/css/branding.css}">
     <link rel="stylesheet" th:href="@{/css/presentation.css}">
     <link rel="stylesheet" th:href="@{/css/ceremony-ui.css}">
+    <link rel="stylesheet" th:if="${publicLanding == true}" th:href="@{/css/wedding-home.css}">
+    <link rel="stylesheet" th:if="${superAdminOverview == true}" th:href="@{/css/super-admin.css}">
 </head>
 
 <body
     th:attr="data-large-text=${currentUser?.large_text},data-high-contrast=${currentUser?.high_contrast},data-reduced-motion=${currentUser?.reduced_motion},data-palette=${siteSettings?.palette ?: 'original'}"
     th:data-saving="#{ui.saving}">
     <a class="visually-hidden-focusable px-3 py-2" href="#page-content" th:text="#{nav.skip}">Skip to content</a>
-    <header th:replace="~{fragments/header :: header}"></header>
+    <th:block th:if="${superAdminOverview == true}"><header th:replace="~{fragments/super-admin :: topbar}"></header></th:block>
+    <th:block th:unless="${superAdminOverview == true}"><header th:replace="~{fragments/header :: header}"></header></th:block>
     <aside role="status" class="alert alert-info mb-0" th:if="${maintenanceNotice!=null}"><strong
             th:text="#{maintenance.window}"></strong> <span
             th:text="${#locale.language=='km'?maintenanceNotice.notice_km:maintenanceNotice.notice_en}"></span> · <span
             th:text="#{maintenance.until(${#strings.toString(maintenanceNotice.ends_at)})}"></span></aside>
     <div class="app-shell" th:classappend="${currentUser != null} ? ' signed-in' : ''">
         <aside id="workspace-navigation" th:if="${currentUser != null}">
-            <nav th:if="${adminArea == true}" th:insert="~{fragments/admin-sidebar :: sidebar}" th:remove="tag"></nav>
+            <nav th:if="${superAdminOverview == true}" th:insert="~{fragments/super-admin :: sidebar}" th:remove="tag"></nav>
+            <nav th:if="${adminArea == true and superAdminOverview != true}" th:insert="~{fragments/admin-sidebar :: sidebar}" th:remove="tag"></nav>
             <nav th:unless="${adminArea == true}" th:insert="~{fragments/sidebar :: sidebar}" th:remove="tag"></nav>
         </aside>
         <div class="workspace" id="page-content" tabindex="-1">
@@ -39,6 +43,8 @@
     </div>
     <footer th:replace="~{fragments/footer :: footer}"></footer>
     <script th:src="@{/js/app.js}" defer></script>
+    <script th:if="${publicLanding == true}" th:src="@{/js/wedding-home.js}" defer></script>
+    <script th:if="${superAdminOverview == true}" th:src="@{/js/super-admin.js}" defer></script>
 </body>
 
 </html>

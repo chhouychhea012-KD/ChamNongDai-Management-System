@@ -29,6 +29,7 @@ public class PublicController {
     }
     private static String lang(Locale locale) { return locale.getLanguage().equals("km")?"km":"en"; }
     @GetMapping("/") public String home(Model model,Locale locale) {
+        model.addAttribute("publicLanding", true);
         model.addAttribute("notice",platform.published("notice",lang(locale)));
         return "public/home";
     }

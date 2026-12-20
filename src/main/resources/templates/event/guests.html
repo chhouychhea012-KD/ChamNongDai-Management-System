@@ -56,6 +56,9 @@
         <input class="form-control" name="q" th:value="${q}" aria-label="Search guests" placeholder="Name or guest code"
           th:placeholder="#{ui.name.or.guest.code}" th:aria-label="#{ui.search.guests}">
       </label>
+      <details class="guest-filters" th:open="${(filter.side != null and !#strings.isEmpty(filter.side)) or filter.group != null}">
+        <summary th:text="#{guest.filters}">Filters</summary>
+        <div class="guest-filter-grid">
       <label class="field">
         <span th:text="#{ui.side}">Side</span>
         <select class="form-select" name="side">
@@ -86,84 +89,73 @@
             th:selected="${filter.sort==s}" th:value="${s}"></option>
         </select>
       </label>
+        </div>
+      </details>
       <button class="btn btn-outline-primary" th:text="#{ui.search}">Search</button>
     </form>
-    <div class="table-responsive">
-      <table class="table align-middle guest-table">
-        <thead>
-          <tr>
-            <th th:text="#{ui.name}">Name</th>
-            <th th:text="#{ui.side.group}">Side / group</th>
-            <th th:text="#{ui.invited}">Invited</th>
-            <th th:text="#{ui.attended}">Attended</th>
-            <th th:text="#{ui.actions}">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="g : ${guests}">
-            <td>
-              <input th:if="${canManage}" form="bulk-group" type="checkbox" name="selected" th:value="${g.id}"
-                th:aria-label="#{format.select(${#strings.toString(g.name)})}">
-              <a th:href="@{/events/{e}/guests/{g}(e=${event.id},g=${g.id})}" class="guest-name"
-                th:text="${g.name}"></a>
-              <small class="d-block" th:text="#{format.g(${#strings.toString(g.id)},'')}"></small>
-              <span class="status" th:if="${g.archived}" th:text="#{ui.archived}"></span>
-              <small class="d-block text-muted" th:text="${g.phone}"></small>
-            </td>
-            <td>
-              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.side.group}"></small>
-              <span th:text="${@uiText.code(g.side,#locale)}"></span>
-              <small class="d-block" th:text="${g.group_name}"></small>
-            </td>
-            <td>
-              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.invited}"></small>
-              <span th:text="${g.invited}"></span>
-              <small class="status" th:text="${@uiText.code(g.invitation_status,#locale)}"></small>
-            </td>
-            <td>
-              <small class="mobile-field-label" aria-hidden="true" th:text="#{ui.attended}"></small>
-              <span th:text="${g.attended}"></span>
-              <small class="d-block" th:if="${g.attended > g.invited}" th:text="#{ui.above.invited.headcount}">Above
-                invited headcount</small>
-            </td>
-            <td>
-              <div class="d-flex flex-wrap gap-2">
-                <a th:if="${!g.archived and canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
-                  class="btn btn-sm btn-outline-secondary"
-                  th:href="@{/events/{id}/guests#guest-editor(id=${event.id},edit=${g.id})}"
-                  th:text="#{ui.edit}">Edit</a>
-                <form method="post" data-confirm="Change this guest’s archive status?"
-                  th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
-                  th:action="@{/events/{event}/guests/{id}/archive(event=${event.id},id=${g.id})}"
-                  th:data-confirm="#{ui.change.this.guest.s.archive.status}">
-                  <button class="btn btn-sm btn-outline-danger"
-                    th:text="${g.archived ? #messages.msg('ui.reactivate') : #messages.msg('ui.archive')}"></button>
-                  <input type="hidden" name="archive" th:value="${!g.archived}">
-                </form>
-                <a th:if="${!g.archived and canRecord and event.status == 'ACTIVE'}"
-                  class="btn btn-sm btn-outline-primary" th:href="@{/events/{id}/record(id=${event.id},guest=${g.id})}"
-                  th:text="#{ui.gift}">Gift</a>
-                <form th:if="${!g.archived and canGuests and event.status == 'ACTIVE'}" method="post"
-                  th:action="@{/events/{id}/guests/check-in(id=${event.id})}" class="inline-form">
-                  <input type="hidden" name="guest" th:value="${g.id}">
-                  <input type="hidden" name="key" th:value="${g.attendance_key}">
-                  <input type="hidden" name="version" th:value="${g.attendance_version}">
-                  <label th:if="${g.attended>0}" class="field">
-                    <span th:text="#{ui.reason.if.changing.count}">Reason if changing count</span>
-                    <input class="form-control" name="reason" maxlength="240">
-                  </label>
-                  <input type="number" class="form-control form-control-sm small-input" name="actual"
-                    th:aria-label="#{ui.attended}" min="0" max="10000"
-                    th:value="${g.attended == 0 ? g.invited : g.attended}" required>
-                  <button class="btn btn-sm btn-outline-primary" th:text="#{ui.check.in}">Check in</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <ul class="guest-list" th:unless="${guests.isEmpty()}">
+      <li class="guest-card" th:each="g : ${guests}" th:classappend="${g.archived} ? 'is-archived'">
+        <div class="guest-main">
+          <input th:if="${canManage}" form="bulk-group" type="checkbox" name="selected" th:value="${g.id}"
+            th:aria-label="#{format.select(${#strings.toString(g.name)})}">
+          <span class="guest-avatar" aria-hidden="true" th:text="${#strings.isEmpty(g.name) ? '?' : #strings.toUpperCase(#strings.substring(g.name,0,1))}"></span>
+          <div class="guest-id">
+            <a th:href="@{/events/{e}/guests/{g}(e=${event.id},g=${g.id})}" class="guest-name" th:text="${g.name}"></a>
+            <small class="d-block" th:text="#{format.g(${#strings.toString(g.id)},'')}"></small>
+            <small class="d-block text-muted" th:if="${g.phone != null}" th:text="${g.phone}"></small>
+          </div>
+          <span class="status" th:if="${g.archived}" th:text="#{ui.archived}"></span>
+        </div>
+        <div class="guest-meta">
+          <span class="status" th:text="${@uiText.code(g.side,#locale)}"></span>
+          <small th:if="${g.group_name != null}" th:text="${g.group_name}"></small>
+          <small class="status" th:text="${@uiText.code(g.invitation_status,#locale)}"></small>
+        </div>
+        <div class="guest-attendance">
+          <small class="mobile-field-label" th:text="#{ui.attended}"></small>
+          <strong><span th:text="${g.attended}"></span> / <span th:text="${g.invited}"></span></strong>
+          <progress class="meter" max="100" th:if="${g.invited > 0}" th:value="${g.attended * 100 / g.invited > 100 ? 100 : g.attended * 100 / g.invited}" th:aria-label="#{ui.attended}"></progress>
+          <small class="d-block" th:if="${g.attended > g.invited}" th:text="#{ui.above.invited.headcount}">Above invited headcount</small>
+        </div>
+        <div class="guest-actions">
+          <form th:if="${!g.archived and canGuests and event.status == 'ACTIVE'}" method="post"
+            th:action="@{/events/{id}/guests/check-in(id=${event.id})}" class="guest-checkin">
+            <input type="hidden" name="guest" th:value="${g.id}">
+            <input type="hidden" name="key" th:value="${g.attendance_key}">
+            <input type="hidden" name="version" th:value="${g.attendance_version}">
+            <input type="number" class="form-control form-control-sm small-input" name="actual"
+              th:aria-label="#{ui.attended}" min="0" max="10000"
+              th:value="${g.attended == 0 ? g.invited : g.attended}" required>
+            <button class="btn btn-sm btn-primary" th:text="#{ui.check.in}">Check in</button>
+            <label th:if="${g.attended>0}" class="field guest-reason">
+              <span th:text="#{ui.reason.if.changing.count}">Reason if changing count</span>
+              <input class="form-control form-control-sm" name="reason" maxlength="240">
+            </label>
+          </form>
+          <details class="guest-more" th:if="${(!g.archived and canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')) or (canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')) or (!g.archived and canRecord and event.status == 'ACTIVE')}">
+            <summary th:text="#{guest.more}">More</summary>
+            <div class="guest-more-body">
+              <a th:if="${!g.archived and canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}" class="btn btn-sm btn-outline-secondary"
+                th:href="@{/events/{id}/guests#guest-editor(id=${event.id},edit=${g.id})}" th:text="#{ui.edit}">Edit</a>
+              <a th:if="${!g.archived and canRecord and event.status == 'ACTIVE'}" class="btn btn-sm btn-outline-primary"
+                th:href="@{/events/{id}/record(id=${event.id},guest=${g.id})}" th:text="#{ui.gift}">Gift</a>
+              <form method="post" th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}"
+                th:action="@{/events/{event}/guests/{id}/archive(event=${event.id},id=${g.id})}"
+                th:data-confirm="#{ui.change.this.guest.s.archive.status}">
+                <button class="btn btn-sm btn-outline-danger" th:text="${g.archived ? #messages.msg('ui.reactivate') : #messages.msg('ui.archive')}"></button>
+                <input type="hidden" name="archive" th:value="${!g.archived}">
+              </form>
+            </div>
+          </details>
+        </div>
+      </li>
+    </ul>
+    <div class="empty-state guest-empty" th:if="${guests.isEmpty() and (q == null or #strings.isEmpty(q))}">
+      <span class="memory-empty-icon" aria-hidden="true">&#10084;</span>
+      <h3 th:text="#{guest.empty.add}">Add your first guest</h3>
+      <a class="btn btn-primary" href="#guest-editor" th:if="${canGuests}" th:text="#{ui.register.guest}">Register guest</a>
     </div>
-    <p class="directory-empty" th:if="${guests.isEmpty()}" th:text="#{ui.no.guests.match.your.search}"></p>
+    <p class="directory-empty" th:if="${guests.isEmpty() and q != null and !#strings.isEmpty(q)}" th:text="#{ui.no.guests.match.your.search}"></p>
     <form id="bulk-group" th:if="${canManage}" method="post" class="inline-form"
       th:action="@{/events/{e}/guests/groups/preview(e=${event.id})}">
       <label class="field">

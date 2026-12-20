@@ -1,0 +1,38 @@
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sa-sidebar" th:aria-label="#{super.nav.label}">
+    <a class="sa-brand" th:href="@{/admin(section='overview')}" th:title="#{super.title}"><span class="sa-brand-mark" aria-hidden="true">&#9825;</span><span class="sa-nav-copy"><strong th:text="${siteSettings?.brand ?: 'ChamNongDai'}"></strong><small th:text="#{super.brand.caption}"></small></span></a>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.overview}"></span>
+        <a class="sa-nav-active" aria-current="page" th:href="@{/admin(section='overview')}" th:title="#{super.nav.dashboard}"><svg th:replace="~{fragments/admin-icon :: icon('dashboard')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.dashboard}"></span></a>
+    </div>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.platform}"></span>
+        <a th:href="@{/admin(section='users')}" th:title="#{super.nav.users}"><svg th:replace="~{fragments/admin-icon :: icon('users')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.users}"></span></a>
+        <a th:href="@{/admin/directory}" th:title="#{super.nav.workspaces}"><svg th:replace="~{fragments/admin-icon :: icon('workspace')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.workspaces}"></span></a>
+        <a th:href="@{/admin/directory}" th:title="#{super.nav.events}"><svg th:replace="~{fragments/admin-icon :: icon('calendar')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.events}"></span></a>
+        <a th:href="@{/admin(section='users',role='ADMIN')}" th:title="#{super.nav.administrators}"><svg th:replace="~{fragments/admin-icon :: icon('shield')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.administrators}"></span></a>
+    </div>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.business}"></span>
+        <a th:href="@{/admin/plans}" th:title="#{super.nav.plans}"><svg th:replace="~{fragments/admin-icon :: icon('card')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.plans}"></span></a>
+        <a th:href="@{/admin/billing}" th:title="#{super.nav.billing}"><svg th:replace="~{fragments/admin-icon :: icon('receipt')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.billing}"></span></a>
+    </div>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.support}"></span>
+        <a th:href="@{/admin/support}" th:title="#{super.nav.support}"><svg th:replace="~{fragments/admin-icon :: icon('support')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.support}"></span></a>
+    </div>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.control}"></span>
+        <a th:href="@{/admin/settings}" th:title="#{super.nav.settings}"><svg th:replace="~{fragments/admin-icon :: icon('settings')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.settings}"></span></a>
+        <a th:href="@{/admin/content}" th:title="#{super.nav.content}"><svg th:replace="~{fragments/admin-icon :: icon('book')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.content}"></span></a>
+    </div>
+    <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.monitoring}"></span>
+        <a th:href="@{/admin/audit}" th:title="#{super.nav.audit}"><svg th:replace="~{fragments/admin-icon :: icon('activity')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.audit}"></span></a>
+        <a th:href="@{/admin/health}" th:title="#{super.nav.health}"><svg th:replace="~{fragments/admin-icon :: icon('shield')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.health}"></span></a>
+    </div>
+    <div class="sa-sidebar-foot"><svg th:replace="~{fragments/admin-icon :: icon('shield')}"></svg><span class="sa-nav-copy" th:text="#{super.sidebar.privacy}"></span></div>
+</nav>
+
+<header xmlns:th="http://www.thymeleaf.org" th:fragment="topbar" class="topbar sa-topbar">
+    <div class="sa-top-context"><button type="button" class="sa-icon-button sa-collapse" data-admin-collapse hidden aria-expanded="true" aria-controls="workspace-navigation" th:aria-label="#{super.nav.collapse}" th:title="#{super.nav.collapse}"><svg th:replace="~{fragments/admin-icon :: icon('collapse')}"></svg></button><button type="button" class="navigation-toggle btn btn-outline-secondary" data-navigation-toggle hidden aria-controls="workspace-navigation" aria-expanded="true"><span aria-hidden="true">&#9776;</span><span th:text="#{design.menu}"></span></button><span class="sa-top-title" th:text="#{super.brand.caption}"></span></div>
+    <form class="sa-global-search" method="get" th:action="@{/admin}"><input type="hidden" name="section" value="users"><label class="visually-hidden" for="sa-search" th:text="#{super.search}"></label><svg th:replace="~{fragments/admin-icon :: icon('search')}"></svg><input id="sa-search" name="q" maxlength="254" th:placeholder="#{super.search}"><button type="submit" class="sa-search-submit" th:aria-label="#{ui.search}"><svg th:replace="~{fragments/admin-icon :: icon('arrow')}"></svg></button></form>
+    <nav class="sa-top-tools" th:aria-label="#{super.nav.account}">
+        <form method="post" th:action="@{/language}"><input type="hidden" name="locale" th:value="${#locale.language == 'km' ? 'en' : 'km'}"><input type="hidden" name="page" value="/admin"><button class="sa-language" th:text="#{super.language.switch}"></button></form>
+        <a class="sa-notifications sa-icon-button" th:href="@{/notifications}" th:aria-label="#{super.notifications(${controlUnread})}" th:title="#{super.notifications(${controlUnread})}"><svg th:replace="~{fragments/admin-icon :: icon('bell')}"></svg><span th:if="${controlUnread > 0}" class="sa-notice-count" th:text="${@displayFormat.number(controlUnread,currentUser)}"></span></a>
+        <details class="sa-profile"><summary><span class="sa-avatar" th:text="${#strings.substring(currentUser.display_name,0,1)}"></span><span class="sa-profile-copy"><strong th:text="${currentUser.display_name}"></strong><small th:text="#{code.super.admin}"></small></span></summary><div class="sa-profile-menu"><a th:href="@{/profile}" th:text="#{super.profile}"></a><a th:href="@{/account/security}" th:text="#{super.security}"></a><a th:href="@{/dashboard}" th:text="#{nav.workspace}"></a><form method="post" th:action="@{/logout}"><button th:text="#{nav.logout}"></button></form></div></details>
+    </nav>
+</header>
