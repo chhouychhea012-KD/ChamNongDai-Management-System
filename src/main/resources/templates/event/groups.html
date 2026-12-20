@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.groups.and.relationships}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.groups.and.relationships}">Groups and relationships</h1>
 

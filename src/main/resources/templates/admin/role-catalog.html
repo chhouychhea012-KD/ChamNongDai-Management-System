@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{roles.catalog}, ~{::main})}">
-<main class="ui-pilot">
+<main class="product-page module-admin ui-pilot">
   <h1 th:text="${#messages.msg(permissions ? 'roles.catalog.grants' : 'roles.catalog')}"></h1>
   <nav class="section-links" th:aria-label="#{roles.catalog}">
     <a th:href="@{/admin/roles}" th:text="#{roles.catalog}"></a>

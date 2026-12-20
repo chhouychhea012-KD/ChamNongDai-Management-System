@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{paper.title}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <div class="page-heading">
         <div><a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
             <h1 th:text="#{paper.title}"></h1>

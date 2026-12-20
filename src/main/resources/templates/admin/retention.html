@@ -1,5 +1,5 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{retention.title}, ~{::main})}">
-<main><a th:href="@{/admin/settings}" th:text="#{ui.settings}"></a><h1 th:text="#{retention.title}"></h1>
+<main class="product-page module-admin"><a th:href="@{/admin/settings}" th:text="#{ui.settings}"></a><h1 th:text="#{retention.title}"></h1>
 <section class="panel"><p th:unless="${enabled}" th:text="#{retention.disabled}"></p>
 <div th:if="${enabled}"><p th:text="#{retention.policy(${policy},${days})}"></p>
 <p th:text="#{retention.effects}"></p><p th:if="${candidates.empty}" th:text="#{ui.no.records.yet}"></p>

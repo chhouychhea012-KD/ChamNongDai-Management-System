@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{shift.original.receipts}, ~{::main})}">
-<main>
+<main class="product-page module-event">
   <div th:replace="~{fragments/event-nav :: nav}"></div>
   <section class="panel">
     <a th:href="@{/events/{e}/cash(e=${event.id})}" th:text="#{ui.cash.control}"></a>

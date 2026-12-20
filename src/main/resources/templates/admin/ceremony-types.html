@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.ceremony.types}, ~{::main})}">
-<main>
+<main class="product-page module-admin">
     <a th:href="@{/admin}" th:text="#{ui.administration.bd67f1}">← Administration</a>
     <h1 th:text="#{ui.ceremony.types}">Ceremony types</h1>
     <section class="panel">

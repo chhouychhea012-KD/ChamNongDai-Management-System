@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.ceremony.setup}, ~{::main})}">
-<main>
+<main class="product-page module-event">
 <p th:if="${owner}"><a th:href="@{/events/{id}/settings(id=${event.id})}" th:text="#{settings.title}"></a></p>
     <a th:href="@{/events/{id}/team(id=${event.id})}" th:text="#{ui.team.ddf07f}">← Team</a>
     <h1 th:text="${event.name}"></h1>

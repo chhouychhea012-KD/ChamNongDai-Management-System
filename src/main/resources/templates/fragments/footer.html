@@ -1,8 +1,28 @@
-<footer xmlns:th="http://www.thymeleaf.org" th:fragment="footer" class="footer">
-    <strong th:text="#{ui.chamnongdai}">ChamNongDai · ចំណងដៃ</strong>
-    <nav aria-label="Information" th:aria-label="#{ui.information}"><a
-            th:each="p : ${ { 'about','features','pricing','contact','privacy-policy','terms' } }"
-            th:href="@{/{path}(path=${p})}" th:text="#{__${'nav.'+(p == 'privacy-policy' ? 'privacy' : p)}__}"></a>
-    </nav>
-    <span lang="en">Designed &amp; developed by <a href="https://datadropx.net">DataDropX</a></span>
+<footer xmlns:th="http://www.thymeleaf.org" th:fragment="footer" class="footer site-footer">
+    <div class="sf-main">
+        <div class="sf-brand">
+            <strong class="sf-name" th:text="#{ui.chamnongdai}">ChamNongDai · ចំណងដៃ</strong>
+            <p th:text="#{footer.tagline}">Cambodian wedding gift book, guests and memories in one secure place.</p>
+        </div>
+        <nav class="sf-col" th:aria-label="#{footer.col.product}">
+            <h2 th:text="#{footer.col.product}">Product</h2>
+            <a th:href="@{/features}" th:text="#{nav.features}">Features</a>
+            <a th:href="@{/pricing}" th:text="#{nav.pricing}">Plans</a>
+            <a th:href="@{/help}" th:text="#{nav.help}">Help</a>
+        </nav>
+        <nav class="sf-col" th:aria-label="#{footer.col.company}">
+            <h2 th:text="#{footer.col.company}">Company</h2>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+        </nav>
+        <nav class="sf-col" th:aria-label="#{footer.col.legal}">
+            <h2 th:text="#{footer.col.legal}">Legal</h2>
+            <a th:href="@{/privacy-policy}" th:text="#{nav.privacy}">Privacy</a>
+            <a th:href="@{/terms}" th:text="#{nav.terms}">Terms</a>
+        </nav>
+    </div>
+    <div class="sf-bar">
+        <span th:text="#{footer.rights(${#dates.year(#dates.createNow())})}">© ChamNongDai. All rights reserved.</span>
+        <span lang="en">Designed &amp; developed by <a href="https://datadropx.net">DataDropX</a></span>
+    </div>
 </footer>

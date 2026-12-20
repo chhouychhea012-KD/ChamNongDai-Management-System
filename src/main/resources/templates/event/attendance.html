@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.attendance}, ~{::main})}">
-<main>
+<main class="product-page module-event attendance-workspace">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.attendance}">Attendance</h1>
 
+    <div class="metric-grid attendance-summary">
+        <article class="metric"><span th:replace="~{fragments/nav-icons :: icon('users')}"></span><small th:text="#{ui.guest.records}"></small><strong th:text="${summary.households}"></strong></article>
+        <article class="metric"><small th:text="#{ui.invited.persons}"></small><strong th:text="${summary.invited}"></strong></article>
+        <article class="metric accent"><small th:text="#{ui.attendees}"></small><strong th:text="${summary.attended}"></strong><progress th:if="${summary.invited > 0}" th:max="${summary.invited}" th:value="${summary.attended}" th:aria-label="#{ui.attendees}"></progress></article>
+    </div>
     <section class="panel">
         <h2 th:text="#{ui.reception.totals}">Reception totals</h2>
         <p
@@ -13,7 +18,7 @@
         <p
             th:text="${summary.rate == null ? #messages.msg('ui.attendance.rate.unavailable') : summary.rate+#messages.msg('ui.of.invited.headcount')}">
         </p>
-        <details id="walk-in" th:if="${event.status=='ACTIVE'}" th:open="${returnTo=='RECORD'}">
+        <details open id="walk-in" th:if="${event.status=='ACTIVE'}">
             <summary th:text="#{ui.check.in.a.walk.in}">Check in a walk-in</summary>
             <form method="post" class="inline-form" th:action="@{/events/{e}/attendance/walk-in(e=${event.id})}"><label
                     class="field"><span th:text="#{ui.guest.name}">Guest name</span><input class="form-control"

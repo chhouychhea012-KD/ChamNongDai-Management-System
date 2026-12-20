@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{ui.record.gift}, ~{::main})}">
-<main>
-  <div th:replace="~{fragments/event-nav :: nav}"></div><a th:if="${event.status=='ACTIVE'}"
+<main class="product-page module-event">
+  <div th:replace="~{fragments/event-nav :: nav}"></div><link rel="stylesheet" th:href="@{/css/give.css}"><a th:if="${event.status=='ACTIVE'}"
     th:href="@{/events/{e}/attendance(e=${event.id},returnTo='RECORD')}+'#walk-in'"
     th:text="#{guest.add.for.recording}">Add a walk-in guest</a>
   <section class="panel">
@@ -40,6 +40,20 @@
           <option th:each="g : ${guests}" th:value="${g.id}" th:text="${g.name + ' · ' + @uiText.code(g.side,#locale)}"
             th:selected="${selectedGuest == g.id}"></option>
         </select></label>
+      <input type="hidden" name="declaration" th:if="${declared != null}" th:value="${declarationId}">
+      <div class="subpanel mb-3" th:if="${declared != null}">
+        <h3 th:text="#{chn.declared.title}">Guest record</h3>
+        <p th:text="#{chn.declared.help}">A guest sent this through the QR page. It is not proof that money was received.</p>
+        <p><strong th:text="${declared.guest_name}"></strong> &middot;
+          <span th:text="${@displayFormat.number(declared.amount,currentUser)} + ' ' + ${declared.currency}"></span></p>
+      </div>
+      <fieldset class="field chn-kind">
+        <legend th:text="#{chn.kind.label}">Giver type</legend>
+        <label><input type="radio" name="giverKind" value="NEW"
+            th:checked="${giverKind == 'NEW' or (giverKind == null and declared != null and declared.giver_kind == 'NEW')}"> <span th:text="#{give.kind.new}">New</span></label>
+        <label><input type="radio" name="giverKind" value="RETURN"
+            th:checked="${giverKind == 'RETURN' or (giverKind == null and declared != null and declared.giver_kind == 'RETURN')}"> <span th:text="#{give.kind.return}">Return</span></label>
+      </fieldset>
       <div class="two-col">
         <div class="subpanel">
           <h3 th:text="#{ui.physical.cash}">Physical cash</h3>

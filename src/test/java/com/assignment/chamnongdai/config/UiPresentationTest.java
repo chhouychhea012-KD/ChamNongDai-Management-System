@@ -44,6 +44,32 @@ class UiPresentationTest {
         return model;
     }
 
+    @SuppressWarnings("unchecked")
+    private Map<String,Object> navigationFixture(Map<String,Object> model) {
+        var events=(List<Map<String,Object>>)model.getOrDefault("events",List.of());
+        var spaces=(List<Map<String,Object>>)model.getOrDefault("spaces",List.of());
+        var selected=(Map<String,Object>)model.get("event");
+        if (selected==null && !events.isEmpty()) selected=events.getFirst();
+        var event=selected==null ? new HashMap<String,Object>() : new HashMap<>(selected);
+        event.putIfAbsent("show_invitations",true); event.putIfAbsent("show_seating",true);
+        String role=(String)model.getOrDefault("eventRole",event.getOrDefault("event_role","OWNER"));
+        boolean hasEvent=selected!=null;
+        var space=(Map<String,Object>)model.getOrDefault("space",spaces.isEmpty()?Map.of():spaces.getFirst());
+        var nav=new HashMap<String,Object>();
+        nav.put("event",event); nav.put("events",hasEvent?List.of(event):List.of()); nav.put("spaces",spaces); nav.put("space",space);
+        nav.put("hasEvent",hasEvent); nav.put("hasSpace",!space.isEmpty()); nav.put("history",Boolean.TRUE.equals(space.get("history_allowed")));
+        nav.put("owner",hasEvent && role.equals("OWNER")); nav.put("manage",hasEvent && Set.of("OWNER","MANAGER").contains(role));
+        nav.put("finance",hasEvent && Set.of("OWNER","MANAGER","FINANCE").contains(role));
+        nav.put("record",hasEvent && Set.of("OWNER","MANAGER","CASHIER").contains(role));
+        nav.put("guests",hasEvent && !role.equals("FAMILY_MEMBER"));
+        nav.put("attendance",hasEvent && Set.of("OWNER","MANAGER","CASHIER","RECEPTION").contains(role));
+        nav.put("guestOps",hasEvent && Set.of("OWNER","MANAGER","RECEPTION").contains(role));
+        nav.put("gifts",hasEvent && (Set.of("OWNER","MANAGER","FINANCE","CASHIER").contains(role) || Boolean.TRUE.equals(event.get("gift_read"))));
+        nav.put("reports",hasEvent && (Set.of("OWNER","MANAGER","FINANCE").contains(role) || Boolean.TRUE.equals(event.get("report_read"))));
+        nav.put("cashier",hasEvent && role.equals("CASHIER"));
+        return nav;
+    }
+
     private String render(String template, Map<String,Object> model, Locale locale, String snapshot) throws Exception {
         var servlet = new MockServletContext();
         try (var context = new GenericWebApplicationContext()) {
@@ -70,8 +96,15 @@ class UiPresentationTest {
             var csrf = new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "presentation-test-token");
             request.setAttribute(CsrfToken.class.getName(), csrf); request.setAttribute("_csrf", csrf);
             var response = new MockHttpServletResponse();
+            model.put("customerNav",navigationFixture(model));
             view.render(model, request, response);
             String html = response.getContentAsString();
+            if (model.get("currentUser")!=null && !template.startsWith("fragments/")) {
+                int sidebars=html.split("class=\"sidebar ",-1).length-1+html.split("class=\"sa-sidebar\"",-1).length-1;
+                assertEquals(1,sidebars,"Exactly one sidebar in "+template);
+                assertFalse(html.contains("class=\"event-tabs\""));
+                assertFalse(html.contains("dashboard-directory"));
+            }
             assertFalse(html.contains("??"), "Unresolved translation in " + template);
             assertFalse(html.contains("th:replace="), "Unprocessed fragment in " + template);
             if (snapshot != null) {
@@ -140,6 +173,12 @@ class UiPresentationTest {
         for (String key : khmer.stringPropertyNames()) if (key.startsWith("landing.") || key.startsWith("wedding.home.")) assertTrue(keys.contains(key), "English is missing " + key);
         for (Locale locale : List.of(Locale.ENGLISH, Locale.forLanguageTag("km"))) {
             String html = render("public/home", base(), locale, "home-keys-" + locale.getLanguage());
+            if (model.get("currentUser")!=null && !template.startsWith("fragments/")) {
+                int sidebars=html.split("class=\"sidebar ",-1).length-1+html.split("class=\"sa-sidebar\"",-1).length-1;
+                assertEquals(1,sidebars,"Exactly one sidebar in "+template);
+                assertFalse(html.contains("class=\"event-tabs\""));
+                assertFalse(html.contains("dashboard-directory"));
+            }
             assertFalse(html.contains("??"), "Unresolved message placeholder in " + locale);
         }
     }
@@ -227,6 +266,7 @@ class UiPresentationTest {
         var model = dashboard();
         model.put("events", List.of(Map.of("id", 42L, "name", "Sample ceremony", "status", "ACTIVE", "ceremony_code", "WEDDING", "bride", "Bride", "groom", "Groom", "event_date", LocalDate.of(2027,1,10), "venue", "Sample venue", "event_role", "OWNER")));
         model.put("eventCount", 1);
+        model.put("eventStats", Map.of(42L,Map.of("guests",12,"invited",40,"attended",27)));
         String html = render("dashboard/index", model, Locale.ENGLISH, "dashboard-populated");
         assertTrue(html.contains("data-state=\"ACTIVE\""));
         assertTrue(html.contains("/events/42/record"));
@@ -234,18 +274,179 @@ class UiPresentationTest {
         render("dashboard/index", model, Locale.forLanguageTag("km"), "dashboard-km");
     }
 
-    @Test void eventMenusRespectExistingFinancialAndManagementGrants() throws Exception {
-        var model = base();
-        model.put("event", Map.of("id", 42L, "name", "Sample ceremony", "status", "ACTIVE", "ceremony_code", "WEDDING", "bride", "Bride", "groom", "Groom", "event_date", "2027-01-10"));
-        model.put("eventRole", "FAMILY_MEMBER");
-        for (String grant : List.of("canRecord", "canReview", "canManage", "readGifts", "readReports")) model.put(grant, false);
-        String family = render("fragments/event-nav", model, Locale.ENGLISH, null);
-        assertFalse(family.contains("/cash")); assertFalse(family.contains("/reports"));
-        assertFalse(family.contains("/guests")); assertFalse(family.contains("/team"));
-        assertTrue(family.contains("/tasks"));
-        model.put("eventRole", "OWNER");
-        for (String grant : List.of("canRecord", "canReview", "canManage", "readGifts", "readReports")) model.put(grant, true);
-        String owner = render("fragments/event-nav", model, Locale.ENGLISH, "event-navigation");
-        for (String path : List.of("/cash", "/reports", "/guests", "/team", "/paper-intake", "/approvals")) assertTrue(owner.contains(path));
+    @Test void singleSidebarRespectsRolesCeremonyFlagsAndDelegatedReadGrants() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH, Locale.forLanguageTag("km"))) {
+            for (String role : List.of("OWNER", "MANAGER", "FINANCE", "CASHIER", "RECEPTION", "VIEWER", "FAMILY_MEMBER")) {
+                var model = dashboard();
+                var event = new HashMap<String,Object>();
+                event.putAll(Map.of("id",42L,"name","Presentation fixture wedding","status","ACTIVE",
+                    "ceremony_code","WEDDING","bride","Bride","groom","Groom","event_date",LocalDate.of(2027,1,10),
+                    "venue","Fixture venue","event_role",role));
+                event.put("show_invitations", false); event.put("show_seating", false);
+                event.put("gift_read", false); event.put("report_read", false);
+                model.put("events",List.of(event)); model.put("eventCount",1);
+                String html = render("dashboard/index",model,locale,"directory-"+role.toLowerCase()+"-"+locale.getLanguage());
+                assertTrue(html.contains("/events/42/tasks"));
+                assertFalse(html.contains("dash-card"));
+                assertFalse(html.contains("/events/42/invitations"));
+                assertFalse(html.contains("/events/42/seating"));
+                assertEquals(role.equals("OWNER"),html.contains("/events/42/payments"));
+                assertEquals(role.equals("OWNER"),html.contains("/events/42/memories"));
+                assertEquals(Set.of("OWNER","MANAGER","FINANCE").contains(role),html.contains("/events/42/planning"));
+                assertEquals(Set.of("OWNER","MANAGER","FINANCE","CASHIER").contains(role),html.contains("/events/42/gifts"));
+                assertFalse(html.contains("class=\"nav-fold\""));
+                if (role.equals("VIEWER") || role.equals("FAMILY_MEMBER")) {
+                    event.put("gift_read",true); event.put("report_read",true);
+                    String delegated=render("dashboard/index",model,locale,null);
+                    assertTrue(delegated.contains("/events/42/gifts"));
+                    assertTrue(delegated.contains("/events/42/reports"));
+                    assertFalse(delegated.contains("/events/42/payments"));
+                    assertFalse(delegated.contains("/events/42/planning"));
+                }
+            }
+        }
+    }
+
+    @Test void singleSidebarKeepsFamilyHistoryAndBillingBoundaries() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=dashboard();
+            for (String role : List.of("OWNER","MANAGER","MEMBER")) {
+                model.put("spaces",List.of(Map.of("id",9L,"name","Fixture workspace","access_role",role,
+                    "archived",false,"history_allowed",false)));
+                String html=render("dashboard/index",model,locale,null);
+                assertFalse(html.contains("/workspaces/9/history"));
+                assertEquals(role.equals("OWNER"),html.contains("/workspaces/9/billing"));
+                assertEquals(!role.equals("MEMBER"),html.contains("/workspaces/9#members"));
+            }
+            model.put("spaces",List.of(Map.of("id",9L,"name","Fixture workspace","access_role","MEMBER",
+                "archived",false,"history_allowed",true)));
+            assertTrue(render("dashboard/index",model,locale,null).contains("/workspaces/9/history"));
+        }
+    }
+
+    @Test void attendanceRendersRealCountsAndPreservesCsrf() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=base(); model.put("currentUser",user());
+            model.put("event",Map.of("id",42L,"name","Fixture wedding","status","ACTIVE"));
+            model.put("summary",Map.of("households",12,"invited",40,"attended",27,"rate",67.5));
+            model.put("returnTo","ATTENDANCE"); model.put("canRecord",true); model.put("canExportAttendance",true);
+            for (String key : List.of("directory","groups","staffList")) model.put(key,List.of());
+            model.put("side", ""); model.put("page",1); model.put("hasNext",false);
+            String html=render("event/attendance",model,locale,"attendance-"+locale.getLanguage());
+            assertTrue(html.contains("max=\"40\"")); assertTrue(html.contains("value=\"27\""));
+            assertTrue(html.contains("/events/42/attendance/walk-in"));
+            assertTrue(html.contains("name=\"_csrf\""));
+            model.put("summary",Map.of("households",0,"invited",0,"attended",0,"rate",0));
+            assertFalse(render("event/attendance",model,locale,null).contains("<progress"));
+        }
+    }
+
+    @Test void seatingCapacityAndTasksRenderBilinguallyWithoutRemovingActions() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=base(); model.put("currentUser",user());
+            model.put("event",Map.of("id",42L,"name","Fixture wedding","status","ACTIVE"));
+            model.put("manager",true); model.put("editable",true); model.put("q",""); model.put("unassigned",false);
+            model.put("tables",List.of(Map.of("id",7L,"name","Family table","capacity",10,"occupied",6,"zone","Main hall","side","SHARED","vip",false)));
+            model.put("directory",List.of()); model.put("page",1); model.put("hasNext",false);
+            String seats=render("event/seating",model,locale,"seating-"+locale.getLanguage());
+            assertTrue(seats.contains("max=\"10\"")); assertTrue(seats.contains("value=\"6\""));
+            assertTrue(seats.contains("name=\"_csrf\""));
+            assertTrue(seats.contains("/events/42/tables"));
+
+            model.put("manage",true); model.put("milestones",List.of()); model.put("staff",List.of(Map.of("id",1L,"display_name","Fixture owner")));
+            var task=new HashMap<String,Object>();
+            for (String key : List.of("readiness_check","milestone_name","prerequisite_name","start_date","milestone_id","prerequisite")) task.put(key,null);
+            task.putAll(Map.of("id",3L,"title","Confirm venue","details","Fixture task","status","IN_PROGRESS","priority","HIGH",
+                "display_name","Fixture owner","assignee",1L,"due_date",java.sql.Date.valueOf("2027-01-10"),"overdue",false));
+            var tasks=List.<Map<String,Object>>of(task);
+            model.put("tasks",tasks); model.put("comments",Map.of(3L,List.of())); model.put("checks",Map.of(3L,List.of())); model.put("assignments",Map.of());
+            model.put("calendar",com.assignment.chamnongdai.service.TaskCalendar.build(tasks,"WEEK",LocalDate.of(2027,1,10),"ALL",false));
+            String board=render("event/tasks",model,locale,"tasks-"+locale.getLanguage());
+            assertTrue(board.contains("0 / 1"));
+            assertTrue(board.contains("/events/42/tasks/status"));
+            assertTrue(board.contains("name=\"_csrf\""));
+        }
+    }
+
+    @Test void planningVisualsRetainCurrencyAndReviewBoundaries() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=base(); model.put("currentUser",user());
+            model.put("event",Map.of("id",42L,"name","Fixture wedding","status","ACTIVE"));
+            model.put("role","FINANCE"); model.put("actor",1L);
+            for (String key : List.of("categories","reusableVendors","vendors","budgets","expenses","postings","quotes","fundingAccounts","reviewHistory","net")) model.put(key,List.of());
+            model.put("hiddenReviewActions",Set.of());
+            model.put("summary",List.of(Map.of("category","Venue","currency","USD","planned",1000,"committed",600,"paid",400,"available",400,"utilization",60)));
+            String html=render("event/planning",model,locale,"planning-"+locale.getLanguage());
+            assertTrue(html.contains("max=\"1000\"")); assertTrue(html.contains("value=\"600\""));
+            assertTrue(html.contains("USD")); assertTrue(html.contains("/events/42/planning/expenses"));
+            assertFalse(html.contains("/events/42/planning/vendors/reuse"));
+            assertTrue(html.contains("name=\"_csrf\""));
+        }
+    }
+
+    private Map<String,Object> weddingPage() {
+        var model=base(); model.put("currentUser",user());
+        var event=new HashMap<String,Object>();
+        event.putAll(Map.of("id",42L,"name","Fixture wedding","status","ACTIVE","ceremony_code","WEDDING",
+            "bride","Bride","groom","Groom","event_date",LocalDate.of(2027,1,10),"venue","Fixture venue"));
+        event.put("show_invitations",true); event.put("show_seating",true);
+        model.put("event",event); model.put("eventRole","OWNER");
+        for (String key : List.of("canManage","canFinance","canRecord","canReview","canGuests","readGifts","readReports")) model.put(key,true);
+        model.put("page",1); model.put("hasNext",false); model.put("q","");
+        return model;
+    }
+
+    @Test void guestCreationStaysOnTheDirectoryPageAndBeforeResults() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=weddingPage();
+            var filter=new HashMap<String,Object>(); filter.putAll(Map.of("side","","stateCode","ACTIVE","sort","NAME")); filter.put("group",null); model.put("filter",filter);
+            model.put("guests",List.of()); model.put("groups",List.of());
+            String html=render("event/guests",model,locale,"guests-"+locale.getLanguage());
+            assertTrue(html.indexOf("id=\"guest-editor\"") < html.indexOf("id=\"guest-directory\""));
+            assertTrue(html.contains("/events/42/guests/save"));
+            assertTrue(html.contains("name=\"duplicateReason\""));
+            assertTrue(html.contains("name=\"_csrf\""));
+        }
+    }
+
+    @Test void invitationsMemoriesAndProvidersKeepTheirRealFormsAndAvailability() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            var model=weddingPage();
+            model.put("manager",true); model.put("editable",true); model.put("canPublishBank",false);
+            model.put("galleryChoices",List.of()); model.put("directory",List.of()); model.put("status","");
+            model.put("summary",Map.of("replied",0,"households",0,"response_rate",0,"people",0,"submitted",0,"acknowledged",0));
+            String invitations=render("event/invitations",model,locale,"invitations-"+locale.getLanguage());
+            assertTrue(invitations.contains("/events/42/invitations/publish"));
+            assertTrue(invitations.contains("name=\"photoConsent\"")==false, "Consent field appears only with selectable photos");
+            assertTrue(invitations.contains("name=\"_csrf\""));
+
+            model.put("memoryLimitMb",10); model.put("memories",List.of());
+            String memories=render("event/memories",model,locale,"memories-"+locale.getLanguage());
+            assertTrue(memories.contains("enctype=\"multipart/form-data\""));
+            assertTrue(memories.contains("/events/42/memories"));
+            assertTrue(memories.contains("name=\"_csrf\""));
+
+            model.put("canStoreSecrets",true); model.put("summary",List.of()); model.put("recent",List.of());
+            model.put("configs",List.of(Map.of("provider","ABA","implemented",false,"merchantId","","hasSecret",false,"enabled",false),
+                Map.of("provider","ACLEDA","implemented",false,"merchantId","","hasSecret",false,"enabled",false)));
+            String payments=render("event/payments",model,locale,"payments-"+locale.getLanguage());
+            assertTrue(payments.contains("/events/42/payments/ABA"));
+            assertTrue(payments.contains("/events/42/payments/ACLEDA"));
+            assertEquals(2,payments.split("disabled=\"disabled\"",-1).length-1);
+            assertTrue(payments.contains("type=\"password\""));
+            assertTrue(payments.contains("name=\"_csrf\""));
+        }
+    }
+
+    @Test void eventHeaderContainsContextWithoutAnotherMenu() throws Exception {
+        var model=base();
+        model.put("event",Map.of("id",42L,"name","Fixture wedding","status","ACTIVE","ceremony_code","WEDDING","bride","Bride","groom","Groom","event_date","2027-01-10"));
+        model.put("eventRole","OWNER");
+        String header=render("fragments/event-nav",model,Locale.ENGLISH,null);
+        assertTrue(header.contains("Fixture wedding"));
+        assertFalse(header.contains("<nav"));
+        assertFalse(header.contains("/cash"));
+        model.put("eventRole","FAMILY_MEMBER");
+        assertFalse(render("fragments/event-nav",model,Locale.forLanguageTag("km"),null).contains("<nav"));
     }
 }

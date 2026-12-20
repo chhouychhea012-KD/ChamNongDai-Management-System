@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.event.overview}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <div th:replace="~{fragments/event-nav :: nav}"></div>
     <section class="event-hero" th:aria-label="#{ui.event.overview}">
         <img class="event-hero-cover" th:if="${canManage and event.cover_image!=null}"
@@ -28,16 +28,8 @@
         <p th:text="#{overview.empty.guests}">Start by adding your first guest.</p>
         <a class="btn btn-primary" th:href="@{/events/{id}/guests(id=${event.id})}" th:text="#{ui.guests}">Guests</a>
     </section>
-    <nav class="action-grid" th:aria-label="#{design.event.navigation}">
-        <a class="action-card" th:if="${eventRole != 'FAMILY_MEMBER'}" th:href="@{/events/{id}/guests(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><strong th:text="#{ui.guests}">Guests</strong><small th:text="#{overview.action.guests}"></small></a>
-        <a class="action-card" th:if="${canRecord}" th:href="@{/events/{id}/record(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9998;</span><strong th:text="#{ui.record.gift}">Record gift</strong><small th:text="#{overview.action.record}"></small></a>
-        <a class="action-card" th:if="${readGifts}" th:href="@{/events/{id}/gifts(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><strong th:text="#{ui.gift.book}">Gift book</strong><small th:text="#{overview.action.gifts}"></small></a>
-        <a class="action-card" th:if="${eventRole == 'OWNER'}" th:href="@{/events/{id}/memories(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#10084;</span><strong th:text="#{memory.title}">Memories</strong><small th:text="#{overview.action.memories}"></small></a>
-        <a class="action-card" th:href="@{/events/{id}/tasks(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#10003;</span><strong th:text="#{ui.tasks}">Tasks</strong><small th:text="#{overview.action.tasks}"></small></a>
-        <a class="action-card" th:if="${canManage}" th:href="@{/events/{id}/team(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9675;</span><strong th:text="#{ui.team}">Team</strong><small th:text="#{overview.action.team}"></small></a>
-        <a class="action-card" th:if="${canReview}" th:href="@{/events/{id}/planning(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><strong th:text="#{ui.budget.expenses}">Budget</strong><small th:text="#{overview.action.planning}"></small></a>
-        <a class="action-card" th:if="${readReports}" th:href="@{/events/{id}/reports(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><strong th:text="#{ui.reports}">Reports</strong><small th:text="#{overview.action.reports}"></small></a>
-    </nav>
+    <section th:replace="~{fragments/quick-actions :: actions}"></section>
+
     <div th:if="${canFinance}" class="metric-grid mt-3">
         <article class="metric accent"><small th:text="#{ui.confirmed.gift.value.usd.equivalent}">Confirmed gift value ·
                 USD equivalent</small><strong th:text="${'$' + totals.equivalent}"></strong></article>

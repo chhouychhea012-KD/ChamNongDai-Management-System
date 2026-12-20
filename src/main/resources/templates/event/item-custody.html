@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{inventory.custody},~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a> · <a th:if="${directory}"
         th:href="@{/events/{id}/items(id=${event.id})}" th:text="#{ui.gift.items}"></a>
     <h1 th:text="#{inventory.custody}"></h1>

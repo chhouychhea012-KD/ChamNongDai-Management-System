@@ -53,12 +53,17 @@ public class SecurityConfig {
             SessionLocaleResolver locales, SecondFactorService factors, DeniedActionAudit denials) throws Exception {
         var destinations = new LoginDestination();
         var gate = new LoginSessionFilter(sessions, limits, factors, destinations);
-        return http.authorizeHttpRequests(auth -> auth
+        return http.csrf(csrf -> csrf.ignoringRequestMatchers("/payments/callback/*")).authorizeHttpRequests(auth -> auth
             .requestMatchers("/shared-receipt","/","/about","/features","/help","/faq","/pricing","/contact","/terms","/privacy-policy",
                 "/login","/register","/forgot-password","/reset-password","/verify-email","/resend-verification","/language",
                 "/sitemap.xml","/vendor/**","/css/**","/images/**","/js/**","/error").permitAll()
             .requestMatchers(HttpMethod.GET,"/invite/{token}","/invite/{token}/media/{image}").permitAll()
             .requestMatchers(HttpMethod.POST,"/invite/{token}/rsvp","/invite/{token}/language","/invite/{token}/unsubscribe","/invite/{token}/received").permitAll()
+            .requestMatchers(HttpMethod.GET,"/give/{token}").permitAll()
+            .requestMatchers(HttpMethod.POST,"/give/{token}","/give/{token}/language").permitAll()
+            .requestMatchers(HttpMethod.POST,"/payments/callback/{provider}").permitAll()
+            .requestMatchers(HttpMethod.POST,"/give/{token}/pay").permitAll()
+            .requestMatchers(HttpMethod.GET,"/give/{token}/pay/{payment}").permitAll()
             .requestMatchers(HttpMethod.GET,"/admin/roles","/admin/permissions").hasRole("SUPER_ADMIN")
             .requestMatchers("/admin/settings","/admin/settings/**").hasRole("SUPER_ADMIN")
             .requestMatchers("/admin/**").hasAnyRole("ADMIN","SUPER_ADMIN").anyRequest().authenticated())

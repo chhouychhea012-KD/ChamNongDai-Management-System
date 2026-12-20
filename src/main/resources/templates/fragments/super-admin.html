@@ -19,6 +19,10 @@
     <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.control}"></span>
         <a th:href="@{/admin/settings}" th:title="#{super.nav.settings}"><svg th:replace="~{fragments/admin-icon :: icon('settings')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.settings}"></span></a>
         <a th:href="@{/admin/content}" th:title="#{super.nav.content}"><svg th:replace="~{fragments/admin-icon :: icon('book')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.content}"></span></a>
+        <a th:href="@{/admin/master-data}" th:title="#{settings.master}"><svg th:replace="~{fragments/admin-icon :: icon('settings')}"></svg><span class="sa-nav-copy" th:text="#{settings.master}"></span></a>
+        <a th:href="@{/admin/roles}" th:title="#{roles.catalog}"><svg th:replace="~{fragments/admin-icon :: icon('shield')}"></svg><span class="sa-nav-copy" th:text="#{roles.catalog}"></span></a>
+        <a th:href="@{/admin/ceremony-types}" th:title="#{ui.ceremony.types}"><svg th:replace="~{fragments/admin-icon :: icon('calendar')}"></svg><span class="sa-nav-copy" th:text="#{ui.ceremony.types}"></span></a>
+        <a th:href="@{/admin/notification-deliveries}" th:title="#{ui.notification.deliveries}"><svg th:replace="~{fragments/admin-icon :: icon('bell')}"></svg><span class="sa-nav-copy" th:text="#{ui.notification.deliveries}"></span></a>
     </div>
     <div class="sa-nav-group"><span class="sa-nav-heading" th:text="#{super.group.monitoring}"></span>
         <a th:href="@{/admin/audit}" th:title="#{super.nav.audit}"><svg th:replace="~{fragments/admin-icon :: icon('activity')}"></svg><span class="sa-nav-copy" th:text="#{super.nav.audit}"></span></a>

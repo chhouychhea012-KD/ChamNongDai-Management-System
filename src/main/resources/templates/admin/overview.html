@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{super.title}, ~{::main})}">
-<main class="super-dashboard">
+<main class="product-page module-admin super-dashboard">
     <nav class="sa-breadcrumb" th:aria-label="#{super.breadcrumb}"><span th:text="#{super.brand.caption}"></span><span aria-hidden="true">/</span><strong th:text="#{super.nav.dashboard}"></strong></nav>
     <header class="sa-page-heading"><div><span class="sa-eyebrow" th:text="#{super.eyebrow}"></span><h1 th:text="#{super.title}"></h1><p th:text="#{super.subtitle}"></p></div><div class="sa-heading-actions"><a class="btn btn-outline-secondary" th:href="@{/admin(section='overview')}" data-admin-refresh><svg th:replace="~{fragments/admin-icon :: icon('refresh')}"></svg><span th:text="#{super.refresh}"></span></a><a class="btn btn-primary" th:href="@{/admin(section='users')}"><span th:text="#{super.manage.users}"></span><svg th:replace="~{fragments/admin-icon :: icon('arrow')}"></svg></a></div></header>
     <div class="sa-snapshot"><span class="sa-snapshot-dot" aria-hidden="true"></span><span th:text="#{super.snapshot}"></span><time th:text="${@displayFormat.date(controlStats.as_of,currentUser)}"></time><span class="sa-snapshot-separator" aria-hidden="true">&middot;</span><span th:text="#{super.scope}"></span></div>

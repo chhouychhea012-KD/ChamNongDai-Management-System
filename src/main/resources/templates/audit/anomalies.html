@@ -1,5 +1,5 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{audit.signals}, ~{::main})}">
-<main><a th:href="@{${back}}" th:text="#{audit.back}"></a><h1 th:text="#{audit.signals}"></h1>
+<main class="product-page module-audit"><a th:href="@{${back}}" th:text="#{audit.back}"></a><h1 th:text="#{audit.signals}"></h1>
 <p th:text="#{audit.signals.explain}"></p><p th:if="${signals.empty}" th:text="#{audit.signals.none}"></p>
 <section class="panel" th:each="s : ${signals}"><h2 th:text="${@uiText.code(s.signal,#locale)}"></h2>
 <p th:text="|${s.occurrences} · ${s.first_seen} – ${s.last_seen}|"></p>

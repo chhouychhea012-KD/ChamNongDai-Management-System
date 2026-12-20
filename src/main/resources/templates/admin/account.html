@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{admin.account.detail}, ~{::main})}">
-<main>
+<main class="product-page module-admin">
     <a th:href="@{/admin}" th:text="#{ui.user.directory}"></a>
     <h1 th:text="${person.display_name}"></h1>
     <div class="two-col">

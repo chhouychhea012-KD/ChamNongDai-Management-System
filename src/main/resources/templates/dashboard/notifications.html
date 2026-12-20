@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.notifications}, ~{::main})}">
-<main>
+<main class="product-page module-dashboard">
     <div class="page-heading">
         <h1 th:text="#{ui.notifications}">Notifications</h1><a th:href="@{/notifications(archived=${!archived})}"
             th:text="${archived?#messages.msg('ui.inbox'):#messages.msg('ui.archive')}"></a>

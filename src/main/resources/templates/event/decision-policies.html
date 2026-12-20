@@ -1,5 +1,5 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{review.policy.title}, ~{::main})}">
-<main><a th:href="@{/events/{e}/approvals(e=${eid})}" th:text="#{ui.approval.center}"></a><h1 th:text="#{review.policy.title}"></h1>
+<main class="product-page module-event"><a th:href="@{/events/{e}/approvals(e=${eid})}" th:text="#{ui.approval.center}"></a><h1 th:text="#{review.policy.title}"></h1>
 <form class="panel" method="post" th:action="@{/events/{e}/approvals/policies(e=${eid})}">
 <label><span th:text="#{review.policy.type}"></span><select name="kind"><option th:each="t : ${types}" th:value="${t}" th:text="${@uiText.code(t,#locale)}"></option></select></label>
 <label><span th:text="#{review.policy.mode}"></span><select name="mode"><option value="DOMAIN" th:text="#{review.policy.domain}"></option><option value="SEQUENTIAL" th:text="#{review.policy.sequence}"></option><option value="PARALLEL" th:text="#{review.policy.parallel}"></option></select></label>

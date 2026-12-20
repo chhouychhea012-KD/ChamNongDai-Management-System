@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.approval.center}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <div th:replace="~{fragments/event-nav :: nav}"></div>
     <p th:if="${eventRole=='OWNER'}"><a th:href="@{/events/{e}/approvals/policies(e=${event.id})}" th:text="#{review.policy.title}"></a></p>
     <section class="panel">

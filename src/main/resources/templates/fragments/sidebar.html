@@ -1,21 +1,81 @@
-<nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sidebar" th:aria-label="#{nav.workspace}">
-    <div class="navigation-group">
-        <div class="eyebrow" th:text="#{ui.your.workspace}">Your workspace</div>
-        <a th:href="@{/dashboard}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{ui.my.weddings}">My weddings</span></a>
-        <a th:href="@{/events/new}"><span class="nav-symbol" aria-hidden="true">&#65291;</span><span th:text="#{ui.create.wedding}">Create wedding</span></a>
-        <a th:href="@{/calendar}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><span th:text="#{ui.calendar}">Calendar</span></a>
-        <a th:href="@{/workspaces}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><span th:text="#{ui.workspaces}">Workspaces</span></a>
-    </div>
-    <div class="navigation-group">
-        <div class="eyebrow" th:text="#{design.nav.stay.organized}">Stay organized</div>
-        <a th:href="@{/reviews}"><span class="nav-symbol" aria-hidden="true">&#10003;</span><span th:text="#{review.inbox}">Review inbox</span></a>
-        <a th:href="@{/notifications}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><span th:text="#{ui.notifications}">Notifications</span></a>
-        <a th:href="@{/profile}"><span class="nav-symbol" aria-hidden="true">&#9675;</span><span th:text="#{ui.my.profile}">My profile</span></a>
-    </div>
-    <div class="navigation-group" th:if="${currentUser.role == 'ADMIN' or currentUser.role == 'SUPER_ADMIN'}">
-        <div class="eyebrow" th:text="#{ui.platform.administration}">Platform administration</div>
-        <a th:href="@{/admin}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{ui.administration.68c257}">Administration</span></a>
-        <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/audit}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><span th:text="#{ui.platform.audit}">Platform audit</span></a>
-    </div>
-    <div class="sidebar-bottom"><span class="avatar" aria-hidden="true" th:text="${#strings.substring(currentUser.display_name,0,1)}"></span><div><strong th:text="${currentUser.display_name}"></strong><small th:text="${@uiText.code(currentUser.role,#locale)}"></small></div></div>
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sidebar customer-sidebar" th:aria-label="#{nav.workspace}" th:with="n=${customerNav}">
+<div class="sidebar-toolbar"><button type="button" class="nav-collapse" data-sidebar-collapse hidden aria-pressed="false" th:attr="aria-label=#{nav.collapse},title=#{nav.collapse},data-label-collapse=#{nav.collapse},data-label-expand=#{nav.expand}"><span th:replace="~{fragments/nav-icons :: icon('collapse')}"></span></button></div>
+<div class="nav-section"><div class="eyebrow" th:text="#{nav.group.overview}"></div>
+<a th:href="@{/dashboard}"><span th:replace="~{fragments/nav-icons :: icon('home')}"></span><span class="nav-label" th:text="#{nav.dashboard}"></span></a>
+<a th:href="@{/calendar}"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span><span class="nav-label" th:text="#{ui.calendar}"></span></a>
+</div>
+<div class="sidebar-context" th:if="${n!=null}">
+<form th:if="${!#lists.isEmpty(n.events)}" method="post" th:action="@{/navigation/context}" data-autosubmit>
+<label class="field"><span th:text="#{single.nav.wedding}"></span><select class="form-select" name="eventId" th:aria-label="#{single.nav.wedding}"><option th:each="e : ${n.events}" th:value="${e.id}" th:selected="${n.hasEvent and e.id==n.event.id}" th:text="${e.name}"></option></select></label><button class="btn btn-outline-primary btn-sm" th:text="#{single.nav.switch}"></button></form>
+<form th:if="${!#lists.isEmpty(n.spaces)}" method="post" th:action="@{/navigation/context}" data-autosubmit>
+<label class="field"><span th:text="#{ui.workspace}"></span><select class="form-select" name="workspaceId" th:aria-label="#{ui.workspace}"><option value="" disabled th:selected="${!n.hasSpace}" th:text="#{single.nav.choose.workspace}"></option><option th:each="w : ${n.spaces}" th:value="${w.id}" th:selected="${n.hasSpace and w.id==n.space.id}" th:text="${w.name}"></option></select></label><button class="btn btn-outline-primary btn-sm" th:text="#{single.nav.switch}"></button></form>
+</div>
+<th:block th:if="${n!=null and n.hasEvent}">
+<div class="nav-section"><div class="eyebrow" th:text="#{nav.group.wedding}"></div>
+<a th:if="${n.manage}" th:href="@{/events/{id}/setup(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('info')}"></span><span class="nav-label" th:text="#{nav.wedding.info}"></span></a>
+<a th:if="${n.guests}" th:href="@{/events/{id}/guests(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('users')}"></span><span class="nav-label" th:text="#{ui.guests}"></span></a>
+<a th:if="${n.guestOps}" th:href="@{/events/{id}/groups(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{nav.guest.groups}"></span></a>
+<a th:if="${n.guestOps}" th:href="@{/events/{id}/relationships(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('link')}"></span><span class="nav-label" th:text="#{nav.relationships}"></span></a>
+<a th:if="${n.attendance}" th:href="@{/events/{id}/attendance(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span class="nav-label" th:text="#{ui.attendance}"></span></a>
+<a th:if="${n.guestOps and n.event.show_invitations}" th:href="@{/events/{id}/invitations(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('mail')}"></span><span class="nav-label" th:text="#{nav.invitations}"></span></a>
+<a th:if="${n.guestOps and n.event.show_seating}" th:href="@{/events/{id}/seating(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span><span class="nav-label" th:text="#{nav.seating}"></span></a>
+</div>
+<div class="nav-section"><div class="eyebrow" th:text="#{nav.group.chn}"></div>
+<a th:if="${n.finance}" th:href="@{/events/{id}/chamnongdai(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{ui.overview}"></span></a>
+<a th:if="${n.owner}" th:href="@{/events/{id}/qr(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('qr')}"></span><span class="nav-label" th:text="#{single.nav.qr}"></span></a>
+<a th:if="${n.record and n.event.status=='ACTIVE'}" th:href="@{/events/{id}/record(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('plus')}"></span><span class="nav-label" th:text="#{ui.record.gift}"></span></a>
+<a th:if="${n.gifts}" th:href="@{/events/{id}/gifts(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{ui.gift.book}"></span></a>
+<a th:if="${n.owner}" th:href="@{/events/{id}/payments(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{chn.pay.link}"></span></a>
+</div>
+<div class="nav-section"><div class="eyebrow" th:text="#{nav.group.planning}"></div>
+<a th:if="${n.finance}" data-nav-default th:href="@{/events/{id}/planning(id=${n.event.id})} + '#budget'"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{single.nav.budget}"></span></a>
+<a th:if="${n.finance}" th:href="@{/events/{id}/planning(id=${n.event.id})} + '#expenses'"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{single.nav.expenses}"></span></a>
+<a th:if="${n.finance}" th:href="@{/events/{id}/planning(id=${n.event.id})} + '#vendors'"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{ui.vendors}"></span></a>
+<a th:href="@{/events/{id}/tasks(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('tasks')}"></span><span class="nav-label" th:text="#{ui.tasks}"></span></a>
+<a th:if="${n.manage}" th:href="@{/events/{id}/tasks(id=${n.event.id})} + '#milestones'"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span class="nav-label" th:text="#{ui.milestones}"></span></a>
+</div>
+<div class="nav-section" th:if="${n.owner}"><div class="eyebrow" th:text="#{nav.group.memories}"></div>
+<a th:if="${n.owner}" data-nav-default th:href="@{/events/{id}/memories(id=${n.event.id})} + '#photos'"><span th:replace="~{fragments/nav-icons :: icon('image')}"></span><span class="nav-label" th:text="#{single.nav.photos}"></span></a>
+<a th:if="${n.owner}" th:href="@{/events/{id}/memories(id=${n.event.id})} + '#videos'"><span th:replace="~{fragments/nav-icons :: icon('image')}"></span><span class="nav-label" th:text="#{single.nav.videos}"></span></a>
+</div>
+<div class="nav-section" th:if="${n.record or n.finance}"><div class="eyebrow" th:text="#{design.nav.operations}"></div>
+<a th:if="${n.record or n.finance}" th:href="@{/events/{id}/cash(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{ui.cash.control}"></span></a>
+<a th:if="${(n.record or n.finance) and n.event.status=='ACTIVE'}" th:href="@{/events/{id}/paper-intake(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{paper.title}"></span></a>
+<a th:if="${n.finance}" th:href="@{/events/{id}/approvals(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span class="nav-label" th:text="#{ui.approvals}"></span></a>
+<a th:if="${n.finance}" th:href="@{/events/{id}/bank(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{ui.bank.reconciliation}"></span></a>
+<a th:if="${n.finance}" th:href="@{/events/{id}/ledger(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{nav.ledger}"></span></a>
+<a th:if="${n.record or n.finance}" th:href="@{/events/{id}/items(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span><span class="nav-label" th:text="#{nav.items}"></span></a>
+<a th:if="${n.record or n.finance}" th:href="@{/events/{id}/items/custody(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{inventory.custody}"></span></a>
+</div>
+<div class="nav-section" th:if="${n.reports or n.finance or n.cashier}"><div class="eyebrow" th:text="#{design.nav.reports}"></div>
+<a th:if="${n.reports}" th:href="@{/events/{id}/reports(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{ui.reports}"></span></a>
+<a th:if="${n.reports}" th:href="@{/events/{id}/analytics(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span><span class="nav-label" th:text="#{ui.analytics}"></span></a>
+<a th:if="${n.finance or n.cashier}" th:href="@{/events/{id}/audit(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span class="nav-label" th:text="#{ui.audit}"></span></a>
+</div>
+</th:block>
+<div class="nav-section" th:if="${n!=null and n.history}"><div class="eyebrow" th:text="#{single.nav.family}"></div>
+<a th:href="@{/workspaces/{id}/history(id=${n.space.id})} + '#family-contacts'"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{redesign.contacts}"></span></a>
+<a th:href="@{/workspaces/{id}/history(id=${n.space.id})} + '#gift-history'"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{ui.gift.history}"></span></a>
+</div>
+<div class="nav-section"><div class="eyebrow" th:text="#{nav.group.workspace}"></div>
+<a th:href="@{/workspaces}"><span th:replace="~{fragments/nav-icons :: icon('home')}"></span><span class="nav-label" th:text="#{ui.workspaces}"></span></a>
+<a th:if="${n!=null and n.hasSpace and n.space.access_role!='MEMBER'}" th:href="@{/workspaces/{id}(id=${n.space.id})} + '#members'"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{ui.members}"></span></a>
+<a th:if="${n!=null and n.hasSpace and n.space.access_role=='OWNER'}" th:href="@{/workspaces/{id}/settings(id=${n.space.id})}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span class="nav-label" th:text="#{ui.workspace.settings}"></span></a>
+<a th:if="${n!=null and n.hasSpace and n.space.access_role=='OWNER'}" th:href="@{/workspaces/{id}/billing(id=${n.space.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{single.nav.subscription}"></span></a>
+<th:block th:if="${n!=null and n.hasEvent and n.manage}"><a th:href="@{/events/{id}/team(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{ui.team}"></span></a>
+<a th:href="@{/events/{id}/roles(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span class="nav-label" th:text="#{nav.roles}"></span></a>
+<a th:href="@{/events/{id}/rates(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{nav.rates}"></span></a>
+<a th:href="@{/events/{id}/settings(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span class="nav-label" th:text="#{single.nav.wedding.settings}"></span></a>
+</th:block></div>
+<div class="nav-section"><div class="eyebrow" th:text="#{design.nav.stay.organized}"></div>
+<a th:href="@{/events/new}"><span th:replace="~{fragments/nav-icons :: icon('plus')}"></span><span class="nav-label" th:text="#{ui.create.wedding}"></span></a>
+<a th:href="@{/reviews}"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span class="nav-label" th:text="#{review.inbox}"></span></a>
+<a th:href="@{/notifications}"><span th:replace="~{fragments/nav-icons :: icon('bell')}"></span><span class="nav-label" th:text="#{ui.notifications}"></span></a>
+<a th:href="@{/profile}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span class="nav-label" th:text="#{ui.my.profile}"></span></a>
+</div>
+<div class="nav-section" th:if="${currentUser.role=='ADMIN' or currentUser.role=='SUPER_ADMIN'}"><div class="eyebrow" th:text="#{ui.platform.administration}"></div>
+<a th:href="@{/admin}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span class="nav-label" th:text="#{ui.administration.68c257}"></span></a>
+</div>
+<div class="sidebar-bottom"><span class="avatar" aria-hidden="true" th:text="${#strings.substring(currentUser.display_name,0,1)}"></span><div><strong th:text="${currentUser.display_name}"></strong><small th:text="${@uiText.code(currentUser.role,#locale)}"></small></div></div>
+<form class="sidebar-logout" method="post" th:action="@{/logout}"><button class="btn btn-outline-secondary w-100" th:text="#{nav.logout}"></button></form>
 </nav>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{family.versions}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <div class="page-heading">
         <div><a th:href="@{/workspaces/{id}/history(id=${spaceId})}" th:text="#{ui.private.family.history}"></a>
             <h1 th:text="#{family.versions}"></h1>

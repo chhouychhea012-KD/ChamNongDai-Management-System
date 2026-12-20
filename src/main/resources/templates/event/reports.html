@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.reports}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <p th:if="${canReview}"><a th:href="@{/events/{e}/reports/catalog(e=${event.id})}" th:text="#{catalog.title}"></a>
     </p>
     <div th:replace="~{fragments/event-nav :: nav}"></div>

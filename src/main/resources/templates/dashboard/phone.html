@@ -1,4 +1,4 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{phone.manage},~{::main})}"><main>
+<!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{phone.manage},~{::main})}"><main class="product-page module-dashboard">
 <a th:href="@{/profile}" th:text="#{ui.profile}"></a><h1 th:text="#{phone.manage}"></h1>
 <p th:if="${account.phone}"><span th:text="#{ui.phone}"></span> <strong th:text="${account.phone}"></strong>
   <span th:text="${account.phone_verified_at==null ? #messages.msg('pref.unverified') : #messages.msg('ui.verified')}"></span></p>

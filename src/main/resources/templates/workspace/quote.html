@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.plan.preview}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <section class="panel reading-page"><a th:href="@{/workspaces/{id}/billing(id=${spaceId})}"
             th:text="#{ui.workspace.billing}">Workspace billing</a>
         <h1 th:text="#{format.plan(${#strings.toString(quote.code)})}"></h1>

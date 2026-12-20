@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.guest.profile}, ~{::main})}">
-<main class="ui-pilot guest-profile">
+<main class="product-page module-event ui-pilot guest-profile">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.guest.profile}">Guest profile</h1>
 

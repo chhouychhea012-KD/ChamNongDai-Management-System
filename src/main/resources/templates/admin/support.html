@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.support.inbox}, ~{::main})}">
-<main>
+<main class="product-page module-admin">
     <a th:href="@{/admin}" class="breadcrumb-link" th:text="#{ui.administration}">Administration</a>
     <div class="page-heading">
         <h1 th:text="#{ui.support.inbox}">Support inbox</h1>

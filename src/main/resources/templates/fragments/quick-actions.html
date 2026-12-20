@@ -1,0 +1,5 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="actions" class="quick-actions">
+<a class="btn btn-outline-primary" th:if="${eventRole!='FAMILY_MEMBER'}" th:href="@{/events/{id}/guests(id=${event.id})}"><span th:replace="~{fragments/nav-icons :: icon('users')}"></span><span th:text="#{ui.guests}"></span></a>
+<a class="btn btn-primary" th:if="${canRecord and event.status=='ACTIVE'}" th:href="@{/events/{id}/record(id=${event.id})}"><span th:replace="~{fragments/nav-icons :: icon('plus')}"></span><span th:text="#{ui.record.gift}"></span></a>
+<a class="btn btn-outline-primary" th:if="${eventRole=='OWNER'}" th:href="@{/events/{id}/memories(id=${event.id})} + '#memory-upload'"><span th:replace="~{fragments/nav-icons :: icon('image')}"></span><span th:text="#{memory.add}"></span></a>
+</div>

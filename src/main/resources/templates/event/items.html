@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.gift.items}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{id}/gifts(id=${event.id})}" th:text="#{ui.gift.book.e25df2}">← Gift book</a>
     <h1 th:text="#{ui.non.monetary.gifts}">Non-monetary gifts</h1>
     <p><a th:href="@{/events/{id}/items/custody(id=${event.id})}" th:text="#{inventory.custody}"></a></p>

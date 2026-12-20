@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{pay.title}, ~{::main})}">
+<main class="product-page module-event give-owner payment-workspace">
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <link rel="stylesheet" th:href="@{/css/give.css}">
+
+    <header class="give-owner-head">
+        <div>
+            <h2 th:text="#{pay.title}">Online payments</h2>
+            <p class="small" th:text="#{pay.lead}">Connect your own merchant account.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/events/{e}/chamnongdai(e=${event.id})}" th:text="#{pay.back}">Back</a>
+    </header>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${@uiText.message(success,#locale)}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${@uiText.message(error,#locale)}"></div>
+    <div class="alert alert-warning" th:unless="${canStoreSecrets}" th:text="#{pay.nokey}">No key.</div>
+
+    <div class="payment-providers"><section class="card mb-3" th:each="c : ${configs}">
+        <div class="card-body">
+            <h3 class="h5" th:text="${c.provider == 'ABA'} ? #{pay.aba} : #{pay.acleda}">Bank</h3>
+            <p class="small text-muted" th:unless="${c.implemented}" th:text="#{pay.notready}">Not available yet.</p>
+            <form method="post" th:action="@{/events/{e}/payments/{p}(e=${event.id},p=${c.provider})}" autocomplete="off">
+                <div class="mb-2">
+                    <label class="form-label" th:for="'merchant-'+${c.provider}" th:text="#{pay.merchant}">Merchant ID</label>
+                    <input class="form-control" th:id="'merchant-'+${c.provider}" name="merchantId" maxlength="80" th:value="${c.merchantId}">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" th:for="'secret-'+${c.provider}" th:text="#{pay.secret}">Secret</label>
+                    <input class="form-control" th:id="'secret-'+${c.provider}" type="password" name="secret" maxlength="500" autocomplete="new-password"
+                           th:placeholder="${c.hasSecret} ? #{pay.secret.saved} : ''">
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="enabled" value="true" th:id="'en-'+${c.provider}"
+                           th:checked="${c.enabled}" th:disabled="${!c.implemented}">
+                    <label class="form-check-label" th:for="'en-'+${c.provider}" th:text="#{pay.enable}">Offer to guests</label>
+                </div>
+                <button class="btn btn-primary" type="submit" th:disabled="${!canStoreSecrets}" th:text="#{pay.save}">Save</button>
+            </form>
+        </div>
+    </section>
+
+    </div>
+    <section class="card mb-3" th:unless="${#lists.isEmpty(summary)}">
+        <div class="card-body">
+            <h3 class="h5" th:text="#{pay.summary}">Summary</h3>
+            <table class="table table-sm">
+                <thead><tr><th th:text="#{pay.col.provider}">Bank</th><th th:text="#{pay.col.status}">Status</th>
+                    <th th:text="#{pay.col.count}">Payments</th><th th:text="#{pay.col.amount}">Amount</th></tr></thead>
+                <tbody><tr th:each="r : ${summary}">
+                    <td th:text="${r.provider}"></td><td th:text="${@uiText.code(r.status,#locale)}"></td>
+                    <td th:text="${r.payments}"></td><td th:text="${r.total} + ' ' + ${r.currency}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card mb-3">
+        <div class="card-body">
+            <h3 class="h5" th:text="#{pay.recent}">Online payments</h3>
+            <p class="small text-muted" th:if="${#lists.isEmpty(recent)}" th:text="#{pay.none}">None yet.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(recent)}">
+                <table class="table table-sm">
+                    <thead><tr>
+                        <th th:text="#{pay.col.guest}">Guest</th><th th:text="#{pay.col.provider}">Provider</th>
+                        <th th:text="#{pay.col.amount}">Amount</th><th th:text="#{pay.col.reference}">Reference</th>
+                        <th th:text="#{pay.col.status}">Status</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${recent}">
+                        <td th:text="${p.guest_name}"></td>
+                        <td th:text="${p.provider}"></td>
+                        <td th:text="${p.amount} + ' ' + ${p.currency}"></td>
+                        <td th:text="${p.reference}"></td>
+                        <td ><span class="status" th:attr="data-state=${p.status}" th:text="${@uiText.code(p.status,#locale)}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

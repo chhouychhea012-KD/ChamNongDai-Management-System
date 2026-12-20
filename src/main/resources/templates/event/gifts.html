@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.digital.gift.book}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <div th:replace="~{fragments/event-nav :: nav}"></div>
     <p th:if="${canReview}"><a th:href="@{/events/{id}/items(id=${event.id})}" th:text="#{ui.item.inventory}">Item
             inventory</a></p>

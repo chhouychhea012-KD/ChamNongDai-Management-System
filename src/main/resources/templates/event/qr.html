@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{give.owner.title}, ~{::main})}">
+<main class="product-page module-event give-owner">
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <link rel="stylesheet" th:href="@{/css/give.css}">
+    <script th:src="@{/js/give.js}" defer></script>
+
+    <header class="give-owner-head">
+        <div>
+            <h2 th:text="#{give.owner.title}">Guest QR code</h2>
+            <p class="small" th:text="#{give.owner.lead}">Guests scan it with their phone to record their Chamnongdai.</p>
+            <p><strong th:text="${event.name}"></strong>
+                <span th:if="${event.event_date != null}"> &middot; <span th:text="${@displayFormat.date(event.event_date,currentUser)}"></span></span></p>
+            <p>
+                <span class="give-owner-state" th:if="${link != null}" th:text="#{give.owner.on}">QR code is on</span>
+                <span class="give-chip" th:unless="${link != null}" th:text="#{give.owner.off}">QR code is off</span>
+                <span class="give-chip" th:text="#{give.owner.count(${qrCount >= 200 ? '200+' : qrCount})}">Guest records</span>
+            </p>
+        </div>
+    </header>
+
+    <div th:replace="~{fragments/qr-panel :: panel}"></div>
+</main>
+</html>

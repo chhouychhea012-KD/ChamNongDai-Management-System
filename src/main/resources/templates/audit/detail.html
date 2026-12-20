@@ -1,5 +1,5 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{audit.record}, ~{::main})}">
-<main><a th:href="@{${back}}" th:text="#{audit.back}"></a><h1 th:text="#{audit.record}"></h1>
+<main class="product-page module-audit"><a th:href="@{${back}}" th:text="#{audit.back}"></a><h1 th:text="#{audit.record}"></h1>
 <dl class="panel"><th:block th:each="field : ${auditFields}">
 <dt th:text="${#messages.msg('audit.field.'+field.name)}"></dt><dd th:text="${field.value ?: #messages.msg('audit.unknown')}"></dd>
 </th:block></dl>

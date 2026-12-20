@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{review.details}, ~{::main})}">
-<main>
+<main class="product-page module-dashboard">
     <a th:href="@{/reviews}" th:text="#{review.requests}"></a>
     <h1 th:text="|${@uiText.code(request.type,#locale)} #${request.id}|"></h1>
     <p th:text="|${request.maker_name} · ${request.opened} · ${@uiText.code(request.state,#locale)}|"></p>

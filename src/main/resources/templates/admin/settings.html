@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{ui.platform.settings}, ~{::main})}">
-<main class="ui-pilot">
+<main class="product-page module-admin ui-pilot">
 <p><a th:href="@{/admin/settings/preferences}" th:text="#{settings.title}"></a> · <a th:href="@{/admin/master-data}" th:text="#{settings.master}"></a></p>
   <a class="breadcrumb-link" th:href="@{/admin}" th:text="#{ui.administration}">Administration</a>
   <h1 th:text="#{ui.platform.settings}">Platform settings</h1>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{roles.workspace}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
   <a th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
   <h1 th:text="#{roles.workspace}"></h1>
   <section class="panel table-responsive">

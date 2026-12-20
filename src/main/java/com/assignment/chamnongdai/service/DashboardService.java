@@ -42,6 +42,15 @@ public class DashboardService {
     private static final String SCOPE="""
         WITH visible AS (
           SELECT w.id,w.name,w.status,w.ceremony_code,w.bride,w.groom,w.host_name,w.venue,w.event_date,
+                 w.show_seating,w.show_invitations,
+                 EXISTS (SELECT 1 FROM event_read_assignment a
+                   JOIN event_read_role r ON r.id=a.role_id AND r.event_id=a.event_id AND r.active
+                   JOIN event_read_grant g ON g.role_id=r.id AND g.permission='gift.read.all'
+                   WHERE a.event_id=w.id AND a.user_id=:actor AND m.role IN ('VIEWER','FAMILY_MEMBER')) AS gift_read,
+                 EXISTS (SELECT 1 FROM event_read_assignment a
+                   JOIN event_read_role r ON r.id=a.role_id AND r.event_id=a.event_id AND r.active
+                   JOIN event_read_grant g ON g.role_id=r.id AND g.permission='report.read'
+                   WHERE a.event_id=w.id AND a.user_id=:actor AND m.role IN ('VIEWER','FAMILY_MEMBER')) AS report_read,
                  CASE WHEN w.owner_id=:actor THEN 'OWNER' ELSE m.role END AS event_role
           FROM wedding w LEFT JOIN event_member m ON m.event_id=w.id AND m.user_id=:actor
           WHERE (w.owner_id=:actor OR m.user_id IS NOT NULL) AND w.name ILIKE :query
@@ -60,6 +69,17 @@ public class DashboardService {
         var events=jdbc.queryForList(SCOPE+"SELECT * FROM visible ORDER BY event_date DESC,id DESC LIMIT 25 OFFSET :offset",params);
         var result=new HashMap<String,Object>();
         result.put("events",events.stream().limit(24).toList());
+        var eventStats=new HashMap<Long,Map<String,Object>>();
+        var visibleIds=events.stream().limit(24).map(row -> (Long)row.get("id")).toList();
+        for (Long eventId : visibleIds) eventStats.put(eventId,Map.of("guests",0L,"invited",0L,"attended",0L));
+        if (!visibleIds.isEmpty()) {
+            for (var row : jdbc.queryForList("""
+                SELECT event_id,count(*) AS guests,coalesce(sum(invited),0) AS invited,
+                       coalesce(sum(attended),0) AS attended
+                FROM guest WHERE event_id IN (:events) AND NOT archived GROUP BY event_id
+                """,Map.of("events",visibleIds))) eventStats.put((Long)row.get("event_id"),row);
+        }
+        result.put("eventStats",eventStats);
         result.put("hasNext",events.size()>24);
         result.put("eventCount",jdbc.queryForObject(SCOPE+"SELECT count(*) FROM visible",params,Long.class));
         var financial = jdbc.queryForList(SCOPE+"""

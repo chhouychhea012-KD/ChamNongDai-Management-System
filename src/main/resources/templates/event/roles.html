@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
   th:replace="~{fragments/layout :: shell(#{ui.event.permissions}, ~{::main})}">
-<main>
+<main class="product-page module-event">
   <a th:href="@{/events/{id}/team(id=${event.id})}" th:text="#{ui.team.ddf07f}">← Team</a>
   <h1 th:text="#{ui.event.permissions}">Event permissions</h1>
   <p><span th:text="#{ui.grant.additional.read.access.to.selected.viewers.and.family.members}">Grant additional read
