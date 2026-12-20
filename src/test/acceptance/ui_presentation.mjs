@@ -67,7 +67,7 @@ try {
     };
     await call('Page.enable'); await call('Runtime.enable'); await call('Log.enable');
     const report = [];
-    for (const page of ['home-en', 'home-km', 'login-en', 'login-km', 'dashboard-empty', 'dashboard-filtered', 'dashboard-populated', 'dashboard-km']) {
+    for (const page of ['home-en', 'home-km', 'home-signed-in', 'login-en', 'login-km', 'dashboard-empty', 'dashboard-filtered', 'dashboard-populated', 'dashboard-km', 'super-en-empty', 'super-en-populated', 'super-km-empty', 'super-km-populated']) {
         for (const width of [375, 768, 1440]) {
             await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
             await call('Page.navigate', { url: `${base}/${page}.html` });
@@ -100,6 +100,38 @@ try {
                 assert.equal(await js("document.querySelector('#login-password').type"), 'password');
             }
             if (page === 'dashboard-filtered') assert.equal(await js("document.querySelector('.dashboard-filter').open"), true);
+            if (page.startsWith('home')) {
+                assert.equal(await js("document.querySelectorAll('.w-product').length"), 8);
+                assert.equal(await js("document.querySelectorAll('.w-person').length"), 4);
+                assert.equal(await js("document.querySelectorAll('.w-steps > li').length"), 4);
+                assert.equal(await js("document.querySelectorAll('.w-faq-list details').length"), 4);
+                assert.equal(await js("document.querySelectorAll('img[src*=\"/events/\"],video').length"), 0, 'Public previews must not fetch private media');
+                assert.equal(await js("getComputedStyle(document.querySelector('.w-scene')).backgroundImage.includes('cambodian-wedding-scenes.png')"), true);
+                assert.equal(await js("document.querySelector('.wedding-home .btn-primary').pathname"), page === 'home-signed-in' ? '/dashboard' : '/register');
+                await js("document.querySelector('.w-faq-list summary').click()");
+                assert.equal(await js("document.querySelector('.w-faq-list details').open"), true);
+                assert.equal(await js("[...document.querySelectorAll('.wedding-home a[href^=\"#\"]')].every(a => document.querySelector(a.getAttribute('href')))"), true);
+            }
+            if (page.startsWith('super')) {
+                assert.equal(await js("document.querySelectorAll('.sa-metric').length"), 8);
+                assert.equal(await js("document.querySelectorAll('.sa-chart rect').length"), 42);
+                assert.equal(await js("[...document.querySelectorAll('.sa-chart rect')].every(r => Number.isFinite(Number(r.getAttribute('height'))) && Number(r.getAttribute('height')) >= 0)"), true);
+                assert.equal(await js("document.querySelectorAll('.super-dashboard a[href^=\"/events/\"],.super-dashboard img,.super-dashboard video').length"), 0);
+                assert.equal(await js("document.querySelector('.sa-global-search input[name=section]').value"), 'users');
+                await js("document.querySelector('.sa-profile summary').click()");
+                assert.equal(await js("document.querySelector('.sa-profile').open"), true);
+                await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape' });
+                assert.equal(await js("document.querySelector('.sa-profile').open"), false);
+                await js("document.querySelector('.sa-chart-values summary').click()");
+                assert.equal(await js("document.querySelectorAll('.sa-chart-values tbody tr').length"), 14);
+                await js("document.querySelector('.sa-chart-values summary').click()");
+                if (width > 850) {
+                    await js("document.querySelector('[data-admin-collapse]').click()");
+                    assert.equal(await js("document.querySelector('[data-admin-collapse]').getAttribute('aria-expanded')"), 'false');
+                    assert.equal(await js("getComputedStyle(document.querySelector('.app-shell')).gridTemplateColumns.startsWith('76px')"), true);
+                    await js("document.querySelector('[data-admin-collapse]').click()");
+                }
+            }
             const image = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
             await writeFile(path.join(output, `${page}-${width}.png`), Buffer.from(image.data, 'base64'));
             report.push({ page, width, overflow: false, errors: errors.length });
@@ -115,6 +147,24 @@ try {
     }
     assert.equal(await js("getComputedStyle(document.querySelector('#workspace-navigation')).display !== 'none'"), true);
     await call('Emulation.setScriptExecutionDisabled', { value: false });
+    // Public content and native FAQs remain usable without JavaScript.
+    await call('Emulation.setScriptExecutionDisabled', { value: true });
+    await call('Page.navigate', { url: `${base}/home-en.html` });
+    for (let attempt = 0; attempt < 100; attempt++) {
+        if (await js("location.pathname === '/home-en.html' && document.readyState === 'complete'")) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.equal(await js("[...document.querySelectorAll('[data-w-reveal]')].every(el => getComputedStyle(el).opacity === '1')"), true);
+    assert.equal(await js("getComputedStyle(document.querySelector('#top-navigation')).display !== 'none'"), true);
+    await call('Emulation.setScriptExecutionDisabled', { value: false });
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await call('Page.reload');
+    for (let attempt = 0; attempt < 100; attempt++) {
+        if (await js("document.readyState === 'complete' && matchMedia('(prefers-reduced-motion: reduce)').matches")) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.equal(await js("getComputedStyle(document.documentElement).scrollBehavior"), 'auto');
+    assert.equal(await js("getComputedStyle(document.querySelector('[data-w-reveal]')).animationName"), 'none');
     assert.deepEqual(errors, [], 'Browser JavaScript exceptions');
     await writeFile(path.join(output, 'browser-results.json'), JSON.stringify({ fixtureModels: true, checks: report }, null, 2));
     console.log(`PASS: ${report.length} rendered-page/viewport combinations; navigation, form validation, password visibility and translations.`);

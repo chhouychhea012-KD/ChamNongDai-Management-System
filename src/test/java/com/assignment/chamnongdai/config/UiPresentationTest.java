@@ -98,14 +98,29 @@ class UiPresentationTest {
     }
 
     @Test void publicHomeRendersBothLanguagesWithRealFormsAndLocalAssets() throws Exception {
-        String en = render("public/home", base(), Locale.ENGLISH, "home-en");
-        assertTrue(en.contains("Preserve Your ChamNongDai"));
+        var model = base();
+        model.put("publicLanding", true);
+        String en = render("public/home", model, Locale.ENGLISH, "home-en");
+        assertTrue(en.contains("Your wedding. Your memories."));
         assertTrue(en.contains("/css/ceremony-ui.css"));
+        assertTrue(en.contains("/css/wedding-home.css"));
+        assertTrue(en.contains("/js/wedding-home.js"));
         assertTrue(en.contains("name=\"_csrf\""));
         assertTrue(en.contains("href=\"#how-it-works\""));
-        String km = render("public/home", base(), Locale.forLanguageTag("km"), "home-km");
+        assertTrue(en.contains("href=\"/register\""));
+        assertTrue(en.contains("AI-created wedding illustration"));
+        assertTrue(en.contains("Only the current wedding owner can access memories"));
+        assertFalse(en.contains("/memories/"), "Public page must not embed private media URLs");
+        assertEquals(8, en.split("class=\"w-product\"", -1).length - 1);
+        String km = render("public/home", model, Locale.forLanguageTag("km"), "home-km");
         assertTrue(km.contains("lang=\"km\""));
-        assertFalse(km.contains("Preserve Your ChamNongDai"));
+        assertFalse(km.contains("Your wedding. Your memories."));
+        model.put("currentUser", user());
+        String signedIn = render("public/home", model, Locale.ENGLISH, "home-signed-in");
+        assertTrue(signedIn.contains("href=\"/dashboard\""));
+        assertFalse(signedIn.contains("href=\"/register\""));
+        assertTrue(signedIn.contains("action=\"/logout\""));
+        assertFalse(render("dashboard/index", dashboard(), Locale.ENGLISH, null).contains("/css/wedding-home.css"));
     }
 
     @Test void landingMessagesResolveInBothLanguagesWithoutPlaceholders() throws Exception {
@@ -115,18 +130,73 @@ class UiPresentationTest {
         try (var in = Files.newBufferedReader(resources.resolve("messages.properties"))) { english.load(in); }
         try (var in = Files.newBufferedReader(resources.resolve("messages_km.properties"))) { khmer.load(in); }
         var keys = new TreeSet<String>();
-        for (String key : english.stringPropertyNames()) if (key.startsWith("landing.")) keys.add(key);
+        for (String key : english.stringPropertyNames()) if (key.startsWith("landing.") || key.startsWith("wedding.home.")) keys.add(key);
         assertFalse(keys.isEmpty());
         for (String key : keys) {
             assertTrue(khmer.containsKey(key), "Khmer is missing " + key);
             assertFalse(english.getProperty(key).isBlank(), "English is blank for " + key);
             assertFalse(khmer.getProperty(key).isBlank(), "Khmer is blank for " + key);
         }
-        for (String key : khmer.stringPropertyNames()) if (key.startsWith("landing.")) assertTrue(keys.contains(key), "English is missing " + key);
+        for (String key : khmer.stringPropertyNames()) if (key.startsWith("landing.") || key.startsWith("wedding.home.")) assertTrue(keys.contains(key), "English is missing " + key);
         for (Locale locale : List.of(Locale.ENGLISH, Locale.forLanguageTag("km"))) {
             String html = render("public/home", base(), locale, "home-keys-" + locale.getLanguage());
             assertFalse(html.contains("??"), "Unresolved message placeholder in " + locale);
         }
+    }
+
+    private Map<String,Object> controlCenter(boolean populated) {
+        var model = base();
+        var admin = new HashMap<String,Object>(user());
+        admin.put("role", "SUPER_ADMIN"); admin.put("id", 1L);
+        model.put("currentUser", admin); model.put("adminArea", true);
+        model.put("superAdminOverview", true); model.put("controlUnread", populated ? 3L : 0L);
+        var stats = new HashMap<String,Object>();
+        for (String key : List.of("users","workspaces","events","active_subscriptions","trials","open_invoices",
+                "scheduled_invoices","tickets","open_tickets","new_users","activity")) stats.put(key, populated ? 12L : 0L);
+        stats.put("as_of", java.sql.Timestamp.valueOf("2026-12-20 08:00:00"));
+        model.put("controlStats", stats);
+        var growth = new ArrayList<Map<String,Object>>();
+        for (int i=0;i<14;i++) growth.add(Map.of("day",LocalDate.of(2026,12,7).plusDays(i),
+            "users",populated ? i : 0,"workspaces",populated ? i/2 : 0,"events",populated ? i/3 : 0,"peak",13));
+        model.put("growth", growth);
+        model.put("subscriptionPlans", populated ? List.of(Map.of("code","PRO","total",5,"overall",5)) : List.of());
+        model.put("eventStates", populated ? List.of(Map.of("status","ACTIVE","total",12)) : List.of());
+        model.put("platformRevenue", populated ? List.of(Map.of("currency","USD","total",new java.math.BigDecimal("150.00"),
+            "refunded",new java.math.BigDecimal("20.00"),"net",new java.math.BigDecimal("130.00"),"transfers",2),
+            Map.of("currency","KHR","total",400000,"refunded",0,"net",400000,"transfers",1)) : List.of());
+        model.put("recentAccounts", populated ? List.of(Map.of("id",2L,"display_name","Render fixture account","role","CLIENT",
+            "lifecycle","ACTIVE","created_at",java.sql.Timestamp.valueOf("2026-12-19 08:00:00"))) : List.of());
+        model.put("upcomingEvents", populated ? List.of(Map.of("name","Render fixture celebration","event_date",LocalDate.of(2027,1,20),
+            "status","PREPARING","owner","Render fixture owner","workspace","Render fixture workspace")) : List.of());
+        model.put("platformActivity", populated ? List.of(Map.of("action","ACCOUNT_STATUS","outcome","SUCCESS",
+            "created_at",java.sql.Timestamp.valueOf("2026-12-19 08:00:00"),"actor","Render fixture admin")) : List.of());
+        return model;
+    }
+
+    @Test void superAdminOverviewRendersBothLanguagesAndEmptyStatesWithoutPrivateLinks() throws Exception {
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            for (boolean populated : List.of(false,true)) {
+                String html = render("admin/overview",controlCenter(populated),locale,
+                    "super-"+locale.getLanguage()+"-"+(populated?"populated":"empty"));
+                assertTrue(html.contains("/css/super-admin.css"));
+                assertTrue(html.contains("/js/super-admin.js"));
+                assertTrue(html.contains("name=\"_csrf\""));
+                assertEquals(8, html.split("class=\"sa-metric sa-metric-",-1).length-1);
+                assertFalse(html.contains("href=\"/events/"));
+                assertFalse(html.contains("password_hash"));
+                assertFalse(html.contains("/memories/"));
+                assertTrue(html.contains("section=users"));
+                assertTrue(html.contains("action=\"/logout\""));
+                if (populated) {
+                    assertTrue(html.contains("130.00"));
+                    assertTrue(html.contains("400000"));
+                    assertTrue(html.contains("/admin/users/2"));
+                } else {
+                    assertTrue(html.contains("class=\"sa-empty\""));
+                }
+            }
+        }
+        assertFalse(render("dashboard/index",dashboard(),Locale.ENGLISH,null).contains("super-admin.css"));
     }
 
     @Test void loginUsesSupportedEmailAndPreservesCsrfAndPasswordControl() throws Exception {

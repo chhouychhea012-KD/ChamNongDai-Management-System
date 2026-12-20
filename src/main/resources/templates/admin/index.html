@@ -62,6 +62,7 @@
   <section class="panel directory-panel" id="user-directory">
     <h2 id="directory-title" th:text="#{ui.user.directory}">User directory</h2>
     <form method="get" class="directory-filters">
+      <input type="hidden" name="section" value="users">
       <label class="field">
         <span th:text="#{ui.name.or.email}">Name or email</span>
         <input class="form-control" name="q" th:value="${q}">
@@ -178,10 +179,10 @@
         th:text="#{ui.export.accounts.xlsx}">Export accounts XLSX</a>
     </nav>
     <nav class="directory-pages" th:aria-label="#{ui.pages}">
-      <a th:if="${page > 1}" th:href="@{/admin(page=${page - 1},q=${q},role=${role},status=${status},sort=${sort})}"
+      <a th:if="${page > 1}" th:href="@{/admin(section='users',page=${page - 1},q=${q},role=${role},status=${status},sort=${sort})}"
         th:text="#{ui.previous}">Previous</a>
       <span th:text="#{format.page(${#strings.toString(page)})}"></span>
-      <a th:if="${hasNext}" th:href="@{/admin(page=${page + 1},q=${q},role=${role},status=${status},sort=${sort})}"
+      <a th:if="${hasNext}" th:href="@{/admin(section='users',page=${page + 1},q=${q},role=${role},status=${status},sort=${sort})}"
         th:text="#{ui.next}">Next</a>
     </nav>
   </section>

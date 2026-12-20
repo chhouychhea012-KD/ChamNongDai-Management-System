@@ -1,101 +1,135 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
-    th:replace="~{fragments/layout :: shell(#{ui.ceremony.gift.book}, ~{::main})}">
-<main class="public-home">
-    <aside th:if="${notice != null}" class="alert alert-info"><strong th:text="${notice.title}"></strong> <span
-            th:text="${notice.body}"></span></aside>
-    <section class="welcome-hero" aria-labelledby="welcome-title">
-        <div class="welcome-copy">
-            <span class="eyebrow" th:text="#{design.home.eyebrow}">Made for Cambodian celebrations</span>
-            <h1 id="welcome-title" th:text="#{landing.hero.title}">Preserve Your ChamNongDai. Keep Your Memories Forever.</h1>
-            <p class="welcome-description" th:text="#{landing.hero.body}"></p>
-            <div class="welcome-actions">
-                <a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{nav.register}">Create account</a>
-                <a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
-                <a class="welcome-secondary" href="#how-it-works"><span th:text="#{landing.cta.how}">See how it works</span> <span aria-hidden="true">↗</span></a>
+      th:replace="~{fragments/layout :: shell(#{wedding.home.title}, ~{::main})}">
+<main class="wedding-home">
+    <aside th:if="${notice != null}" class="alert alert-info" role="status"><strong th:text="${notice.title}"></strong> <span th:text="${notice.body}"></span></aside>
+    <nav class="w-section-nav" th:aria-label="#{wedding.home.explore}">
+        <a href="#how-it-works" th:text="#{wedding.home.how}"></a>
+        <a href="#features" th:text="#{wedding.home.features}"></a>
+        <a href="#memories" th:text="#{wedding.home.memories}"></a>
+        <a href="#faq" th:text="#{wedding.home.questions}"></a>
+    </nav>
+    <section class="w-hero" aria-labelledby="welcome-title">
+        <div class="w-hero-copy">
+            <span class="w-eyebrow"><span aria-hidden="true">&#10023;</span> <span th:text="#{wedding.home.eyebrow}"></span></span>
+            <h1 id="welcome-title"><span th:text="#{wedding.home.headline}"></span> <em th:text="#{wedding.home.headline.accent}"></em></h1>
+            <p class="w-lead" th:text="#{wedding.home.description}"></p>
+            <div class="w-actions">
+                <a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}"><span th:text="#{wedding.home.start}"></span><svg th:replace="~{fragments/wedding-icon :: icon('arrow')}"></svg></a>
+                <a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}"><span th:text="#{wedding.home.my.weddings}"></span><svg th:replace="~{fragments/wedding-icon :: icon('arrow')}"></svg></a>
+                <a class="w-text-link" href="#how-it-works"><svg th:replace="~{fragments/wedding-icon :: icon('play')}"></svg><span th:text="#{wedding.home.explore.how}"></span></a>
             </div>
-            <ul class="welcome-points"><li th:text="#{design.home.khmer}">Khmer &amp; English</li><li th:text="#{design.home.currencies}">USD &amp; KHR</li><li th:text="#{design.home.private}">Access you control</li></ul>
+            <ul class="w-assurances"><li th:text="#{wedding.home.bilingual}"></li><li th:text="#{wedding.home.currency}"></li><li th:text="#{wedding.home.private}"></li></ul>
+            <div class="w-hero-note"><span class="w-note-line" aria-hidden="true"></span><p th:text="#{wedding.home.note}"></p></div>
         </div>
-        <div class="celebration-art" aria-hidden="true">
-            <div class="art-orbit"></div><span class="art-flower art-flower-one">✳</span><span class="art-flower art-flower-two">✳</span>
-            <div class="ceremony-book"><span class="book-rule"></span><span class="book-heart">♡</span><span class="book-brand">ChamNongDai</span><span class="book-khmer" lang="km">ចំណងដៃ</span><span class="book-caption" th:text="#{design.book.caption}">Your ceremony gift book</span><span class="book-rule"></span></div>
-            <div class="art-envelope"><span>♡</span></div>
-            <div class="art-tag"><span class="art-check">✓</span><span th:text="#{design.art.caption}">Thoughtfully organized. Fondly remembered.</span></div>
-        </div>
-    </section>
-    <section class="home-section" aria-labelledby="who-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.who.eyebrow}"></span><h2 id="who-title" th:text="#{landing.who.title}"></h2></div></div>
-        <div class="feature-grid welcome-features">
-            <article class="panel"><h3 th:text="#{landing.who.host.title}"></h3><p th:text="#{landing.who.host.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.who.staff.title}"></h3><p th:text="#{landing.who.staff.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.who.family.title}"></h3><p th:text="#{landing.who.family.body}"></p></article>
-        </div>
-    </section>
-    <section class="home-section" aria-labelledby="problem-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.problem.eyebrow}"></span><h2 id="problem-title" th:text="#{landing.problem.title}"></h2></div></div>
-        <div class="feature-grid welcome-features">
-            <article class="panel"><h3 th:text="#{landing.problem.book.title}"></h3><p th:text="#{landing.problem.book.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.problem.cash.title}"></h3><p th:text="#{landing.problem.cash.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.problem.memory.title}"></h3><p th:text="#{landing.problem.memory.body}"></p></article>
+        <div class="w-hero-visual">
+            <figure class="w-hero-photo">
+                <div class="w-scene w-scene-couple" role="img" th:aria-label="#{wedding.home.image.couple}"></div>
+                <figcaption th:text="#{wedding.home.illustration}"></figcaption>
+            </figure>
+            <div class="w-keepsake"><svg th:replace="~{fragments/wedding-icon :: icon('heart')}"></svg><span th:text="#{wedding.home.keepsake}"></span></div>
+            <aside class="w-app-peek" th:aria-label="#{wedding.home.preview.dashboard}">
+                <div class="w-peek-heading"><span class="w-mini-logo" aria-hidden="true">&#9825;</span><div><strong th:text="#{wedding.home.your.wedding}"></strong><small th:text="#{wedding.home.preview.label}"></small></div><span class="w-window-dots" aria-hidden="true">&bull;&bull;&bull;</span></div>
+                <div class="w-peek-cover"><svg th:replace="~{fragments/wedding-icon :: icon('calendar')}"></svg><span th:text="#{wedding.home.details}"></span></div>
+                <div class="w-peek-actions"><span><svg th:replace="~{fragments/wedding-icon :: icon('guests')}"></svg><span th:text="#{wedding.home.guests}"></span></span><span><svg th:replace="~{fragments/wedding-icon :: icon('gift')}"></svg><span th:text="#{wedding.home.gifts}"></span></span><span><svg th:replace="~{fragments/wedding-icon :: icon('photo')}"></svg><span th:text="#{wedding.home.memories}"></span></span></div>
+            </aside>
         </div>
     </section>
-    <section id="features" class="home-section" aria-labelledby="features-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.features.eyebrow}"></span><h2 id="features-title" th:text="#{landing.features.title}"></h2></div></div>
-        <div class="feature-grid landing-features">
-            <article class="panel"><h3 th:text="#{landing.feature.guests.title}"></h3><p th:text="#{landing.feature.guests.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.feature.gifts.title}"></h3><p th:text="#{landing.feature.gifts.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.feature.cash.title}"></h3><p th:text="#{landing.feature.cash.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.feature.plan.title}"></h3><p th:text="#{landing.feature.plan.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.feature.memories.title}"></h3><p th:text="#{landing.feature.memories.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.feature.team.title}"></h3><p th:text="#{landing.feature.team.body}"></p></article>
+    <section class="w-purpose" th:aria-label="#{wedding.home.benefits}">
+        <p><svg th:replace="~{fragments/wedding-icon :: icon('heart')}"></svg><span th:text="#{wedding.home.benefit.family}"></span></p>
+        <p><svg th:replace="~{fragments/wedding-icon :: icon('check')}"></svg><span th:text="#{wedding.home.benefit.simple}"></span></p>
+        <p><svg th:replace="~{fragments/wedding-icon :: icon('lock')}"></svg><span th:text="#{wedding.home.benefit.control}"></span></p>
+    </section>
+    <section class="w-section" aria-labelledby="who-title">
+        <header class="w-heading"><span class="w-eyebrow" th:text="#{wedding.home.people.eyebrow}"></span><h2 id="who-title" th:text="#{wedding.home.people.title}"></h2><p th:text="#{wedding.home.people.note}"></p></header>
+        <div class="w-people-grid">
+            <article class="w-person" data-w-reveal>
+                <div class="w-scene w-scene-couple" role="img" th:aria-label="#{wedding.home.image.couple}"></div>
+                <div class="w-person-copy"><h3 th:text="#{wedding.home.people.couple.title}"></h3><p th:text="#{wedding.home.people.couple.body}"></p><ul class="w-tags"><li th:text="#{wedding.home.people.couple.tag1}"></li><li th:text="#{wedding.home.people.couple.tag2}"></li></ul></div>
+            </article>
+            <article class="w-person" data-w-reveal>
+                <div class="w-scene w-scene-parents" role="img" th:aria-label="#{wedding.home.image.parents}"></div>
+                <div class="w-person-copy"><h3 th:text="#{wedding.home.people.parents.title}"></h3><p th:text="#{wedding.home.people.parents.body}"></p><ul class="w-tags"><li th:text="#{wedding.home.people.parents.tag1}"></li><li th:text="#{wedding.home.people.parents.tag2}"></li></ul></div>
+            </article>
+            <article class="w-person" data-w-reveal>
+                <div class="w-scene w-scene-team" role="img" th:aria-label="#{wedding.home.image.team}"></div>
+                <div class="w-person-copy"><h3 th:text="#{wedding.home.people.team.title}"></h3><p th:text="#{wedding.home.people.team.body}"></p><ul class="w-tags"><li th:text="#{wedding.home.people.team.tag1}"></li><li th:text="#{wedding.home.people.team.tag2}"></li></ul></div>
+            </article>
+            <article class="w-person" data-w-reveal>
+                <div class="w-scene w-scene-helpers" role="img" th:aria-label="#{wedding.home.image.helpers}"></div>
+                <div class="w-person-copy"><h3 th:text="#{wedding.home.people.helpers.title}"></h3><p th:text="#{wedding.home.people.helpers.body}"></p><ul class="w-tags"><li th:text="#{wedding.home.people.helpers.tag1}"></li><li th:text="#{wedding.home.people.helpers.tag2}"></li></ul></div>
+            </article>
         </div>
     </section>
-    <section id="how-it-works" class="home-section" aria-labelledby="steps-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{design.how.eyebrow}">From the first invitation to the final count</span><h2 id="steps-title" th:text="#{design.how.title}">A little structure. A calmer celebration.</h2></div><a href="#features" th:text="#{design.all.features}">Explore the features →</a></div>
-        <div class="feature-grid landing-steps">
-            <article class="panel"><span class="step-number">01</span><h3 th:text="#{landing.step1.title}"></h3><p th:text="#{landing.step1.body}"></p></article>
-            <article class="panel"><span class="step-number">02</span><h3 th:text="#{landing.step2.title}"></h3><p th:text="#{landing.step2.body}"></p></article>
-            <article class="panel"><span class="step-number">03</span><h3 th:text="#{landing.step3.title}"></h3><p th:text="#{landing.step3.body}"></p></article>
-            <article class="panel"><span class="step-number">04</span><h3 th:text="#{landing.step4.title}"></h3><p th:text="#{landing.step4.body}"></p></article>
+    <section id="how-it-works" class="w-section w-how" aria-labelledby="steps-title">
+        <header class="w-heading"><span class="w-eyebrow" th:text="#{wedding.home.how.eyebrow}"></span><h2 id="steps-title" th:text="#{wedding.home.how.title}"></h2></header>
+        <ol class="w-steps">
+            <li data-w-reveal><div class="w-step-art"><span class="w-step-number" aria-hidden="true">01</span><svg th:replace="~{fragments/wedding-icon :: icon('account')}"></svg><span class="w-step-detail" th:text="#{wedding.home.step1.visual}"></span></div><h3 th:text="#{wedding.home.step1.title}"></h3><p th:text="#{wedding.home.step1.body}"></p></li>
+            <li data-w-reveal><div class="w-step-art"><span class="w-step-number" aria-hidden="true">02</span><svg th:replace="~{fragments/wedding-icon :: icon('calendar')}"></svg><span class="w-step-detail" th:text="#{wedding.home.step2.visual}"></span></div><h3 th:text="#{wedding.home.step2.title}"></h3><p th:text="#{wedding.home.step2.body}"></p></li>
+            <li data-w-reveal><div class="w-step-art"><span class="w-step-number" aria-hidden="true">03</span><svg th:replace="~{fragments/wedding-icon :: icon('tasks')}"></svg><span class="w-step-detail" th:text="#{wedding.home.step3.visual}"></span></div><h3 th:text="#{wedding.home.step3.title}"></h3><p th:text="#{wedding.home.step3.body}"></p></li>
+            <li data-w-reveal><div class="w-step-art"><span class="w-step-number" aria-hidden="true">04</span><svg th:replace="~{fragments/wedding-icon :: icon('photo')}"></svg><span class="w-step-detail" th:text="#{wedding.home.step4.visual}"></span></div><h3 th:text="#{wedding.home.step4.title}"></h3><p th:text="#{wedding.home.step4.body}"></p></li>
+        </ol>
+    </section>
+    <section id="features" class="w-section" aria-labelledby="features-title">
+        <header class="w-heading w-heading-split"><div><span class="w-eyebrow" th:text="#{wedding.home.features.eyebrow}"></span><h2 id="features-title" th:text="#{wedding.home.features.title}"></h2></div><p th:text="#{wedding.home.preview.disclaimer}"></p></header>
+        <div class="w-product-grid">
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-dashboard" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('heart')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.dashboard.field1}"></span><span th:text="#{wedding.home.preview.dashboard.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.dashboard}"></h3><p th:text="#{wedding.home.preview.dashboard.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-guests" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('guests')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.guests.field1}"></span><span th:text="#{wedding.home.preview.guests.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.guests}"></h3><p th:text="#{wedding.home.preview.guests.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-gifts" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('gift')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.gifts.field1}"></span><span th:text="#{wedding.home.preview.gifts.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.gifts}"></h3><p th:text="#{wedding.home.preview.gifts.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-invitations" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('invitation')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.invitations.field1}"></span><span th:text="#{wedding.home.preview.invitations.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.invitations}"></h3><p th:text="#{wedding.home.preview.invitations.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-attendance" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('check')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.attendance.field1}"></span><span th:text="#{wedding.home.preview.attendance.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.attendance}"></h3><p th:text="#{wedding.home.preview.attendance.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-budget" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('wallet')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.budget.field1}"></span><span th:text="#{wedding.home.preview.budget.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.budget}"></h3><p th:text="#{wedding.home.preview.budget.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-memories" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('photo')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.memories.field1}"></span><span th:text="#{wedding.home.preview.memories.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.memories}"></h3><p th:text="#{wedding.home.preview.memories.body}"></p>
+            </article>
+            <article class="w-product" data-w-reveal>
+                <div class="w-product-art w-art-reports" aria-hidden="true"><div class="w-product-topline"><span class="w-mini-logo">&#9825;</span><span class="w-skeleton"></span><span class="w-window-dots">&bull;&bull;&bull;</span></div><div class="w-product-body"><span class="w-product-icon"><svg th:replace="~{fragments/wedding-icon :: icon('report')}"></svg></span><div class="w-preview-fields"><span th:text="#{wedding.home.preview.reports.field1}"></span><span th:text="#{wedding.home.preview.reports.field2}"></span></div></div><div class="w-product-bottom"><span></span><span></span><span></span></div></div>
+                <h3 th:text="#{wedding.home.preview.reports}"></h3><p th:text="#{wedding.home.preview.reports.body}"></p>
+            </article>
+        </div>
+        <p class="w-feature-foot"><svg th:replace="~{fragments/wedding-icon :: icon('tasks')}"></svg><span th:text="#{wedding.home.features.team}"></span><a th:href="@{/features}" th:text="#{wedding.home.features.more}"></a></p>
+    </section>
+    <section id="memories" class="w-memory-section" aria-labelledby="memories-title">
+        <div class="w-memory-copy"><span class="w-eyebrow" th:text="#{wedding.home.memories.eyebrow}"></span><h2 id="memories-title" th:text="#{wedding.home.memories.title}"></h2><p th:text="#{wedding.home.memories.body}"></p>
+            <ul class="w-memory-points"><li><svg th:replace="~{fragments/wedding-icon :: icon('photo')}"></svg><span th:text="#{wedding.home.memories.photos}"></span></li><li><svg th:replace="~{fragments/wedding-icon :: icon('play')}"></svg><span th:text="#{wedding.home.memories.videos}"></span></li><li><svg th:replace="~{fragments/wedding-icon :: icon('lock')}"></svg><span th:text="#{wedding.home.memories.owner}"></span></li></ul>
+            <a class="btn btn-primary" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{wedding.home.memories.cta}"></a>
+            <a class="btn btn-primary" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{wedding.home.my.weddings}"></a>
+            <small class="w-memory-help" th:text="#{wedding.home.memories.help}"></small>
+        </div>
+        <figure class="w-memory-preview"><div class="w-gallery-heading"><svg th:replace="~{fragments/wedding-icon :: icon('lock')}"></svg><strong th:text="#{wedding.home.memories}"></strong></div><div class="w-gallery">
+            <div class="w-gallery-tile w-gallery-main"><div class="w-scene w-scene-couple" role="img" th:aria-label="#{wedding.home.image.couple}"></div><span th:text="#{wedding.home.memories.moment1}"></span></div>
+            <div class="w-gallery-tile"><div class="w-scene w-scene-parents" role="img" th:aria-label="#{wedding.home.image.parents}"></div><span th:text="#{wedding.home.memories.moment2}"></span></div>
+            <div class="w-gallery-tile w-video-sample"><div class="w-scene w-scene-team" role="img" th:aria-label="#{wedding.home.image.team}"></div><span class="w-play-mark" aria-hidden="true"><svg th:replace="~{fragments/wedding-icon :: icon('play')}"></svg></span><span th:text="#{wedding.home.memories.video.sample}"></span></div>
+        </div><figcaption th:text="#{wedding.home.memories.disclaimer}"></figcaption></figure>
+    </section>
+    <section id="faq" class="w-section w-faq" aria-labelledby="faq-title">
+        <header class="w-heading"><span class="w-eyebrow" th:text="#{wedding.home.questions}"></span><h2 id="faq-title" th:text="#{wedding.home.faq.title}"></h2><a th:href="@{/help}" th:text="#{wedding.home.faq.help}"></a></header>
+        <div class="w-faq-list">
+            <details><summary th:text="#{wedding.home.faq.q1}"></summary><p th:text="#{wedding.home.faq.a1}"></p></details>
+            <details><summary th:text="#{wedding.home.faq.q2}"></summary><p th:text="#{wedding.home.faq.a2}"></p></details>
+            <details><summary th:text="#{wedding.home.faq.q3}"></summary><p th:text="#{wedding.home.faq.a3}"></p></details>
+            <details><summary th:text="#{wedding.home.faq.q4}"></summary><p th:text="#{wedding.home.faq.a4}"></p></details>
         </div>
     </section>
-    <section id="memories" class="home-section landing-memories" aria-labelledby="memories-title">
-        <div class="landing-memories-copy"><span class="eyebrow" th:text="#{landing.memories.eyebrow}"></span><h2 id="memories-title" th:text="#{landing.memories.title}"></h2><p th:text="#{landing.memories.body}"></p></div>
-        <figure class="landing-memories-art">
-            <div class="memory-sample-grid" aria-hidden="true">
-                <div class="memory-sample"><span class="memory-sample-art memory-sample-photo"></span><span th:text="#{landing.memories.card1}"></span></div>
-                <div class="memory-sample"><span class="memory-sample-art memory-sample-video"></span><span th:text="#{landing.memories.card2}"></span></div>
-                <div class="memory-sample"><span class="memory-sample-art memory-sample-photo"></span><span th:text="#{landing.memories.card3}"></span></div>
-            </div>
-            <figcaption><strong th:text="#{landing.memories.sample}"></strong> &middot; <span th:text="#{landing.memories.note}"></span></figcaption>
-        </figure>
-    </section>
-    <section id="benefits" class="home-section" aria-labelledby="benefits-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.benefits.eyebrow}"></span><h2 id="benefits-title" th:text="#{landing.benefits.title}"></h2></div></div>
-        <div class="feature-grid landing-features">
-            <article class="panel"><h3 th:text="#{landing.benefit.private.title}"></h3><p th:text="#{landing.benefit.private.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.benefit.currency.title}"></h3><p th:text="#{landing.benefit.currency.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.benefit.trace.title}"></h3><p th:text="#{landing.benefit.trace.body}"></p></article>
-            <article class="panel"><h3 th:text="#{landing.benefit.language.title}"></h3><p th:text="#{landing.benefit.language.body}"></p></article>
-        </div>
-    </section>
-    <section class="home-assurance" aria-labelledby="assurance-title">
-        <div class="assurance-symbol" aria-hidden="true">♡</div><div><span class="eyebrow" th:text="#{design.assurance.eyebrow}">Tradition, with peace of mind</span><h2 id="assurance-title" th:text="#{design.assurance.title}">A gift is a gesture. Keep the memory with care.</h2><p th:text="#{design.assurance.body}">Gifts are voluntary, never debts. Your event owner decides who can view private records, while independent reviews help your team account for every payment.</p></div><a class="btn btn-outline-primary" th:href="@{/about}" th:text="#{design.our.purpose}">Our purpose</a>
-    </section>
-    <section id="faq" class="home-section" aria-labelledby="faq-title">
-        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.faq.eyebrow}"></span><h2 id="faq-title" th:text="#{landing.faq.title}"></h2></div><a th:href="@{/faq}" th:text="#{landing.faq.more}"></a></div>
-        <div class="landing-faq">
-            <details th:each="n : ${ {1,2,3} }"><summary th:text="#{__${'landing.faq.q'+n}__}"></summary><p th:text="#{__${'landing.faq.a'+n}__}"></p></details>
-        </div>
-    </section>
-    <section class="home-section home-help" aria-labelledby="help-title">
-        <div><span class="eyebrow" th:text="#{design.help.eyebrow}">Here for your next step</span><h2 id="help-title" th:text="#{design.help.title}">Getting started should feel simple.</h2><p th:text="#{design.help.body}">Find practical guidance for preparing your event, welcoming guests, and closing your gift book.</p></div><div class="welcome-actions"><a class="btn btn-primary" th:href="@{/help}" th:text="#{nav.help}">Help</a><a class="btn btn-outline-primary" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a></div>
-    </section>
-    <section class="home-assurance landing-cta" aria-labelledby="cta-title">
-        <div><h2 id="cta-title" th:text="#{landing.cta.title}"></h2><p th:text="#{landing.cta.body}"></p></div>
-        <a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{nav.register}">Create account</a>
-        <a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
-    </section>
+    <section class="w-final" aria-labelledby="cta-title"><span class="w-final-flower" aria-hidden="true">&#10023;</span><span class="w-eyebrow" th:text="#{wedding.home.final.eyebrow}"></span><h2 id="cta-title" th:text="#{wedding.home.final.title}"></h2><p th:text="#{wedding.home.final.body}"></p><a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}"><span th:text="#{wedding.home.start}"></span><svg th:replace="~{fragments/wedding-icon :: icon('arrow')}"></svg></a><a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{wedding.home.my.weddings}"></a><a class="w-final-contact" th:href="@{/contact}" th:text="#{wedding.home.final.contact}"></a></section>
 </main>
-
 </html>

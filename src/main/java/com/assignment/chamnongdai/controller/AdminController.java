@@ -16,14 +16,25 @@ public class AdminController {
     private final BackupStatus backupStatus;
     private final OperationsHealth health;
     private final IdentityService identity;
-    public AdminController(Store db,Access access,AccountService accounts,WeddingService weddings,PlatformService platform,IdentityService identity,AdminDirectory directory,BackupStatus backupStatus,OperationsHealth health) {
+    private final SuperAdminOverview overview;
+    public AdminController(Store db,Access access,AccountService accounts,WeddingService weddings,PlatformService platform,IdentityService identity,AdminDirectory directory,BackupStatus backupStatus,OperationsHealth health,SuperAdminOverview overview) {
+        this.overview=overview;
         this.health=health;
         this.directory=directory;this.backupStatus=backupStatus;
         this.db=db; this.access=access; this.accounts=accounts; this.weddings=weddings; this.platform=platform; this.identity=identity;
     }
     @GetMapping public String index(Principal principal,Model model,@RequestParam(defaultValue="") String q,
-        @RequestParam(defaultValue="") String role,@RequestParam(defaultValue="") String status,@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="newest") String sort) {
+        @RequestParam(defaultValue="") String role,@RequestParam(defaultValue="") String status,@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="newest") String sort,
+        @RequestParam(defaultValue="") String section) {
         access.admin(principal,false);
+        Rules.choice(section,"","overview","users");
+        boolean defaultOverview = section.isEmpty() && q.isBlank() && role.isBlank() && status.isBlank()
+            && page==1 && "newest".equals(sort) && "SUPER_ADMIN".equals(access.user(principal).get("role"));
+        if ("overview".equals(section) || defaultOverview) {
+            access.admin(principal,true);
+            model.addAllAttributes(overview.load(access.id(principal)));
+            return "admin/overview";
+        }
         model.addAttribute("stats",db.one("""
             SELECT (SELECT count(*) FROM app_user) AS users,(SELECT count(*) FROM wedding) AS weddings,
             (SELECT count(*) FROM workspace) AS workspaces,(SELECT count(*) FROM app_user WHERE enabled) AS enabled,
