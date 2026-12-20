@@ -1,7 +1,7 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.notification.deliveries}, ~{::main})}">
-<main>
+<main class="ui-pilot">
     <a th:href="@{/admin/health}" th:text="#{ui.service.health.4a4deb}">← Service health</a>
     <h1 th:text="#{ui.notification.deliveries}">Notification deliveries</h1>
     <section class="panel">

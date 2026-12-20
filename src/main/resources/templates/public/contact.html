@@ -1,21 +1,22 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.contact}, ~{::main})}">
-<main>
-    <section class="panel reading-page">
-        <h1 th:text="#{nav.contact}"></h1>
-        <p th:if="${!siteSettings.support.isEmpty()}" th:text="${siteSettings.support}"></p>
+<main class="public-contact">
+    <header class="section-heading page-intro">
+        <span class="eyebrow" th:text="#{contact.eyebrow}">Contact</span>
+        <h1 th:text="#{nav.contact}">Contact</h1>
+        <p th:text="#{contact.intro}">Tell us what you need.</p>
+        <p class="contact-support" th:if="${siteSettings != null and !#strings.isEmpty(siteSettings.support)}" th:text="${siteSettings.support}"></p>
+    </header>
+    <section class="panel contact-panel">
         <form method="post" th:action="@{/contact}">
-            <div class="form-grid"><label class="field"><span th:text="#{field.name}"></span><input class="form-control"
-                        name="name" maxlength="120" autocomplete="name" required></label><label class="field"><span
-                        th:text="#{field.email}"></span><input class="form-control" type="email" name="email"
-                        maxlength="254" autocomplete="email" required></label></div>
-            <label class="field"><span th:text="#{field.subject}"></span><input class="form-control" name="subject"
-                    maxlength="160" required></label><label class="field"><span
-                    th:text="#{field.message}"></span><textarea class="form-control" name="message" rows="5"
-                    maxlength="3000" required></textarea></label>
-            <label hidden aria-hidden="true"><span th:text="#{ui.website}">Website</span><input name="website"
-                    tabindex="-1" autocomplete="off"></label><button class="btn btn-primary"
-                th:text="#{contact.send}"></button>
+            <div class="form-grid">
+                <label class="field"><span th:text="#{field.name}">Name</span><input class="form-control" name="name" maxlength="120" autocomplete="name" required></label>
+                <label class="field"><span th:text="#{field.email}">Email</span><input class="form-control" type="email" name="email" maxlength="254" autocomplete="email" required></label>
+            </div>
+            <label class="field"><span th:text="#{field.subject}">Subject</span><input class="form-control" name="subject" maxlength="160" required></label>
+            <label class="field"><span th:text="#{field.message}">Message</span><textarea class="form-control" name="message" rows="6" maxlength="3000" required></textarea></label>
+            <label hidden aria-hidden="true"><span th:text="#{ui.website}">Website</span><input name="website" tabindex="-1" autocomplete="off"></label>
+            <button class="btn btn-primary" th:text="#{contact.send}">Send request</button>
         </form>
     </section>
 </main>

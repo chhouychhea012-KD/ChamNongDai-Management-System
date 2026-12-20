@@ -3,17 +3,41 @@
     th:replace="~{fragments/layout :: shell(#{ui.event.overview}, ~{::main})}">
 <main>
     <div th:replace="~{fragments/event-nav :: nav}"></div>
-    <p><span th:text="#{event.code}"></span> <strong id="event-code" th:text="${event.event_code}"></strong></p>
-    <img class="img-fluid rounded mb-3" th:if="${canManage and event.cover_image!=null}"
-        th:src="@{/events/{event}/files/image/{id}(event=${event.id},id=${event.cover_image})}" th:alt="#{event.cover}">
-    <div class="metric-grid">
+    <section class="event-hero" th:aria-label="#{ui.event.overview}">
+        <img class="event-hero-cover" th:if="${canManage and event.cover_image!=null}"
+            th:src="@{/events/{event}/files/image/{id}(event=${event.id},id=${event.cover_image})}" th:alt="#{event.cover}">
+        <div class="event-hero-body">
+            <p class="event-hero-when"><span th:text="${event.event_date}"></span>
+                <strong class="event-countdown" th:if="${event.status != 'COMPLETED' and event.status != 'ARCHIVED' and event.status != 'CANCELLED'}"
+                    th:attr="data-countdown=${event.event_date},data-label-days=#{overview.countdown.days},data-label-day=#{overview.countdown.day},data-label-today=#{overview.countdown.today}"></strong></p>
+            <p class="event-hero-venue" th:if="${!#strings.isEmpty(event.venue)}" th:text="${event.venue}"></p>
+            <p class="event-code-chip"><span th:text="#{event.code}"></span> <strong id="event-code" th:text="${event.event_code}"></strong></p>
+        </div>
+    </section>
+    <div class="metric-grid event-stats">
         <article class="metric"><small th:text="#{ui.guest.records}">Guest records</small><strong
                 th:text="${attendance.guests}"></strong></article>
         <article class="metric"><small th:text="#{ui.invited.persons}">Invited persons</small><strong
                 th:text="${attendance.invited}"></strong></article>
         <article class="metric"><small th:text="#{ui.attendees}">Attendees</small><strong
-                th:text="${attendance.attended}"></strong></article>
+                th:text="${attendance.attended}"></strong>
+            <progress class="meter" th:if="${attendance.invited > 0}" th:max="${attendance.invited}"
+                th:value="${attendance.attended}" th:aria-label="#{ui.attendees}"></progress></article>
     </div>
+    <section class="panel empty-state" th:if="${attendance.guests == 0 and eventRole != 'FAMILY_MEMBER'}">
+        <p th:text="#{overview.empty.guests}">Start by adding your first guest.</p>
+        <a class="btn btn-primary" th:href="@{/events/{id}/guests(id=${event.id})}" th:text="#{ui.guests}">Guests</a>
+    </section>
+    <nav class="action-grid" th:aria-label="#{design.event.navigation}">
+        <a class="action-card" th:if="${eventRole != 'FAMILY_MEMBER'}" th:href="@{/events/{id}/guests(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><strong th:text="#{ui.guests}">Guests</strong><small th:text="#{overview.action.guests}"></small></a>
+        <a class="action-card" th:if="${canRecord}" th:href="@{/events/{id}/record(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9998;</span><strong th:text="#{ui.record.gift}">Record gift</strong><small th:text="#{overview.action.record}"></small></a>
+        <a class="action-card" th:if="${readGifts}" th:href="@{/events/{id}/gifts(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><strong th:text="#{ui.gift.book}">Gift book</strong><small th:text="#{overview.action.gifts}"></small></a>
+        <a class="action-card" th:if="${eventRole == 'OWNER'}" th:href="@{/events/{id}/memories(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#10084;</span><strong th:text="#{memory.title}">Memories</strong><small th:text="#{overview.action.memories}"></small></a>
+        <a class="action-card" th:href="@{/events/{id}/tasks(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#10003;</span><strong th:text="#{ui.tasks}">Tasks</strong><small th:text="#{overview.action.tasks}"></small></a>
+        <a class="action-card" th:if="${canManage}" th:href="@{/events/{id}/team(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9675;</span><strong th:text="#{ui.team}">Team</strong><small th:text="#{overview.action.team}"></small></a>
+        <a class="action-card" th:if="${canReview}" th:href="@{/events/{id}/planning(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><strong th:text="#{ui.budget.expenses}">Budget</strong><small th:text="#{overview.action.planning}"></small></a>
+        <a class="action-card" th:if="${readReports}" th:href="@{/events/{id}/reports(id=${event.id})}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><strong th:text="#{ui.reports}">Reports</strong><small th:text="#{overview.action.reports}"></small></a>
+    </nav>
     <div th:if="${canFinance}" class="metric-grid mt-3">
         <article class="metric accent"><small th:text="#{ui.confirmed.gift.value.usd.equivalent}">Confirmed gift value ·
                 USD equivalent</small><strong th:text="${'$' + totals.equivalent}"></strong></article>
@@ -27,8 +51,10 @@
     <div class="two-col mt-3">
         <section class="panel">
             <h2 th:text="#{ui.wedding.lifecycle}">Wedding lifecycle</h2>
-            <p th:text="#{ui.draft.preparing.ready.active.reconciling.completed.archived}">Draft → Preparing → Ready →
-                Active → Reconciling → Completed → Archived</p>
+            <ol class="lifecycle-steps" th:with="order=${ {'DRAFT','PREPARING','READY','ACTIVE','RECONCILING','COMPLETED','ARCHIVED'} },current=${order.indexOf(event.status)}">
+                <li th:each="s, stat : ${order}" th:classappend="${stat.index < current ? 'done' : (stat.index == current ? 'current' : '')}"
+                    th:attr="aria-current=${stat.index == current ? 'step' : null}"><span th:text="${@uiText.code(s,#locale)}"></span></li>
+            </ol>
             <div
                 th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY')}">
                 <h3 th:text="#{ui.readiness.checks}">Readiness checks</h3>

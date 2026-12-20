@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.platform.audit}, ~{::main})}">
-<main>
+<main class="ui-pilot">
     <section class="panel">
         <h2 th:text="#{ui.platform.audit.trail}">Platform audit trail</h2>
         <a th:href="@{/admin/audit/anomalies}" th:text="#{audit.signals}"></a>

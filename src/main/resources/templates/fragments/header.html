@@ -4,7 +4,16 @@
             th:if="${#strings.isEmpty(siteSettings?.logo)}" class="brand-icon" aria-hidden="true">♡</span><span><strong
                 th:text="${siteSettings != null ? siteSettings.brand : 'ChamNongDai'}">ChamNongDai</strong><small
                 lang="km">ចំណងដៃ</small></span></a>
-    <nav class="top-links" aria-label="Main navigation" th:aria-label="#{ui.main.navigation}"><a th:href="@{/help}"
+    <button type="button" class="navigation-toggle btn btn-outline-secondary" data-navigation-toggle hidden
+        th:attr="aria-controls=${currentUser != null ? 'workspace-navigation' : 'top-navigation'}"
+        aria-expanded="true"><span class="menu-glyph" aria-hidden="true">☰</span> <span th:text="#{design.menu}">Menu</span></button>
+    <nav id="top-navigation" class="top-links" aria-label="Main navigation" th:aria-label="#{ui.main.navigation}">
+        <th:block th:if="${currentUser == null}">
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <a th:href="@{/features}" th:text="#{nav.features}">Features</a>
+            <a th:href="@{/pricing}" th:text="#{nav.pricing}">Plans</a>
+        </th:block>
+        <a th:href="@{/help}"
             th:text="#{nav.help}"></a>
         <form method="post" th:action="@{/language}"><input type="hidden" name="locale"
                 th:value="${#locale.language == 'km' ? 'en' : 'km'}"><input type="hidden" name="page"

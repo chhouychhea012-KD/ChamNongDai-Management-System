@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{memory.title}, ~{::main})}">
+<main class="memories-page">
+    <a class="breadcrumb-link" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
+    <header class="memories-hero">
+        <div>
+            <span class="eyebrow memory-lock" th:text="#{memory.eyebrow}">Private to your event</span>
+            <h1 th:text="#{memory.title}">Ceremony memories</h1>
+            <p class="small" th:text="#{memory.privacy}">Only the current event owner can view and manage these files.</p>
+        </div>
+        <a class="btn btn-primary" href="#memory-upload" th:text="#{memory.add}">Add a photo or video</a>
+    </header>
+
+    <section id="memory-upload" class="panel memory-upload" aria-labelledby="memory-upload-title">
+        <h2 id="memory-upload-title" th:text="#{memory.add}">Add a photo or video</h2>
+        <form method="post" enctype="multipart/form-data" th:action="@{/events/{event}/memories(event=${event.id})}" data-memory-upload
+            th:data-max-bytes="${memoryLimitMb * 1048576}" th:data-error-type="#{memory.err.type}" th:data-error-size="#{memory.err.size(${memoryLimitMb})}" th:data-uploading="#{memory.uploading}" th:data-done="#{memory.upload.done}" th:data-failed="#{memory.upload.failed}">
+            <label class="memory-drop" for="memory-file">
+                <input id="memory-file" class="visually-hidden" name="file" type="file" required accept="image/jpeg,image/png,video/mp4,video/webm">
+                <span class="memory-drop-icon" aria-hidden="true">&#43;</span>
+                <strong th:text="#{memory.drop}">Tap to choose a photo or video</strong>
+                <small th:text="#{memory.types(${memoryLimitMb})}">JPEG/PNG photos; MP4/WebM videos.</small>
+            </label>
+            <div class="memory-selected" hidden>
+                <img class="memory-selected-image" alt="" hidden>
+                <p class="memory-selected-name"></p>
+            </div>
+            <label class="field"><span th:text="#{memory.caption}">Caption</span><input class="form-control" name="caption" required maxlength="160" th:value="${formCaption}" aria-describedby="memory-caption-help"></label>
+            <p id="memory-caption-help" class="small" th:text="#{memory.caption.help}">Give this memory a short description.</p>
+            <progress class="meter memory-progress" max="100" value="0" hidden th:aria-label="#{memory.uploading}"></progress>
+            <p class="memory-status" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary memory-submit" th:text="#{memory.upload}">Save memory</button>
+        </form>
+    </section>
+
+    <section class="panel memory-empty" th:if="${#lists.isEmpty(memories)}">
+        <span class="memory-empty-icon" aria-hidden="true">&#10084;</span>
+        <h2 th:text="#{memory.empty}">Keep the moments that matter.</h2>
+        <p th:text="#{memory.empty.help}">Add your first ceremony photo or video.</p>
+        <a class="btn btn-outline-primary" href="#memory-upload" th:text="#{memory.add}">Add a photo or video</a>
+    </section>
+
+    <section class="memory-gallery-wrap" th:unless="${#lists.isEmpty(memories)}">
+        <div class="memory-filters" role="group" th:aria-label="#{memory.gallery}" hidden>
+            <button type="button" class="memory-filter active" data-filter="ALL" th:text="#{memory.filter.all}">All</button>
+            <button type="button" class="memory-filter" data-filter="PHOTO" th:text="#{memory.filter.photos}">Photos</button>
+            <button type="button" class="memory-filter" data-filter="VIDEO" th:text="#{memory.filter.videos}">Videos</button>
+        </div>
+        <ul class="memory-gallery" th:aria-label="#{memory.gallery}">
+            <li class="memory-item" th:each="memory : ${memories}" th:data-kind="${memory.media_kind}">
+                <a class="memory-tile" target="_blank" rel="noopener"
+                    th:href="@{/events/{event}/memories/{id}/media(event=${event.id},id=${memory.id})}"
+                    th:data-kind="${memory.media_kind}" th:data-caption="${memory.caption}">
+                    <img th:if="${memory.media_kind=='PHOTO'}" th:src="@{/events/{event}/memories/{id}/media(event=${event.id},id=${memory.id})}" th:alt="${memory.caption}" loading="lazy">
+                    <video th:if="${memory.media_kind=='VIDEO'}" muted playsinline preload="metadata" aria-hidden="true"
+                        th:src="@{/events/{event}/memories/{id}/media(event=${event.id},id=${memory.id})} + '#t=0.1'"></video>
+                    <span class="memory-badge" th:if="${memory.media_kind=='VIDEO'}"><span aria-hidden="true">&#9654;</span> <span th:text="#{memory.video}">Video</span></span>
+                    <span class="memory-caption"><strong th:text="${memory.caption}"></strong><small th:text="${@displayFormat.date(memory.created_at,currentUser)}"></small></span>
+                </a>
+                <details class="memory-manage">
+                    <summary th:text="#{memory.manage}">Manage</summary>
+                    <p class="small memory-file-info"><span th:text="${memory.original_filename}"></span> &middot; <span th:text="${@displayFormat.number(memory.byte_size,currentUser)}"></span> <span th:text="#{memory.bytes}">bytes</span></p>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/events/{event}/memories/{id}/media(event=${event.id},id=${memory.id},download=true)}" th:text="#{memory.download}">Download</a>
+                    <form method="post" th:action="@{/events/{event}/memories/{id}/caption(event=${event.id},id=${memory.id})}"><input type="hidden" name="version" th:value="${memory.version}"><label class="field"><span th:text="#{memory.caption}">Caption</span><input class="form-control" name="caption" required maxlength="160" th:value="${memory.caption}"></label><button class="btn btn-outline-primary btn-sm" th:text="#{memory.save.caption}">Save caption</button></form>
+                    <form method="post" th:action="@{/events/{event}/memories/{id}/remove(event=${event.id},id=${memory.id})}" th:attr="data-confirm=#{memory.remove.confirm}"><input type="hidden" name="version" th:value="${memory.version}"><button class="btn btn-outline-danger btn-sm" th:text="#{memory.remove}">Remove memory</button></form>
+                </details>
+            </li>
+        </ul>
+    </section>
+
+    <nav class="directory-pages" th:aria-label="#{memory.pages}"><a th:if="${page>1}" th:href="@{/events/{event}/memories(event=${event.id},page=${page-1})}" th:text="#{ui.previous}"></a><a th:if="${hasNext}" th:href="@{/events/{event}/memories(event=${event.id},page=${page+1})}" th:text="#{ui.next}"></a></nav>
+
+    <dialog class="memory-dialog" id="memory-dialog" aria-labelledby="memory-dialog-caption">
+        <button type="button" class="memory-dialog-close" data-dialog-close th:aria-label="#{memory.close}">&times;</button>
+        <button type="button" class="memory-dialog-nav memory-dialog-prev" data-dialog-prev th:aria-label="#{ui.previous}">&#8249;</button>
+        <div class="memory-dialog-stage"></div>
+        <button type="button" class="memory-dialog-nav memory-dialog-next" data-dialog-next th:aria-label="#{ui.next}">&#8250;</button>
+        <p id="memory-dialog-caption" class="memory-dialog-caption"></p>
+    </dialog>
+</main>
+
+</html>

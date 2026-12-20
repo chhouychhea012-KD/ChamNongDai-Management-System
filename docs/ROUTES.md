@@ -4,6 +4,11 @@ The application serves Spring MVC pages, forms and file downloads. Each POST use
 
 | Method | Route | Controller | Access boundary |
 |---|---|---|---|
+| GET | `/events/{event}/memories` | [MemoryController](../src/main/java/com/assignment/chamnongdai/controller/MemoryController.java) | Current event owner |
+| POST | `/events/{event}/memories` | [MemoryController](../src/main/java/com/assignment/chamnongdai/controller/MemoryController.java) | Current event owner, CSRF, media and quota validation |
+| GET | `/events/{event}/memories/{id}/media` | [MemoryController](../src/main/java/com/assignment/chamnongdai/controller/MemoryController.java) | Current event owner; event-scoped metadata lookup |
+| POST | `/events/{event}/memories/{id}/caption` | [MemoryController](../src/main/java/com/assignment/chamnongdai/controller/MemoryController.java) | Current event owner, CSRF, current version |
+| POST | `/events/{event}/memories/{id}/remove` | [MemoryController](../src/main/java/com/assignment/chamnongdai/controller/MemoryController.java) | Current event owner, CSRF, current version |
 | POST | `/login` | SecurityConfig | Credentials |
 | POST | `/logout` | SecurityConfig | Session logout |
 | GET | `/admin` | [AdminController](../src/main/java/com/assignment/chamnongdai/controller/AdminController.java) | Platform administrator |

@@ -7,12 +7,12 @@ A server-rendered Cambodian wedding gift management application. No REST API, SP
 
 The [website template inventory](docs/TEMPLATE-COVERAGE.md) maps each page and shared fragment to its renderer and checks its form and link destinations.
 
-The [UI redesign plan](docs/UI-REDESIGN.md) maps the DropX design to ChamNongDai’s workflows and describes the admin dashboard and guest directory pilot.
+The [UI redesign plan](docs/UI-REDESIGN.md) describes the shared burgundy and ivory interface, workflow navigation and earlier dashboard pilot. See the [source architecture and complete table inventory](docs/UI-ARCHITECTURE.md) and [current UI verification](docs/UI-VERIFICATION.md) for implementation details and testing limits.
 
 Start with the [full product implementation status](docs/IMPLEMENTATION-STATUS.md) for the 48 modules and [feature register](docs/FEATURE-TRACEABILITY.md) for the 335 numbered requirements. The [217-feature acceptance report](docs/ACCEPTANCE-FOLLOWUP.md) identifies open software work, and the [provider and venue checklist](docs/acceptance/PROVIDER-AND-VENUE.md) lists the responsible parties and evidence needed on site. The [release verification](docs/RELEASE-VERIFICATION.md) distinguishes the original 34 acceptance cases from the expanded PostgreSQL, browser and financial tests. [Deployment instructions](docs/DEPLOYMENT.md) cover first startup, upgrades, role grants and backup.
 
 ## 1. Prerequisites
-- JDK 21 or newer with a Java 21 compilation target.
+- JDK 25 or newer with a Java 25 compilation target.
 - Maven 3.9+ installed and available on PATH, internet access for Maven dependencies.
 - PostgreSQL 17 or 18. The Compose file pins PostgreSQL 17. The release acceptance run used PostgreSQL 18.4.
 - Bootstrap 5.3.3 is bundled. Install Chromium on the application host for native PDF generation.
@@ -27,10 +27,12 @@ The initialization SQL runs once on a new volume and gives the application a non
 Option B: using pgAdmin, create a login role `chamnongdai` with your own password, create a database named `chamnongdai` owned by that role, then configure the following variables. Flyway automatically creates the tables. Do not run the migration twice manually.
 
 ## 4. Windows PowerShell setup
+For authentication failures, follow [PostgreSQL startup troubleshooting](docs/POSTGRESQL-STARTUP.md) for port 5433, pgAdmin role setup, hidden password entry, and Flyway verification.
+
 ```powershell
 java -version
 mvn -version
-$env:DB_URL="jdbc:postgresql://localhost:5432/chamnongdai"
+$env:DB_URL="jdbc:postgresql://localhost:5433/chamnongdai"
 $env:DB_USER="chamnongdai"
 $env:DB_PASSWORD="<your configured PostgreSQL password>"
 $env:DB_ADMIN_PASSWORD="<separate password for new Compose volumes>" # Compose only

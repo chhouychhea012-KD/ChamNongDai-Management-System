@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TOP_FILES = ("pom.xml", "README.md", "compose.yaml", ".env.example", ".gitignore")
+TOP_FILES = ("pom.xml", "README.md", "compose.yaml", ".env.example", ".gitignore", ".gitattributes")
 SOURCE_DIRS = ("src", "db", "ops", "docs")
 TARGET = ROOT / "target"
 

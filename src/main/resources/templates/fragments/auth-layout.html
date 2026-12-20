@@ -5,12 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" th:content="#{meta.description}">
+    <link rel="icon" type="image/png" th:href="@{/images/brand.png}">
     <title th:text="${title} + ' | ' + ${siteSettings?.brand ?: 'ChamNongDai'}">ChamNongDai</title>
     <link th:href="@{/vendor/bootstrap-5.3.3.min.css}" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/branding.css}">
     <link rel="stylesheet" th:href="@{/css/auth.css?v=4}">
+    <link rel="stylesheet" th:href="@{/css/ceremony-ui.css}">
 </head>
 <body class="auth-page"
     th:attr="data-large-text=${currentUser?.large_text},data-high-contrast=${currentUser?.high_contrast},data-reduced-motion=${currentUser?.reduced_motion},data-palette=${siteSettings?.palette ?: 'original'}"

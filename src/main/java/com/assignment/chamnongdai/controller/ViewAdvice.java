@@ -45,6 +45,12 @@ public class ViewAdvice {
         }
     }
     @ExceptionHandler(AccessDeniedException.class) @ResponseStatus(HttpStatus.FORBIDDEN) public String denied(){return "error/403";}
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public String uploadTooLarge(Model model) {
+        model.addAttribute("error", "This upload exceeds the server file size limit. Choose a smaller file and try again.");
+        return "error/400";
+    }
     @ExceptionHandler(IllegalArgumentException.class) @ResponseStatus(HttpStatus.BAD_REQUEST) public String invalid(IllegalArgumentException e,Model m){m.addAttribute("error",e.getMessage());return "error/400";}
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)

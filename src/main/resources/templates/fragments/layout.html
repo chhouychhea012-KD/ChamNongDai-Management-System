@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" th:content="#{meta.description}">
+    <link rel="icon" type="image/png" th:href="@{/images/brand.png}">
     <title th:text="${title} + ' | ' + ${siteSettings?.brand ?: 'ChamNongDai'}">ChamNongDai</title>
     <link th:href="@{/vendor/bootstrap-5.3.3.min.css}" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -12,6 +13,7 @@
     <link rel="stylesheet" th:href="@{/css/dashboard-ui.css}">
     <link rel="stylesheet" th:href="@{/css/branding.css}">
     <link rel="stylesheet" th:href="@{/css/presentation.css}">
+    <link rel="stylesheet" th:href="@{/css/ceremony-ui.css}">
 </head>
 
 <body
@@ -24,7 +26,7 @@
             th:text="${#locale.language=='km'?maintenanceNotice.notice_km:maintenanceNotice.notice_en}"></span> · <span
             th:text="#{maintenance.until(${#strings.toString(maintenanceNotice.ends_at)})}"></span></aside>
     <div class="app-shell" th:classappend="${currentUser != null} ? ' signed-in' : ''">
-        <aside th:if="${currentUser != null}">
+        <aside id="workspace-navigation" th:if="${currentUser != null}">
             <nav th:if="${adminArea == true}" th:insert="~{fragments/admin-sidebar :: sidebar}" th:remove="tag"></nav>
             <nav th:unless="${adminArea == true}" th:insert="~{fragments/sidebar :: sidebar}" th:remove="tag"></nav>
         </aside>

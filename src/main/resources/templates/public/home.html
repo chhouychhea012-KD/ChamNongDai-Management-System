@@ -1,24 +1,101 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.ceremony.gift.book}, ~{::main})}">
-<main>
+<main class="public-home">
     <aside th:if="${notice != null}" class="alert alert-info"><strong th:text="${notice.title}"></strong> <span
             th:text="${notice.body}"></span></aside>
-    <section class="hero">
-        <div class="hero-copy">
-            <p class="khmer-title" lang="km">សៀវភៅចំណងដៃឌីជីថល</p>
-            <h1 th:text="#{home.title}"></h1>
-            <p th:text="#{about.body}"></p><a class="btn btn-primary btn-lg" th:href="@{/register}"
-                th:text="#{home.start}"></a>
+    <section class="welcome-hero" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+            <span class="eyebrow" th:text="#{design.home.eyebrow}">Made for Cambodian celebrations</span>
+            <h1 id="welcome-title" th:text="#{landing.hero.title}">Preserve Your ChamNongDai. Keep Your Memories Forever.</h1>
+            <p class="welcome-description" th:text="#{landing.hero.body}"></p>
+            <div class="welcome-actions">
+                <a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{nav.register}">Create account</a>
+                <a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
+                <a class="welcome-secondary" href="#how-it-works"><span th:text="#{landing.cta.how}">See how it works</span> <span aria-hidden="true">↗</span></a>
+            </div>
+            <ul class="welcome-points"><li th:text="#{design.home.khmer}">Khmer &amp; English</li><li th:text="#{design.home.currencies}">USD &amp; KHR</li><li th:text="#{design.home.private}">Access you control</li></ul>
         </div>
-        <div class="hero-art"><img th:src="@{/images/brand.png}" alt="ChamNongDai"></div>
+        <div class="celebration-art" aria-hidden="true">
+            <div class="art-orbit"></div><span class="art-flower art-flower-one">✳</span><span class="art-flower art-flower-two">✳</span>
+            <div class="ceremony-book"><span class="book-rule"></span><span class="book-heart">♡</span><span class="book-brand">ChamNongDai</span><span class="book-khmer" lang="km">ចំណងដៃ</span><span class="book-caption" th:text="#{design.book.caption}">Your ceremony gift book</span><span class="book-rule"></span></div>
+            <div class="art-envelope"><span>♡</span></div>
+            <div class="art-tag"><span class="art-check">✓</span><span th:text="#{design.art.caption}">Thoughtfully organized. Fondly remembered.</span></div>
+        </div>
     </section>
-    <div class="feature-grid mt-4">
-        <article class="panel" th:each="key : ${ { 'guests','record','close' } }">
-            <h2 th:text="#{__${'home.'+key}__}"></h2>
-            <p th:text="#{__${'home.'+key+'.detail'}__}"></p>
-        </article>
-    </div>
+    <section class="home-section" aria-labelledby="who-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.who.eyebrow}"></span><h2 id="who-title" th:text="#{landing.who.title}"></h2></div></div>
+        <div class="feature-grid welcome-features">
+            <article class="panel"><h3 th:text="#{landing.who.host.title}"></h3><p th:text="#{landing.who.host.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.who.staff.title}"></h3><p th:text="#{landing.who.staff.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.who.family.title}"></h3><p th:text="#{landing.who.family.body}"></p></article>
+        </div>
+    </section>
+    <section class="home-section" aria-labelledby="problem-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.problem.eyebrow}"></span><h2 id="problem-title" th:text="#{landing.problem.title}"></h2></div></div>
+        <div class="feature-grid welcome-features">
+            <article class="panel"><h3 th:text="#{landing.problem.book.title}"></h3><p th:text="#{landing.problem.book.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.problem.cash.title}"></h3><p th:text="#{landing.problem.cash.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.problem.memory.title}"></h3><p th:text="#{landing.problem.memory.body}"></p></article>
+        </div>
+    </section>
+    <section id="features" class="home-section" aria-labelledby="features-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.features.eyebrow}"></span><h2 id="features-title" th:text="#{landing.features.title}"></h2></div></div>
+        <div class="feature-grid landing-features">
+            <article class="panel"><h3 th:text="#{landing.feature.guests.title}"></h3><p th:text="#{landing.feature.guests.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.feature.gifts.title}"></h3><p th:text="#{landing.feature.gifts.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.feature.cash.title}"></h3><p th:text="#{landing.feature.cash.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.feature.plan.title}"></h3><p th:text="#{landing.feature.plan.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.feature.memories.title}"></h3><p th:text="#{landing.feature.memories.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.feature.team.title}"></h3><p th:text="#{landing.feature.team.body}"></p></article>
+        </div>
+    </section>
+    <section id="how-it-works" class="home-section" aria-labelledby="steps-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{design.how.eyebrow}">From the first invitation to the final count</span><h2 id="steps-title" th:text="#{design.how.title}">A little structure. A calmer celebration.</h2></div><a href="#features" th:text="#{design.all.features}">Explore the features →</a></div>
+        <div class="feature-grid landing-steps">
+            <article class="panel"><span class="step-number">01</span><h3 th:text="#{landing.step1.title}"></h3><p th:text="#{landing.step1.body}"></p></article>
+            <article class="panel"><span class="step-number">02</span><h3 th:text="#{landing.step2.title}"></h3><p th:text="#{landing.step2.body}"></p></article>
+            <article class="panel"><span class="step-number">03</span><h3 th:text="#{landing.step3.title}"></h3><p th:text="#{landing.step3.body}"></p></article>
+            <article class="panel"><span class="step-number">04</span><h3 th:text="#{landing.step4.title}"></h3><p th:text="#{landing.step4.body}"></p></article>
+        </div>
+    </section>
+    <section id="memories" class="home-section landing-memories" aria-labelledby="memories-title">
+        <div class="landing-memories-copy"><span class="eyebrow" th:text="#{landing.memories.eyebrow}"></span><h2 id="memories-title" th:text="#{landing.memories.title}"></h2><p th:text="#{landing.memories.body}"></p></div>
+        <figure class="landing-memories-art">
+            <div class="memory-sample-grid" aria-hidden="true">
+                <div class="memory-sample"><span class="memory-sample-art memory-sample-photo"></span><span th:text="#{landing.memories.card1}"></span></div>
+                <div class="memory-sample"><span class="memory-sample-art memory-sample-video"></span><span th:text="#{landing.memories.card2}"></span></div>
+                <div class="memory-sample"><span class="memory-sample-art memory-sample-photo"></span><span th:text="#{landing.memories.card3}"></span></div>
+            </div>
+            <figcaption><strong th:text="#{landing.memories.sample}"></strong> &middot; <span th:text="#{landing.memories.note}"></span></figcaption>
+        </figure>
+    </section>
+    <section id="benefits" class="home-section" aria-labelledby="benefits-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.benefits.eyebrow}"></span><h2 id="benefits-title" th:text="#{landing.benefits.title}"></h2></div></div>
+        <div class="feature-grid landing-features">
+            <article class="panel"><h3 th:text="#{landing.benefit.private.title}"></h3><p th:text="#{landing.benefit.private.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.benefit.currency.title}"></h3><p th:text="#{landing.benefit.currency.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.benefit.trace.title}"></h3><p th:text="#{landing.benefit.trace.body}"></p></article>
+            <article class="panel"><h3 th:text="#{landing.benefit.language.title}"></h3><p th:text="#{landing.benefit.language.body}"></p></article>
+        </div>
+    </section>
+    <section class="home-assurance" aria-labelledby="assurance-title">
+        <div class="assurance-symbol" aria-hidden="true">♡</div><div><span class="eyebrow" th:text="#{design.assurance.eyebrow}">Tradition, with peace of mind</span><h2 id="assurance-title" th:text="#{design.assurance.title}">A gift is a gesture. Keep the memory with care.</h2><p th:text="#{design.assurance.body}">Gifts are voluntary, never debts. Your event owner decides who can view private records, while independent reviews help your team account for every payment.</p></div><a class="btn btn-outline-primary" th:href="@{/about}" th:text="#{design.our.purpose}">Our purpose</a>
+    </section>
+    <section id="faq" class="home-section" aria-labelledby="faq-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.faq.eyebrow}"></span><h2 id="faq-title" th:text="#{landing.faq.title}"></h2></div><a th:href="@{/faq}" th:text="#{landing.faq.more}"></a></div>
+        <div class="landing-faq">
+            <details th:each="n : ${ {1,2,3} }"><summary th:text="#{__${'landing.faq.q'+n}__}"></summary><p th:text="#{__${'landing.faq.a'+n}__}"></p></details>
+        </div>
+    </section>
+    <section class="home-section home-help" aria-labelledby="help-title">
+        <div><span class="eyebrow" th:text="#{design.help.eyebrow}">Here for your next step</span><h2 id="help-title" th:text="#{design.help.title}">Getting started should feel simple.</h2><p th:text="#{design.help.body}">Find practical guidance for preparing your event, welcoming guests, and closing your gift book.</p></div><div class="welcome-actions"><a class="btn btn-primary" th:href="@{/help}" th:text="#{nav.help}">Help</a><a class="btn btn-outline-primary" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a></div>
+    </section>
+    <section class="home-assurance landing-cta" aria-labelledby="cta-title">
+        <div><h2 id="cta-title" th:text="#{landing.cta.title}"></h2><p th:text="#{landing.cta.body}"></p></div>
+        <a class="btn btn-primary btn-lg" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{nav.register}">Create account</a>
+        <a class="btn btn-primary btn-lg" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
+    </section>
 </main>
 
 </html>

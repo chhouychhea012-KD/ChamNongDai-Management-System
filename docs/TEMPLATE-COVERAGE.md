@@ -1,6 +1,6 @@
 # Website template and handler inventory
 
-111 template files, 92 page templates, 19 shared fragments, 139 fragment inclusions, 280 forms, 575 method-and-path or asset references, 49 context-dependent references.
+113 template files, 93 page templates, 20 shared fragments, 142 fragment inclusions, 284 forms, 609 method-and-path or asset references, 49 context-dependent references.
 
 Every file below has a handler or an including template. A role or workflow state can gate access to its controls. The route checks match GET and POST separately; asset references resolve to bundled files. Context-dependent references include current-page filters, chart drill-downs, invitation QR images, and form targets supplied by the controller. The restricted-role HTTP and browser suites exercise the rendered destinations and mutations. The owner column records the controller or parent view that renders each file.
 
@@ -29,7 +29,7 @@ Every file below has a handler or an including template. A role or workflow stat
 | [auth/recovery](../src/main/resources/templates/auth/recovery.html) | Page | `PublicController` | 2 | 1 | 2 |
 | [auth/register](../src/main/resources/templates/auth/register.html) | Page | `PublicController` | 1 | 3 | 0 |
 | [dashboard/calendar](../src/main/resources/templates/dashboard/calendar.html) | Page | `CeremonyController` | 1 | 4 | 1 |
-| [dashboard/index](../src/main/resources/templates/dashboard/index.html) | Page | `DashboardController` | 2 | 18 | 0 |
+| [dashboard/index](../src/main/resources/templates/dashboard/index.html) | Page | `DashboardController` | 2 | 20 | 0 |
 | [dashboard/new-event](../src/main/resources/templates/dashboard/new-event.html) | Page | `DashboardController` | 1 | 1 | 0 |
 | [dashboard/notice-settings](../src/main/resources/templates/dashboard/notice-settings.html) | Page | `NoticeSettingsController` | 1 | 2 | 0 |
 | [dashboard/notifications](../src/main/resources/templates/dashboard/notifications.html) | Page | `NotificationController` | 3 | 8 | 0 |
@@ -67,6 +67,7 @@ Every file below has a handler or an including template. A role or workflow stat
 | [event/item-transfer-form](../src/main/resources/templates/event/item-transfer-form.html) | Fragment | Included by `event/item-custody` | 1 | 1 | 0 |
 | [event/items](../src/main/resources/templates/event/items.html) | Page | `ItemController` | 4 | 9 | 1 |
 | [event/journal](../src/main/resources/templates/event/journal.html) | Page | `EventController` | 1 | 2 | 3 |
+| [event/memories](../src/main/resources/templates/event/memories.html) | Page | `MemoryController` | 3 | 9 | 0 |
 | [event/overview](../src/main/resources/templates/event/overview.html) | Page | `EventController` | 5 | 10 | 0 |
 | [event/paper-intake](../src/main/resources/templates/event/paper-intake.html) | Page | `PaperIntakeController` | 3 | 5 | 0 |
 | [event/planning-reviews](../src/main/resources/templates/event/planning-reviews.html) | Fragment | Included by `event/planning` | 2 | 2 | 0 |
@@ -87,22 +88,23 @@ Every file below has a handler or an including template. A role or workflow stat
 | [event/team](../src/main/resources/templates/event/team.html) | Page | `EventController` | 10 | 14 | 1 |
 | [fragments/adjustment](../src/main/resources/templates/fragments/adjustment.html) | Fragment | Included by `event/approvals`, `event/gift-detail` | 0 | 2 | 0 |
 | [fragments/admin-sidebar](../src/main/resources/templates/fragments/admin-sidebar.html) | Fragment | Included by `fragments/layout` | 0 | 12 | 0 |
-| [fragments/alerts](../src/main/resources/templates/fragments/alerts.html) | Fragment | Included by `fragments/layout` | 0 | 0 | 0 |
-| [fragments/event-nav](../src/main/resources/templates/fragments/event-nav.html) | Fragment | Included by `event/approvals`, `event/audit`, `event/bank`, `event/cash` and 11 more views | 0 | 15 | 0 |
+| [fragments/alerts](../src/main/resources/templates/fragments/alerts.html) | Fragment | Included by `fragments/auth-layout`, `fragments/layout` | 0 | 0 | 0 |
+| [fragments/auth-layout](../src/main/resources/templates/fragments/auth-layout.html) | Fragment | Included by `auth/login`, `auth/mfa`, `auth/recovery`, `auth/register` | 1 | 12 | 0 |
+| [fragments/event-nav](../src/main/resources/templates/fragments/event-nav.html) | Fragment | Included by `event/approvals`, `event/audit`, `event/bank`, `event/cash` and 11 more views | 0 | 16 | 0 |
 | [fragments/footer](../src/main/resources/templates/fragments/footer.html) | Fragment | Included by `fragments/layout` | 0 | 6 | 0 |
 | [fragments/gift-filters](../src/main/resources/templates/fragments/gift-filters.html) | Fragment | Included by `event/analytics`, `event/export-jobs`, `event/gifts`, `event/reports` | 0 | 0 | 0 |
-| [fragments/header](../src/main/resources/templates/fragments/header.html) | Fragment | Included by `fragments/layout` | 2 | 8 | 0 |
-| [fragments/layout](../src/main/resources/templates/fragments/layout.html) | Fragment | Included by `admin/account`, `admin/audit`, `admin/billing`, `admin/bulk` and 86 more views | 0 | 6 | 0 |
+| [fragments/header](../src/main/resources/templates/fragments/header.html) | Fragment | Included by `fragments/layout` | 2 | 11 | 0 |
+| [fragments/layout](../src/main/resources/templates/fragments/layout.html) | Fragment | Included by `admin/account`, `admin/audit`, `admin/billing`, `admin/bulk` and 83 more views | 0 | 8 | 0 |
 | [fragments/presentation](../src/main/resources/templates/fragments/presentation.html) | Fragment | Included by `dashboard/profile` | 1 | 1 | 0 |
 | [fragments/readiness](../src/main/resources/templates/fragments/readiness.html) | Fragment | Included by `event/overview` | 1 | 5 | 1 |
 | [fragments/shift-custody](../src/main/resources/templates/fragments/shift-custody.html) | Fragment | Included by `event/cash` | 2 | 2 | 0 |
-| [fragments/sidebar](../src/main/resources/templates/fragments/sidebar.html) | Fragment | Included by `fragments/layout` | 0 | 8 | 0 |
+| [fragments/sidebar](../src/main/resources/templates/fragments/sidebar.html) | Fragment | Included by `fragments/layout` | 0 | 9 | 0 |
 | [fragments/task-schedule](../src/main/resources/templates/fragments/task-schedule.html) | Fragment | Included by `event/tasks` | 3 | 5 | 1 |
 | [fragments/transfer-replacement](../src/main/resources/templates/fragments/transfer-replacement.html) | Fragment | Included by `event/gift-detail` | 1 | 1 | 0 |
 | [fragments/workspace-brand](../src/main/resources/templates/fragments/workspace-brand.html) | Fragment | Included by `workspace/detail` | 1 | 2 | 0 |
 | [public/about](../src/main/resources/templates/public/about.html) | Page | `PublicController` | 0 | 2 | 0 |
 | [public/contact](../src/main/resources/templates/public/contact.html) | Page | `PublicController` | 1 | 1 | 0 |
-| [public/home](../src/main/resources/templates/public/home.html) | Page | `PublicController` | 0 | 2 | 0 |
+| [public/home](../src/main/resources/templates/public/home.html) | Page | `PublicController` | 0 | 6 | 0 |
 | [public/invitation](../src/main/resources/templates/public/invitation.html) | Page | `InvitationController` | 4 | 9 | 1 |
 | [public/page](../src/main/resources/templates/public/page.html) | Page | `PublicController` | 1 | 1 | 1 |
 | [public/pricing](../src/main/resources/templates/public/pricing.html) | Page | `PublicController` | 0 | 1 | 0 |

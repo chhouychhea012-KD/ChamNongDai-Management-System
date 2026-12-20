@@ -1,0 +1,2 @@
+# Preserve the exact upstream Bootstrap bytes used by Subresource Integrity.
+src/main/resources/static/vendor/bootstrap-5.3.3.min.css text eol=lf

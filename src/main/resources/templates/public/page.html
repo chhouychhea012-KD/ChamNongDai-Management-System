@@ -14,18 +14,55 @@
         <h1 th:text="#{nav.about}"></h1>
         <p th:text="#{about.body}"></p>
     </section>
-    <section class="panel reading-page" th:if="${page == 'faq' or page == 'help' or page == 'features'}">
-        <h1 th:text="${page == 'features'} ? #{nav.features} : #{nav.help}"></h1>
-        <form th:if="${page != 'features'}" method="get" class="inline-form"><label class="field"><span
-                    th:text="#{help.search}"></span><input class="form-control" name="q" maxlength="120"
-                    th:value="${q}"></label><button class="btn btn-outline-secondary" th:text="#{search}"></button>
+    <section class="public-features" th:if="${page == 'features' and document == null}" aria-labelledby="features-page-title">
+        <div class="section-heading"><div><span class="eyebrow" th:text="#{landing.features.eyebrow}"></span><h1 id="features-page-title" th:text="#{landing.features.title}"></h1></div></div>
+        <div class="feature-grid landing-features">
+            <article class="panel" th:each="card : ${ {'guests','gifts','cash','plan','memories','team'} }">
+                <h2 class="feature-card-title" th:text="#{__${'landing.feature.'+card+'.title'}__}"></h2>
+                <p th:text="#{__${'landing.feature.'+card+'.body'}__}"></p>
+                <ul class="feature-tools" th:switch="${card}">
+                    <th:block th:case="'guests'"><li th:text="#{ui.guests}"></li><li th:text="#{ui.invitations.and.rsvp}"></li><li th:text="#{ui.attendance}"></li><li th:text="#{ui.seating.plan}"></li></th:block>
+                    <th:block th:case="'gifts'"><li th:text="#{ui.gift.book}"></li><li th:text="#{paper.title}"></li></th:block>
+                    <th:block th:case="'cash'"><li th:text="#{ui.cash.control}"></li><li th:text="#{ui.bank.reconciliation}"></li><li th:text="#{ui.approvals}"></li><li th:text="#{inventory.custody}"></li></th:block>
+                    <th:block th:case="'plan'"><li th:text="#{ui.budget.expenses}"></li><li th:text="#{ui.tasks}"></li></th:block>
+                    <th:block th:case="'memories'"><li th:text="#{memory.title}"></li></th:block>
+                    <th:block th:case="'team'"><li th:text="#{ui.team}"></li></th:block>
+                </ul>
+            </article>
+            <article class="panel">
+                <h2 class="feature-card-title" th:text="#{design.nav.reports}"></h2>
+                <p th:text="#{landing.benefit.trace.body}"></p>
+                <ul class="feature-tools"><li th:text="#{ui.reports}"></li><li th:text="#{ui.analytics}"></li><li th:text="#{ui.audit}"></li></ul>
+            </article>
+        </div>
+        <div class="welcome-actions">
+            <a class="btn btn-primary" th:if="${currentUser == null}" th:href="@{/register}" th:text="#{nav.register}">Create account</a>
+            <a class="btn btn-primary" th:if="${currentUser != null}" th:href="@{/dashboard}" th:text="#{nav.workspace}">My workspace</a>
+            <a class="btn btn-outline-primary" th:href="@{/faq}" th:text="#{landing.faq.more}"></a>
+        </div>
+    </section>
+    <section class="public-help" th:if="${page == 'faq' or page == 'help'}" aria-labelledby="help-title">
+        <header class="section-heading page-intro">
+            <span class="eyebrow" th:text="#{help.eyebrow}">Help centre</span>
+            <h1 id="help-title" th:text="${page == 'faq'} ? #{landing.faq.title} : #{nav.help}">Help</h1>
+            <p th:text="#{help.intro}"></p>
+        </header>
+        <form method="get" class="help-search" role="search">
+            <label class="field"><span th:text="#{help.search}">Search help topics</span><input class="form-control" type="search" name="q" maxlength="120" th:value="${q}"></label>
+            <button class="btn btn-outline-primary" th:text="#{search}">Search</button>
         </form>
-        <article class="help-topic" th:each="topic : ${topics}">
-            <h2 th:text="${topic[0]}"></h2>
-            <p th:text="${topic[1]}"></p>
-        </article>
-        <p th:if="${topics.isEmpty()}" th:text="#{help.empty}"></p><a th:href="@{/contact}"
-            th:text="#{nav.contact}"></a>
+        <div class="help-list">
+            <details class="panel help-topic" th:each="topic, stat : ${topics}" th:open="${stat.first and !#strings.isEmpty(q)}">
+                <summary th:text="${topic[0]}"></summary>
+                <p th:text="${topic[1]}"></p>
+            </details>
+            <p class="panel empty-state" th:if="${topics.isEmpty()}" th:text="#{help.empty}"></p>
+        </div>
+        <aside class="panel help-contact">
+            <h2 th:text="#{help.still}">Still need help?</h2>
+            <p th:text="#{help.still.body}"></p>
+            <a class="btn btn-primary" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+        </aside>
     </section>
 </main>
 
