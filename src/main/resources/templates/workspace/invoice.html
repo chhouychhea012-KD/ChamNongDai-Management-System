@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.invoice}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <article class="panel reading-page"><a class="no-print"
             th:href="@{/workspaces/{id}/billing(id=${invoice.workspace_id})}"
             th:text="#{ui.workspace.billing}">Workspace billing</a>

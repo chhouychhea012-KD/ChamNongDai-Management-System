@@ -9,44 +9,4 @@
         <div><span class="status" th:attr="data-state=${event.status}" th:text="${@uiText.code(event.status,#locale)}"></span><small
                 class="d-block mt-2 text-muted" th:text="${@uiText.code(eventRole,#locale)}"></small></div>
     </div>
-    <nav class="event-tabs" th:aria-label="#{design.event.navigation}">
-<a th:href="@{/events/{id}(id=${event.id})}" th:text="#{ui.overview}">Overview</a>
-<a
-            th:if="${eventRole!='FAMILY_MEMBER'}" th:href="@{/events/{id}/guests(id=${event.id})}"
-            th:text="#{ui.guests}">Guests</a>
-<a th:if="${canRecord}" th:href="@{/events/{id}/record(id=${event.id})}"
-            th:text="#{ui.record.gift}">Record gift</a>
-<a th:if="${readGifts}"
-            th:href="@{/events/{id}/gifts(id=${event.id})}" th:text="#{ui.gift.book}">Gift book</a>
-<details class="event-menu" th:if="${canRecord or canReview}"><summary th:text="#{design.nav.operations}">Operations</summary><div class="event-menu-links">
-<a th:if="${(canRecord or canReview) and event.status=='ACTIVE'}"
-            th:href="@{/events/{e}/paper-intake(e=${event.id})}" th:text="#{paper.title}"></a>
-<a
-            th:if="${canRecord or canReview}" th:href="@{/events/{id}/cash(id=${event.id})}"
-            th:text="#{ui.cash.control}">Cash control</a>
-<a th:if="${canReview}"
-            th:href="@{/events/{id}/approvals(id=${event.id})}" th:text="#{ui.approvals}">Approvals</a>
-<a th:if="${canRecord or canReview}"
-            th:href="@{/events/{id}/items/custody(id=${event.id})}" th:text="#{inventory.custody}">Item custody</a>
-</div></details>
-<details class="event-menu"><summary th:text="#{design.nav.planning}">Planning</summary><div class="event-menu-links">
-<a th:if="${eventRole=='OWNER'}" th:href="@{/events/{event}/memories(event=${event.id})}" th:text="#{memory.title}">Ceremony memories</a>
-<a
-            th:if="${canManage}" th:href="@{/events/{id}/team(id=${event.id})}" th:text="#{ui.team}">Team</a>
-<a th:if="${canReview}" th:href="@{/events/{id}/planning(id=${event.id})}"
-            th:text="#{ui.budget.expenses}">Budget &amp; expenses</a>
-<a th:href="@{/events/{id}/tasks(id=${event.id})}"
-            th:text="#{ui.tasks}">Tasks</a>
-</div></details>
-<details class="event-menu" th:if="${readReports or canReview or eventRole=='CASHIER'}"><summary th:text="#{design.nav.reports}">Reports</summary><div class="event-menu-links">
-<a
-            th:if="${readReports}" th:href="@{/events/{id}/reports(id=${event.id})}"
-            th:text="#{ui.reports}">Reports</a>
-<a th:if="${readReports}"
-            th:href="@{/events/{id}/analytics(id=${event.id})}" th:text="#{ui.analytics}">Analytics</a>
-<a
-            th:if="${canReview or eventRole=='CASHIER'}" th:href="@{/events/{id}/audit(id=${event.id})}"
-            th:text="#{ui.audit}">Audit</a>
-</div></details>
-</nav>
 </section>

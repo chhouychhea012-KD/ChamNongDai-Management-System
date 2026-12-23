@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.expenses}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{e}/planning(e=${eid})}" th:text="#{ui.expenses}"></a>
     <h1 th:text="#{ui.expenses}"></h1>
     <a th:href="@{/events/{e}/planning/export(e=${eid},status=${filter.status},category=${filter.category},vendor=${filter.vendor},start=${filter.start},end=${filter.end})}"

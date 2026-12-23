@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.seating.plan}, ~{::main})}">
-<main>
+<main class="product-page module-event seating-workspace">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.seating.plan}">Seating plan</h1>
 
@@ -27,7 +27,9 @@
         </form>
         <p th:if="${#lists.isEmpty(tables)}" th:text="#{ui.no.tables.yet}">No tables yet.</p>
         <div class="form-grid mt-3">
-            <article th:each="t:${tables}" class="panel">
+            <article th:each="t:${tables}" class="panel seating-table">
+<span class="seating-symbol"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span></span>
+<progress th:max="${t.capacity}" th:value="${t.occupied}" th:aria-label="#{ui.capacity}"></progress>
                 <h3><span th:text="${t.name}"></span> <small th:text="|T-${t.id}|"></small></h3>
                 <p th:text="${t.zone}"></p>
                 <p><span th:text="${@uiText.code(t.side,#locale)}"></span> <span th:if="${t.vip}"

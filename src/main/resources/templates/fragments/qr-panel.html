@@ -1,0 +1,70 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="panel" class="qr-panel">
+    <p class="alert alert-warning" th:if="${insecureOrigin}" th:text="#{give.owner.insecure}">This link only works on this computer.</p>
+
+    <section class="panel give-owner-qr" th:if="${newLink != null}" aria-live="polite">
+        <span class="give-owner-state" th:text="#{give.owner.on}">QR code is on</span>
+        <p class="small" th:unless="${qrReshown}" th:text="#{give.owner.once}">Save or print it now.</p>
+        <p class="small" th:if="${qrReshown}" th:text="#{give.owner.again}">This is your current QR code.</p>
+        <div class="qr-print">
+            <h3 th:text="${event.name}"></h3>
+            <img class="give-qr-image" width="280" height="280" th:src="${qrImage}" th:alt="#{give.owner.title}">
+            <p class="qr-print-hint" th:text="#{give.owner.print.hint}">Scan to record your Chamnongdai</p>
+        </div>
+        <div class="qr-sheet" data-per="4" aria-hidden="true">
+            <div class="qr-card" th:each="n : ${#numbers.sequence(1,6)}">
+                <h3 th:text="${event.name}"></h3>
+                <img th:src="${qrImage}" alt="">
+                <p th:text="#{give.owner.print.hint}">Scan to record your Chamnongdai</p>
+            </div>
+        </div>
+        <label class="give-field"><span th:text="#{give.owner.link}">Guest link</span>
+            <input class="form-control" readonly th:value="${newLink}" data-select></label>
+        <div class="qr-actions">
+            <button type="button" class="btn btn-primary" th:data-copy="${newLink}" th:data-copied="#{give.owner.copied}" th:text="#{give.owner.copy}">Copy link</button>
+            <button type="button" class="btn btn-outline-primary" th:data-share="${newLink}" th:data-title="${event.name}" hidden th:text="#{give.owner.share}">Share</button>
+            <label class="qr-per"><span th:text="#{give.owner.perpage}">Cards per page</span>
+                <select class="form-select" data-per-select>
+                    <option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="6">6</option>
+                </select></label>
+            <button type="button" class="btn btn-primary" data-print th:text="#{give.owner.print}">Print</button>
+            <a class="btn btn-outline-primary" th:href="${qrImage}" download="chamnongdai-qr.png" th:text="#{give.owner.download}">Download image</a>
+        </div>
+    </section>
+
+    <section class="panel give-owner-status" th:if="${newLink == null}">
+        <th:block th:if="${link != null}">
+            <span class="give-owner-state" th:text="#{give.owner.on}">QR code is on</span>
+            <p class="small" th:text="#{give.owner.hidden}">For security the QR code is not shown again.</p>
+        </th:block>
+        <p th:if="${link == null}" th:text="#{give.owner.none}">No QR code yet.</p>
+    </section>
+
+    <section class="panel" th:if="${event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE'}">
+        <p class="small" th:unless="${event.status == 'ACTIVE'}" th:text="#{give.owner.activeonly}">Guests can submit once the wedding is active.</p>
+        <div class="qr-actions">
+            <form method="post" th:action="@{/events/{e}/qr/issue(e=${event.id})}"
+                th:data-confirm="${link != null} ? #{give.owner.regenerate.confirm} : null">
+                <button class="btn btn-primary" th:text="${link != null} ? #{give.owner.regenerate} : #{give.owner.create}">Create QR code</button>
+            </form>
+            <form method="post" th:if="${link != null}" th:action="@{/events/{e}/qr/revoke(e=${event.id})}" th:data-confirm="#{give.owner.revoke.confirm}">
+                <button class="btn btn-outline-danger" th:text="#{give.owner.revoke}">Turn off QR code</button>
+            </form>
+        </div>
+    </section>
+    <p class="small" th:unless="${event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE'}" th:text="#{give.owner.notready}">QR codes can be created once the wedding is ready or active.</p>
+
+    <section class="panel">
+        <h3 th:text="#{give.owner.recent}">Recent guest records</h3>
+        <p class="small" th:text="#{give.owner.pending}">Waiting for your confirmation. Not counted as money received.</p>
+        <p th:if="${#lists.isEmpty(declarations)}" th:text="#{give.owner.recent.empty}">No guest records yet.</p>
+        <ul class="give-records" th:unless="${#lists.isEmpty(declarations)}">
+            <li th:each="d : ${declarations}">
+                <strong th:text="${d.guest_name}"></strong>
+                <span class="give-chip" th:text="${d.giver_kind == 'RETURN'} ? #{give.kind.return} : #{give.kind.new}"></span>
+                <span th:text="${@displayFormat.number(d.amount,currentUser)} + ' ' + ${d.currency}"></span>
+                <span class="give-chip give-chip-wait" th:text="${d.status == 'PENDING'} ? #{give.status.pending} : (${d.status == 'RECORDED'} ? #{give.status.recorded} : #{give.status.rejected})"></span>
+                <time th:text="${@displayFormat.date(d.created_at,currentUser)}"></time>
+            </li>
+        </ul>
+    </section>
+</div>

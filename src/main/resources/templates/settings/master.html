@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.master},~{::main})}"><main>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.master},~{::main})}"><main class="product-page module-settings">
 <h1 th:text="#{settings.master}"></h1><section class="panel"><p th:text="#{settings.preset.help}"></p>
 <form method="post" th:action="@{/admin/master-data}" class="form-grid">
 <label class="field"><span th:text="#{settings.kind}"></span><select class="form-select" name="kind"><option th:each="k:${ {'GROUP','RELATION','ITEM','EXPENSE','METHOD','CURRENCY'} }" th:value="${k}" th:text="${#messages.msg('settings.kind.'+k)}"></option></select></label>

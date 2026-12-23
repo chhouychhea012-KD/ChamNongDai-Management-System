@@ -1,7 +1,7 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.notification.preferences}, ~{::main})}">
-<main>
+<main class="product-page module-dashboard">
     <a th:href="@{/notifications}" th:text="#{ui.notifications.6adf4a}">← Notifications</a>
     <h1 th:text="#{ui.notification.preferences}">Notification preferences</h1>
     <section class="panel">

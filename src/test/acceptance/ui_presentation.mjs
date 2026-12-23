@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const output = path.join(root, 'target/ui-review');
 const assets = path.join(root, 'src/main/resources/static');
 await mkdir(output, { recursive: true });
-const mime = { '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.png': 'image/png', '.html': 'text/html; charset=utf-8' };
+const mime = { '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8' };
 const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     const base = /\.(html)$/.test(pathname) ? output : assets;
@@ -67,8 +67,8 @@ try {
     };
     await call('Page.enable'); await call('Runtime.enable'); await call('Log.enable');
     const report = [];
-    for (const page of ['home-en', 'home-km', 'home-signed-in', 'login-en', 'login-km', 'dashboard-empty', 'dashboard-filtered', 'dashboard-populated', 'dashboard-km', 'super-en-empty', 'super-en-populated', 'super-km-empty', 'super-km-populated']) {
-        for (const width of [375, 768, 1440]) {
+    for (const page of ['home-en', 'home-km', 'home-signed-in', 'login-en', 'login-km', 'dashboard-empty', 'dashboard-filtered', 'dashboard-populated', 'dashboard-km', 'super-en-empty', 'super-en-populated', 'super-km-empty', 'super-km-populated', 'attendance-en', 'attendance-km', 'seating-en', 'seating-km', 'tasks-en', 'tasks-km', 'planning-en', 'planning-km', 'guests-en', 'guests-km', 'invitations-en', 'invitations-km', 'memories-en', 'memories-km', 'payments-en', 'payments-km']) {
+        for (const width of [375, 390, 768, 1024, 1440]) {
             await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
             await call('Page.navigate', { url: `${base}/${page}.html` });
             for (let attempt = 0; attempt < 100; attempt++) {
@@ -77,10 +77,16 @@ try {
             }
             await js('document.fonts.ready');
             assert.equal(await js("[...document.querySelectorAll('link[rel=stylesheet]')].every(link => link.sheet !== null)"), true, `${page}: a stylesheet failed to load`);
+            if (!page.startsWith('login')) {
+                const expectedSidebar = page.startsWith('home') && page !== 'home-signed-in' ? 0 : 1;
+                assert.equal(await js("document.querySelectorAll('.sidebar,.sa-sidebar').length"), expectedSidebar, `${page}: exactly one sidebar`);
+                assert.equal(await js("document.querySelectorAll('main .sidebar,main .sa-sidebar,main .event-tabs,main .dashboard-directory').length"), 0, `${page}: no competing navigation in main`);
+            }
             const dimensions = await js('({width:innerWidth,scroll:document.documentElement.scrollWidth})');
             assert(dimensions.scroll <= dimensions.width + 1, `${page} overflows at ${width}: ${dimensions.scroll}`);
             assert.equal(await js("document.body.innerText.includes('??')"), false, `${page}: unresolved translations`);
-            assert.equal(await js("getComputedStyle(document.body).getPropertyValue('--rose').trim()"), '#8a2846');
+            assert.equal(await js("[...document.images].filter(img => img.getAttribute('src')).every(img => img.complete && img.naturalWidth > 0)"), true, `${page}: broken image`);
+            assert.equal(await js("getComputedStyle(document.body).getPropertyValue('--rose').trim()"), '#7b243d');
             if (!page.startsWith('login') && width > 850) {
                 assert.equal(await js("getComputedStyle(document.querySelector('[data-navigation-toggle]')).display"), 'none');
             }
@@ -88,6 +94,8 @@ try {
                 assert.equal(await js("document.querySelector('[data-navigation-toggle]').getAttribute('aria-expanded')"), 'false');
                 await js("document.querySelector('[data-navigation-toggle]').click()");
                 assert.equal(await js("document.querySelector('[data-navigation-toggle]').getAttribute('aria-expanded')"), 'true');
+                await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab' });
+                assert.equal(await js("document.getElementById(document.querySelector('[data-navigation-toggle]').getAttribute('aria-controls')).contains(document.activeElement)"), true, `${page}: focus must stay in the mobile navigation`);
                 await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape' });
                 assert.equal(await js("document.querySelector('[data-navigation-toggle]').getAttribute('aria-expanded')"), 'false');
             }
@@ -99,7 +107,29 @@ try {
                 await js("document.querySelector('[data-password-toggle]').click()");
                 assert.equal(await js("document.querySelector('#login-password').type"), 'password');
             }
-            if (page === 'dashboard-filtered') assert.equal(await js("document.querySelector('.dashboard-filter').open"), true);
+            if (page === 'dashboard-filtered') assert.equal(await js("document.querySelector('.dash-filter input[name=q]').value"), 'missing');
+            if (page === 'dashboard-populated' || page === 'dashboard-km') {
+                assert.equal(await js("document.querySelectorAll('.dashboard-directory,.dash-card,[data-dash-search]').length"), 0);
+                assert.equal(await js("[...document.querySelectorAll('.quick-actions')].every(group => group.querySelectorAll('a').length <= 3)"), true);
+                if (width > 850) {
+                    await js("document.querySelector('[data-sidebar-collapse]').click()");
+                    assert.equal(await js("getComputedStyle(document.querySelector('.app-shell')).gridTemplateColumns.startsWith('76px')"), true);
+                    assert.equal(await js("[...document.querySelectorAll('.sidebar a')].every(a => a.getAttribute('aria-label'))"), true);
+                    await js("document.querySelector('[data-sidebar-collapse]').click()");
+                }
+            }
+            if (page.startsWith('attendance')) assert.equal(await js("document.querySelector('.attendance-summary progress').value"), 27);
+            if (page.startsWith('seating')) assert.equal(await js("document.querySelector('.seating-table progress').value"), 6);
+            if (page.startsWith('tasks')) {
+                assert.equal(await js("document.querySelectorAll('.task-column').length"), 4);
+                assert.equal(await js("document.querySelector('.task-completion progress').value"), 0);
+            }
+            if (page.startsWith('guests')) {
+                assert.equal(await js("document.querySelector('#guest-editor form').getAttribute('action')"), '/events/42/guests/save');
+                assert.equal(await js("document.querySelector('#guest-editor form').checkValidity()"), false);
+            }
+            if (page.startsWith('payments')) assert.equal(await js("document.querySelectorAll('.payment-providers input[name=enabled]:disabled').length"), 2);
+            assert.equal(await js("[...document.querySelectorAll('main a[href^=\"#\"]')].filter(a => a.hash.length > 1).every(a => document.getElementById(decodeURIComponent(a.hash.slice(1))))"), true, `${page}: broken in-page link`);
             if (page.startsWith('home')) {
                 assert.equal(await js("document.querySelectorAll('.w-product').length"), 8);
                 assert.equal(await js("document.querySelectorAll('.w-person').length"), 4);

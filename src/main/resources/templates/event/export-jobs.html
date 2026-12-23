@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.export.jobs}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{e}/reports(e=${eventId})}" th:text="#{ui.financial.report}">← Financial report</a>
     <h1 th:text="#{ui.private.workbook.exports}">Private workbook exports</h1>
     <section class="panel">

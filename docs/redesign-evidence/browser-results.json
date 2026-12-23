@@ -1,0 +1,875 @@
+{
+  "fixtureModels": true,
+  "checks": [
+    {
+      "page": "home-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-signed-in",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-signed-in",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-signed-in",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-signed-in",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "home-signed-in",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "login-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-empty",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-empty",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-empty",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-empty",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-empty",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-filtered",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-filtered",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-filtered",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-filtered",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-filtered",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-populated",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-populated",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-populated",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-populated",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-populated",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "dashboard-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-empty",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-empty",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-empty",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-empty",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-empty",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-populated",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-populated",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-populated",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-populated",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-en-populated",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-empty",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-empty",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-empty",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-empty",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-empty",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-populated",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-populated",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-populated",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-populated",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "super-km-populated",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "attendance-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "seating-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "tasks-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "planning-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "guests-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "invitations-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "memories-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-en",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-en",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-en",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-en",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-en",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-km",
+      "width": 375,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-km",
+      "width": 390,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-km",
+      "width": 768,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-km",
+      "width": 1024,
+      "overflow": false,
+      "errors": 0
+    },
+    {
+      "page": "payments-km",
+      "width": 1440,
+      "overflow": false,
+      "errors": 0
+    }
+  ]
+}

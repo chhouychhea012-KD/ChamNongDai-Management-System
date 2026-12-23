@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.gift.receipt}, ~{::main})}">
-<main><a class="no-print" th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${receipt.gift_id})}"
+<main class="product-page module-event"><a class="no-print" th:href="@{/events/{id}/gifts/{gift}(id=${event.id},gift=${receipt.gift_id})}"
         th:text="#{ui.back.to.gift.details}">Back to gift details</a>
     <article class="panel receipt" th:attr="data-stationery=${receipt.stationery}">
         <h1 th:text="#{ui.gift.acknowledgment.f7fa98}">Gift acknowledgment · បង្កាន់ដៃចំណងដៃ</h1>

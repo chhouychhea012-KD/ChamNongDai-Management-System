@@ -1,23 +1,23 @@
 <nav xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar" class="sidebar admin-sidebar"
   th:aria-label="#{ui.platform.administration}">
   <div class="navigation-group"><div class="eyebrow" th:text="#{design.nav.people}">People and support</div>
-  <a th:href="@{/dashboard}"><span class="nav-symbol" aria-hidden="true">&#8962;</span><span th:text="#{nav.workspace}">Workspace</span></a>
-  <a class="admin-home" th:href="@{/admin}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{ui.platform.administration}">Platform administration</span></a>
-  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin(section='users')}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><span th:text="#{ui.user.directory}"></span></a>
-  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/roles}"><span class="nav-symbol" aria-hidden="true">&#9675;</span><span th:text="#{roles.catalog}"></span></a>
-  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/ceremony-types}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><span th:text="#{ui.ceremony.types}">Ceremony types</span></a>
-  <a th:href="@{/admin/directory}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><span th:text="#{ui.workspace.directory}">Workspace directory</span></a>
-  <a th:href="@{/admin/support}"><span class="nav-symbol" aria-hidden="true">&#9673;</span><span th:text="#{ui.support.inbox}">Support inbox</span></a>
+  <a th:href="@{/dashboard}"><span th:replace="~{fragments/nav-icons :: icon('home')}"></span><span th:text="#{nav.workspace}">Workspace</span></a>
+  <a class="admin-home" th:href="@{/admin}"><span th:replace="~{fragments/nav-icons :: icon('grid')}"></span><span th:text="#{ui.platform.administration}">Platform administration</span></a>
+  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin(section='users')}"><span th:replace="~{fragments/nav-icons :: icon('users')}"></span><span th:text="#{ui.user.directory}"></span></a>
+  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/roles}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><span th:text="#{roles.catalog}"></span></a>
+  <a th:if="${currentUser.role=='SUPER_ADMIN'}" th:href="@{/admin/ceremony-types}"><span th:replace="~{fragments/nav-icons :: icon('heart')}"></span><span th:text="#{ui.ceremony.types}">Ceremony types</span></a>
+  <a th:href="@{/admin/directory}"><span th:replace="~{fragments/nav-icons :: icon('home')}"></span><span th:text="#{ui.workspace.directory}">Workspace directory</span></a>
+  <a th:href="@{/admin/support}"><span th:replace="~{fragments/nav-icons :: icon('mail')}"></span><span th:text="#{ui.support.inbox}">Support inbox</span></a>
   </div><div class="navigation-group"><div class="eyebrow" th:text="#{design.nav.platform}">Platform operations</div>
-  <a th:href="@{/admin/content}"><span class="nav-symbol" aria-hidden="true">&#9998;</span><span th:text="#{ui.public.content}">Public content</span></a>
-  <a th:href="@{/admin/master-data}"><span class="nav-symbol" aria-hidden="true">&#9638;</span><span th:text="#{settings.master}"></span></a>
-  <a th:href="@{/admin/health}"><span class="nav-symbol" aria-hidden="true">&#10003;</span><span th:text="#{ui.service.health}">Service health</span></a>
-  <a th:href="@{/admin/notification-deliveries}"><span class="nav-symbol" aria-hidden="true">&#9993;</span><span th:text="#{ui.notification.deliveries}">Notification deliveries</span></a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/settings}"><span class="nav-symbol" aria-hidden="true">&#9881;</span><span th:text="#{ui.platform.settings}">Platform settings</span></a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/plans}"><span class="nav-symbol" aria-hidden="true">&#9671;</span><span th:text="#{ui.plan.catalog}">Plan catalog</span></a>
-  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/billing}"><span class="nav-symbol" aria-hidden="true">&#9636;</span><span th:text="#{ui.billing.desk}">Billing desk</span></a>
-  <a th:if="${readAudit}" th:href="@{/admin/audit}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><span th:text="#{ui.platform.audit}">Platform audit</span></a>
-  <a th:if="${exportAudit and !readAudit}" th:href="@{/admin/audit/export/csv}"><span class="nav-symbol" aria-hidden="true">&#8801;</span><span th:text="#{admin.audit.csv}"></span></a>
+  <a th:href="@{/admin/content}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span th:text="#{ui.public.content}">Public content</span></a>
+  <a th:href="@{/admin/master-data}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span th:text="#{settings.master}"></span></a>
+  <a th:href="@{/admin/health}"><span th:replace="~{fragments/nav-icons :: icon('check')}"></span><span th:text="#{ui.service.health}">Service health</span></a>
+  <a th:href="@{/admin/notification-deliveries}"><span th:replace="~{fragments/nav-icons :: icon('bell')}"></span><span th:text="#{ui.notification.deliveries}">Notification deliveries</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/settings}"><span th:replace="~{fragments/nav-icons :: icon('settings')}"></span><span th:text="#{ui.platform.settings}">Platform settings</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/plans}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span th:text="#{ui.plan.catalog}">Plan catalog</span></a>
+  <a th:if="${currentUser.role == 'SUPER_ADMIN'}" th:href="@{/admin/billing}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span th:text="#{ui.billing.desk}">Billing desk</span></a>
+  <a th:if="${readAudit}" th:href="@{/admin/audit}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span th:text="#{ui.platform.audit}">Platform audit</span></a>
+  <a th:if="${exportAudit and !readAudit}" th:href="@{/admin/audit/export/csv}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span th:text="#{admin.audit.csv}"></span></a>
   </div>
   <div class="sidebar-bottom"><span class="avatar" th:text="${#strings.substring(currentUser.display_name,0,1)}"></span>
     <div><strong th:text="${currentUser.display_name}"></strong><small

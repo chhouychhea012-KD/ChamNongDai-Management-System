@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.workspace}, ~{::main})}">
-<main>
+<main class="product-page module-workspace workspace-settings">
 <p th:if="${space.access_role=='OWNER'}"><a th:href="@{/workspaces/{id}/settings(id=${space.id})}" th:text="#{settings.title}"></a></p>
     <section th:replace="~{fragments/workspace-brand :: brand}"></section>
     <section id="workspace-analytics" class="panel mb-3" th:if="${!analyticsEvents.isEmpty()}">
@@ -42,7 +42,7 @@
         <a class="btn btn-primary" th:if="${!space.archived and space.access_role != 'MEMBER'}"
             th:href="@{/events/new(workspace=${space.id})}" th:text="#{ui.new.ceremony}">New ceremony</a>
     </section>
-    <section class="panel mt-3" th:if="${!space.archived and space.access_role != 'MEMBER'}">
+    <section id="workspace-settings" class="panel mt-3" th:if="${!space.archived and space.access_role != 'MEMBER'}">
         <h2 th:text="#{ui.workspace.settings}">Workspace settings</h2>
         <form th:action="@{/workspaces/{id}/profile(id=${space.id})}" method="post">
             <div class="form-grid">
@@ -65,7 +65,7 @@
             </div><button class="btn btn-primary mt-3" th:text="#{ui.save.settings}">Save settings</button>
         </form>
     </section>
-    <section class="panel mt-3" th:if="${space.access_role != 'MEMBER'}">
+    <section id="members" class="panel mt-3" th:if="${space.access_role != 'MEMBER'}">
         <h2 th:text="#{ui.members}">Members</h2>
         <p th:if="${#lists.isEmpty(members)}" th:text="#{ui.no.additional.workspace.members}">No additional workspace
             members.</p>
@@ -84,7 +84,7 @@
             </form>
         </div>
     </section>
-    <section class="panel mt-3" th:if="${space.access_role=='OWNER' and !space.archived}">
+    <section id="invitations" class="panel mt-3" th:if="${space.access_role=='OWNER' and !space.archived}">
         <h2 th:text="#{ui.invite.a.member}">Invite a member</h2>
         <p th:text="#{ui.the.recipient.can.accept.in.workspaces.after.signing.in.with}">The recipient can accept in
             Workspaces after signing in with the invited email. Invitations expire in seven days.</p>

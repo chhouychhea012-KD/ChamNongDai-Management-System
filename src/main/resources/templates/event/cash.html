@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.cash.control}, ~{::main})}">
-<main class="cash-page">
+<main class="product-page module-event cash-page">
     <div th:replace="~{fragments/event-nav :: nav}"></div>
     <div class="feature-grid no-print"
         th:if="${canRecord and (event.status == 'ACTIVE' or event.status == 'RECONCILING')}">

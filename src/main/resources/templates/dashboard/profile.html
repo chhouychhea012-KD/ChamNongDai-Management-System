@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.profile}, ~{::main})}">
-<main>
+<main class="product-page module-dashboard">
 <p><a th:href="@{/profile/settings}" th:text="#{settings.title}"></a></p>
     <section class="panel">
         <h2 th:text="#{ui.my.profile}">My profile</h2>

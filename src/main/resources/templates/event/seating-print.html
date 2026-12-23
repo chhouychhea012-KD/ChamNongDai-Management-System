@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.printable.seating.directory}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.printable.seating.directory}">Printable seating directory</h1>
     <section class="panel"><button type="button" class="btn btn-primary no-print" data-print

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{chn.title}, ~{::main})}">
+<main class="product-page module-event chn-page">
+    <div th:replace="~{fragments/event-nav :: nav}"></div>
+    <link rel="stylesheet" th:href="@{/css/give.css}">
+    <script th:src="@{/js/give.js}" defer></script>
+
+    <header class="chn-head">
+        <div>
+            <h2 th:text="#{chn.title}">Chamnongdai</h2>
+            <p class="small" th:text="#{chn.lead}">All gifts, from guest QR and from your team.</p>
+        </div>
+        <div class="qr-actions">
+            <a class="btn btn-outline-primary" th:if="${canRecord and event.status == 'ACTIVE'}" th:href="@{/events/{e}/record(e=${event.id})}" th:text="#{chn.quick.full}">Full record form</a>
+            <a class="btn btn-outline-secondary" th:if="${eventRole == 'OWNER'}" th:href="@{/events/{e}/payments(e=${event.id})}" th:text="#{chn.pay.link}">Online payments</a>
+        </div>
+    </header>
+
+    <div class="chn-top" th:if="${eventRole == 'OWNER' or (canRecord and event.status == 'ACTIVE')}">
+        <section class="chn-qr-section" id="qr" th:if="${eventRole == 'OWNER'}">
+            <h3 th:text="#{give.owner.title}">Guest QR code</h3>
+            <div th:replace="~{fragments/qr-panel :: panel}"></div>
+        </section>
+        <section class="panel chn-quick" id="quick" th:if="${canRecord and event.status == 'ACTIVE'}">
+            <h3 th:text="#{chn.quick.title}">Quick record</h3>
+            <p class="small" th:text="#{chn.quick.help}">Cash gifts. For bank transfers or items use the full form.</p>
+            <form method="post" th:action="@{/events/{e}/chamnongdai/quick(e=${event.id})}" data-quick-form>
+                <input type="hidden" name="key" th:value="${requestKey}">
+                <label class="field"><span th:text="#{chn.quick.guest}">Guest name</span>
+                    <input class="form-control" name="name" required maxlength="160" autocomplete="off" th:value="${quick?.name}"></label>
+                <fieldset class="field chn-kind"><legend th:text="#{give.kind}">Type</legend>
+                    <label><input type="radio" name="kind" value="NEW" required th:checked="${quick?.kind != 'RETURN'}"> <span th:text="#{give.kind.new}">New</span></label>
+                    <label><input type="radio" name="kind" value="RETURN" th:checked="${quick?.kind == 'RETURN'}"> <span th:text="#{give.kind.return}">Return</span></label>
+                </fieldset>
+                <div class="chn-quick-row">
+                    <label class="field"><span th:text="#{give.amount}">Amount</span>
+                        <input class="form-control" name="amount" required inputmode="decimal" autocomplete="off" th:value="${quick?.amount}"></label>
+                    <label class="field"><span th:text="#{give.currency}">Currency</span>
+                        <select class="form-select" name="currency">
+                            <option value="USD" th:selected="${quick?.currency != 'KHR'}">USD</option>
+                            <option value="KHR" th:selected="${quick?.currency == 'KHR'}">KHR</option>
+                        </select></label>
+                    <label class="field"><span th:text="#{ui.side}">Side</span>
+                        <select class="form-select" name="side">
+                            <option value="SHARED" th:selected="${quick?.side == null or quick?.side == 'SHARED'}" th:text="${@uiText.code('SHARED',#locale)}">Shared</option>
+                            <option value="BRIDE" th:selected="${quick?.side == 'BRIDE'}" th:text="${@uiText.code('BRIDE',#locale)}">Bride</option>
+                            <option value="GROOM" th:selected="${quick?.side == 'GROOM'}" th:text="${@uiText.code('GROOM',#locale)}">Groom</option>
+                        </select></label>
+                </div>
+                <label class="field"><span th:text="#{chn.quick.note}">Note</span>
+                    <input class="form-control" name="note" maxlength="240" th:value="${quick?.note}"></label>
+                <button class="btn btn-primary" type="submit" th:text="#{chn.quick.save}">Save gift</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="chn-cards" th:aria-label="#{chn.title}">
+        <article class="chn-card"><span class="chn-icon" aria-hidden="true">&#9776;</span><strong th:text="${summary.records}">0</strong><span th:text="#{chn.card.records}">Records</span></article>
+        <article class="chn-card"><span class="chn-icon" aria-hidden="true">&#10024;</span><strong th:text="${summary.new_count}">0</strong><span th:text="#{give.kind.new}">New</span></article>
+        <article class="chn-card"><span class="chn-icon" aria-hidden="true">&#8634;</span><strong th:text="${summary.return_count}">0</strong><span th:text="#{give.kind.return}">Return</span></article>
+        <article class="chn-card"><span class="chn-icon" aria-hidden="true">&#9638;</span><strong th:text="${summary.qr_count}">0</strong><span th:text="#{chn.card.qr}">From guest QR</span></article>
+        <article class="chn-card"><span class="chn-icon" aria-hidden="true">&#9998;</span><strong th:text="${summary.manual_count}">0</strong><span th:text="#{chn.card.manual}">Entered by team</span></article>
+        <article class="chn-card chn-money"><span class="chn-icon" aria-hidden="true">&#10003;</span>
+            <strong th:text="'USD ' + ${@displayFormat.number(summary.usd,currentUser)}">USD 0</strong>
+            <strong th:text="'KHR ' + ${@displayFormat.number(summary.khr,currentUser)}">KHR 0</strong>
+            <span th:text="#{chn.card.received}">Confirmed received</span></article>
+        <article class="chn-card chn-money"><span class="chn-icon" aria-hidden="true">&#8987;</span>
+            <strong th:text="'USD ' + ${@displayFormat.number(summary.pending_usd,currentUser)}">USD 0</strong>
+            <strong th:text="'KHR ' + ${@displayFormat.number(summary.pending_khr,currentUser)}">KHR 0</strong>
+            <span th:text="#{chn.card.pending}">Waiting for verification</span></article>
+        <article class="chn-card chn-waiting"><span class="chn-icon" aria-hidden="true">&#9993;</span><strong th:text="${summary.waiting}">0</strong><span th:text="#{chn.card.waiting}">Guest records waiting</span></article>
+    </section>
+    <p class="small" th:if="${summary.untyped_count > 0}" th:text="#{chn.untyped.note(${summary.untyped_count})}"></p>
+
+    <section class="panel" id="waiting">
+        <h3 th:text="#{chn.waiting.title}">Guest records waiting for you</h3>
+        <p class="small" th:text="#{chn.waiting.help}"></p>
+        <p th:if="${#lists.isEmpty(waiting)}" th:text="#{chn.waiting.empty}">No guest records are waiting.</p>
+        <ul class="give-records" th:unless="${#lists.isEmpty(waiting)}">
+            <li th:each="d : ${waiting}">
+                <strong th:text="${d.guest_name}"></strong>
+                <span class="give-chip" th:text="${d.giver_kind == 'RETURN'} ? #{give.kind.return} : #{give.kind.new}"></span>
+                <span th:text="${@displayFormat.number(d.amount,currentUser)} + ' ' + ${d.currency}"></span>
+                <small th:if="${d.message != null}" th:text="${d.message}"></small>
+                <time th:text="${@displayFormat.date(d.created_at,currentUser)}"></time>
+                <span class="chn-actions" th:if="${canRecord and event.status == 'ACTIVE'}">
+                    <a class="btn btn-sm btn-primary" th:href="@{/events/{e}/record(e=${event.id},declaration=${d.id})}" th:text="#{chn.waiting.record}">Record</a>
+                    <form method="post" th:if="${canManage}" th:action="@{/events/{e}/chamnongdai/declarations/{i}/reject(e=${event.id},i=${d.id})}" th:data-confirm="#{chn.waiting.reject.confirm}">
+                        <button class="btn btn-sm btn-outline-secondary" th:text="#{chn.waiting.reject}">Not accepted</button>
+                    </form>
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <form method="get" class="chn-filters" th:action="@{/events/{e}/chamnongdai(e=${event.id})}">
+            <label class="field"><span th:text="#{chn.filter.search}">Search by guest name</span>
+                <input class="form-control" type="search" name="q" maxlength="160" th:value="${filter.q}"></label>
+            <label class="field"><span th:text="#{chn.filter.kind}">Type</span>
+                <select class="form-select" name="kind"><option th:each="k : ${kinds}" th:value="${k}" th:selected="${k == filter.kind}"
+                    th:text="${k == 'ALL'} ? #{chn.kind.all} : (${k == 'NEW'} ? #{give.kind.new} : (${k == 'RETURN'} ? #{give.kind.return} : #{chn.kind.untyped}))"></option></select></label>
+            <label class="field"><span th:text="#{chn.filter.source}">Source</span>
+                <select class="form-select" name="source"><option th:each="s : ${sources}" th:value="${s}" th:selected="${s == filter.source}"
+                    th:text="${s == 'ALL'} ? #{chn.source.all} : (${s == 'QR'} ? #{chn.source.qr} : #{chn.source.manual})"></option></select></label>
+            <label class="field"><span th:text="#{chn.filter.status}">Status</span>
+                <select class="form-select" name="status"><option th:each="s : ${states}" th:value="${s}" th:selected="${s == filter.status}"
+                    th:text="${s == 'ALL'} ? #{chn.status.all} : ${@uiText.code(s,#locale)}"></option></select></label>
+            <label class="field"><span th:text="#{chn.filter.from}">From</span><input class="form-control" type="date" name="from" th:value="${filter.from}"></label>
+            <label class="field"><span th:text="#{chn.filter.through}">To</span><input class="form-control" type="date" name="through" th:value="${filter.through}"></label>
+            <div class="chn-filter-actions">
+                <button class="btn btn-primary" th:text="#{chn.filter.apply}">Filter</button>
+                <a class="btn btn-outline-secondary" th:href="@{/events/{e}/chamnongdai(e=${event.id})}" th:text="#{chn.filter.reset}">Clear</a>
+            </div>
+        </form>
+
+        <div class="chn-empty" th:if="${#lists.isEmpty(records)}">
+            <h3 th:text="#{chn.empty}">No records match.</h3>
+            <p class="small" th:text="#{chn.empty.help}">Try clearing the filters.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(records)}">
+            <table class="table align-middle chn-table">
+                <thead><tr>
+                    <th th:text="#{chn.col.guest}">Guest</th><th th:text="#{chn.col.kind}">Type</th><th th:text="#{chn.col.amount}">Amount</th>
+                    <th th:text="#{chn.col.source}">Source</th><th th:text="#{chn.col.status}">Status</th><th th:text="#{chn.col.date}">Date</th><th></th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="g : ${records}">
+                        <td th:text="${g.giver_name}"></td>
+                        <td><span class="give-chip" th:text="${g.giver_kind == 'NEW'} ? #{give.kind.new} : (${g.giver_kind == 'RETURN'} ? #{give.kind.return} : #{chn.kind.untyped})"></span></td>
+                        <td>
+                            <span th:if="${g.usd.signum() != 0 or g.pending_usd.signum() != 0}" th:text="'USD ' + ${@displayFormat.number(g.usd,currentUser)}"></span>
+                            <span th:if="${g.khr.signum() != 0 or g.pending_khr.signum() != 0}" th:text="'KHR ' + ${@displayFormat.number(g.khr,currentUser)}"></span>
+                            <small class="d-block" th:if="${g.pending > 0}" th:text="#{chn.row.pending(${@displayFormat.number(g.pending_usd,currentUser)},${@displayFormat.number(g.pending_khr,currentUser)})}"></small>
+                        </td>
+                        <td><span class="give-chip" th:text="${g.from_qr} ? #{chn.source.qr} : #{chn.source.manual}"></span></td>
+                        <td th:text="${@uiText.code(g.financial_status,#locale)}"></td>
+                        <td th:text="${@displayFormat.date(g.created_at,currentUser)}"></td>
+                        <td><a th:href="@{/events/{e}/gifts/{g}(e=${event.id},g=${g.id})}" th:text="#{chn.view}">Details</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="chn-pager" th:if="${page > 1 or hasNext}" th:aria-label="#{chn.pages}">
+            <a class="btn btn-outline-primary" th:if="${page > 1}" th:href="@{/events/{e}/chamnongdai(e=${event.id},q=${filter.q},kind=${filter.kind},source=${filter.source},status=${filter.status},from=${filter.from},through=${filter.through},page=${page - 1})}" th:text="#{chn.prev}">Previous</a>
+            <span th:text="${page}"></span>
+            <a class="btn btn-outline-primary" th:if="${hasNext}" th:href="@{/events/{e}/chamnongdai(e=${event.id},q=${filter.q},kind=${filter.kind},source=${filter.source},status=${filter.status},from=${filter.from},through=${filter.through},page=${page + 1})}" th:text="#{chn.next}">Next</a>
+        </nav>
+    </section>
+</main>
+</html>

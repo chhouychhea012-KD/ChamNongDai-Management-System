@@ -1,0 +1,5 @@
+.lang-switch{margin:0}
+.lang-switch button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line,#e9e5e8);border-radius:50%;background:#fff;cursor:pointer}
+.lang-switch button:hover{background:#fce9ef;border-color:var(--gold,#c89a4b)}
+.lang-switch button:focus-visible{outline:2px solid var(--gold,#c89a4b);outline-offset:2px}
+.lang-switch img{width:28px;height:19px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #0002}

@@ -248,6 +248,14 @@ The application serves Spring MVC pages, forms and file downloads. Each POST use
 | POST | `/invite/{token}/received` | [InvitationController](../src/main/java/com/assignment/chamnongdai/controller/InvitationController.java) | Invitation token |
 | POST | `/invite/{token}/unsubscribe` | [InvitationController](../src/main/java/com/assignment/chamnongdai/controller/InvitationController.java) | Invitation token |
 | POST | `/invite/{token}/rsvp` | [InvitationController](../src/main/java/com/assignment/chamnongdai/controller/InvitationController.java) | Invitation token |
+| GET | `/give/{token}` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Active guest recording link token |
+| POST | `/give/{token}` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Active guest recording link token, CSRF, rate limit, request key |
+| POST | `/give/{token}/language` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Public |
+| GET | `/events/{event}/qr` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Current event owner |
+| POST | `/events/{event}/qr/issue` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Current event owner, CSRF |
+| POST | `/events/{event}/qr/revoke` | [GuestIntakeController](../src/main/java/com/assignment/chamnongdai/controller/GuestIntakeController.java) | Current event owner, CSRF |
+| GET | `/events/{event}/chamnongdai` | [ChamnongdaiController](../src/main/java/com/assignment/chamnongdai/controller/ChamnongdaiController.java) | Event owner, manager or finance role |
+| POST | `/events/{event}/chamnongdai/declarations/{id}/reject` | [ChamnongdaiController](../src/main/java/com/assignment/chamnongdai/controller/ChamnongdaiController.java) | Event owner or manager, CSRF |
 | GET | `/events/{event}/items` | [ItemController](../src/main/java/com/assignment/chamnongdai/controller/ItemController.java) | Event membership and operation permission |
 | GET | `/events/{event}/items/custody` | [ItemController](../src/main/java/com/assignment/chamnongdai/controller/ItemController.java) | Event membership and operation permission |
 | POST | `/events/{event}/items/custody` | [ItemController](../src/main/java/com/assignment/chamnongdai/controller/ItemController.java) | Event membership and operation permission |

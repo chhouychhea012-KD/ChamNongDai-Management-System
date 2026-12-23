@@ -1,0 +1,109 @@
+/* Guest QR recording (public page) and owner QR page. No inline styles; palette matches ChamNongDai. */
+.give-page { margin: 0; min-height: 100vh; padding: clamp(.75rem, 4vw, 2.5rem); color: #302b2b; background: #fbf6ee; font: 1rem/1.55 system-ui, "Noto Sans Khmer", "Khmer OS", sans-serif; }
+.give-card { position: relative; max-width: 32rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 2.25rem); border: 1px solid #e4d6bd; border-top: 5px solid #8a2846; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(103, 27, 52, .08); }
+.give-lang { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
+.give-lang button { padding: .35rem .8rem; color: #671b34; background: #fff; border: 1px solid #ae8546; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; }
+.give-hero { text-align: center; margin-bottom: 1.25rem; }
+.give-brand { margin: 0; color: #ae8546; letter-spacing: .08em; font-size: 1.05rem; }
+.give-hero h1 { margin: .25rem 0; color: #671b34; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.25; overflow-wrap: anywhere; }
+.give-couple { margin: 0; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.give-date { margin: .15rem 0; color: #6c6360; }
+.give-welcome { margin: .75rem 0 0; color: #4a4240; }
+.give-form { display: grid; gap: 1rem; }
+.give-field { display: grid; gap: .3rem; font-weight: 600; }
+.give-field input, .give-field select, .give-field textarea { width: 100%; padding: .75rem .8rem; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #b9a98f; border-radius: 10px; min-height: 3rem; }
+.give-field input:focus, .give-field select:focus, .give-field textarea:focus, .give-btn:focus-visible, .give-lang button:focus-visible { outline: 3px solid #ae8546; outline-offset: 2px; }
+.give-row { display: grid; grid-template-columns: 1fr 8.5rem; gap: .75rem; }
+.give-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0; padding: 0; border: 0; }
+.give-kinds legend { grid-column: 1 / -1; padding: 0; margin-bottom: .3rem; font-weight: 600; }
+.give-kind { position: relative; display: block; cursor: pointer; }
+.give-kind input { position: absolute; opacity: 0; inset: 0; }
+.give-kind-card { display: grid; justify-items: center; gap: .15rem; height: 100%; padding: .85rem .5rem; text-align: center; border: 2px solid #e4d6bd; border-radius: 14px; background: #fffdf8; transition: border-color .15s, background .15s; }
+.give-kind-card small { color: #6c6360; font-size: .8rem; line-height: 1.3; }
+.give-kind input:checked + .give-kind-card { border-color: #8a2846; background: #fbeff3; }
+.give-kind input:focus-visible + .give-kind-card { outline: 3px solid #ae8546; outline-offset: 2px; }
+.give-icon { font-size: 1.6rem; color: #ae8546; }
+.give-btn { display: inline-block; width: 100%; padding: .9rem 1.2rem; font: inherit; font-weight: 700; text-align: center; text-decoration: none; color: #fff; background: #8a2846; border: 2px solid #8a2846; border-radius: 12px; cursor: pointer; min-height: 3rem; }
+.give-btn:hover { background: #671b34; }
+.give-btn[disabled] { opacity: .65; cursor: progress; }
+.give-btn-outline { color: #671b34; background: #fff; }
+.give-btn-outline:hover { color: #fff; }
+.give-note { margin: 0; color: #6c6360; font-size: .85rem; text-align: center; }
+.give-error { margin: 0; padding: .75rem 1rem; color: #7a1f2d; background: #fdeceb; border: 1px solid #e6b3b0; border-radius: 10px; }
+.give-thanks, .give-unavailable { display: grid; gap: .6rem; justify-items: center; text-align: center; padding: 1rem 0; }
+.give-thanks h2, .give-unavailable h1 { margin: 0; color: #671b34; }
+.give-ref { padding: .5rem 1rem; background: #fbf6ee; border: 1px dashed #ae8546; border-radius: 999px; }
+.give-thanks .give-btn { width: auto; }
+
+/* Owner page */
+.give-owner-head { margin: 1rem 0; }
+.give-owner-state { display: inline-block; padding: .2rem .7rem; color: #14532d; background: #e7f5ec; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+.give-owner .panel { margin-bottom: 1rem; }
+.qr-print { display: grid; justify-items: center; gap: .4rem; padding: 1rem; text-align: center; border: 1px solid #e4d6bd; border-radius: 14px; background: #fffdf8; }
+.qr-print h3 { margin: 0; color: #671b34; }
+.qr-print-hint { margin: 0; color: #6c6360; }
+.give-qr-image { max-width: 100%; height: auto; }
+.qr-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .75rem; }
+.qr-actions form { margin: 0; }
+.give-records { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.give-records li { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; padding: .6rem .75rem; border: 1px solid #eee3d0; border-radius: 10px; }
+.give-records time { margin-left: auto; color: #6c6360; font-size: .85rem; }
+.give-chip { padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; background: #f3ead9; color: #5a4a2c; }
+.give-chip-wait { background: #fff4d6; color: #6b4e00; }
+
+@media (max-width: 380px) { .give-kinds, .give-row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .give-kind-card { transition: none; } }
+@media print {
+  body > header, body > footer, body > .visually-hidden-focusable, #workspace-navigation, .event-nav, .give-owner-head, .qr-actions, .give-owner-status, .give-records, .give-owner > .panel:not(.give-owner-qr), .give-owner-qr > :not(.qr-print):not(.qr-sheet), .alert { display: none !important; }
+  .app-shell, .workspace, .page-wrap { display: block; padding: 0; margin: 0; }
+  .qr-print { display: none !important; }
+  .qr-sheet { display: grid; gap: 8mm; grid-template-columns: 1fr 1fr; }
+  .qr-sheet[data-per="1"], .qr-sheet[data-per="2"] { grid-template-columns: 1fr; }
+  .qr-sheet[data-per="1"] .qr-card:nth-child(n+2), .qr-sheet[data-per="2"] .qr-card:nth-child(n+3),
+  .qr-sheet[data-per="4"] .qr-card:nth-child(n+5) { display: none; }
+  .qr-card { display: grid; justify-items: center; gap: 3mm; padding: 6mm; text-align: center; border: 1px dashed #b9a57c; break-inside: avoid; }
+  .qr-card h3 { margin: 0; color: #671b34; font-size: 14pt; }
+  .qr-card p { margin: 0; color: #302b2b; font-size: 11pt; }
+  .qr-card img { width: 50mm; height: 50mm; }
+  .qr-sheet[data-per="2"] .qr-card img { width: 75mm; height: 75mm; }
+  .qr-sheet[data-per="1"] .qr-card img { width: 110mm; height: 110mm; }
+  .qr-sheet[data-per="1"] .qr-card h3 { font-size: 22pt; }
+}
+
+/* Owner Chamnongdai dashboard */
+.chn-page .panel { margin-bottom: 1rem; }
+.chn-head { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: flex-end; margin: 1rem 0; }
+.chn-head h2 { margin: 0; color: #671b34; }
+.chn-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.chn-card { display: grid; gap: .1rem; align-content: start; padding: .9rem 1rem; background: #fff; border: 1px solid #eadfca; border-radius: 14px; box-shadow: 0 4px 14px rgba(103, 27, 52, .05); }
+.chn-card strong { font-size: 1.35rem; line-height: 1.2; color: #302b2b; overflow-wrap: anywhere; }
+.chn-card span:last-child { color: #6c6360; font-size: .9rem; }
+.chn-money strong { font-size: 1.1rem; }
+.chn-waiting { background: #fff8e6; border-color: #e0c27a; }
+.chn-icon { color: #ae8546; font-size: 1.25rem; }
+.chn-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; align-items: end; margin-bottom: 1rem; }
+.chn-filter-actions { display: flex; gap: .5rem; }
+.chn-actions { display: inline-flex; gap: .4rem; align-items: center; margin-left: auto; }
+.chn-actions form { margin: 0; }
+.chn-empty { padding: 1.5rem 0; text-align: center; }
+.chn-pager { display: flex; gap: .75rem; align-items: center; justify-content: center; margin-top: .75rem; }
+@media (max-width: 600px) { .chn-table th:nth-child(4), .chn-table td:nth-child(4), .chn-table th:nth-child(6), .chn-table td:nth-child(6) { display: none; } }
+
+.chn-kind { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.chn-kind legend { font-size: .9rem; float: none; width: auto; margin: 0 .5rem 0 0; }
+@media screen { .qr-sheet { display: none; } }
+.qr-per { display: inline-flex; gap: .4rem; align-items: center; margin: 0; }
+.qr-per select { width: auto; }
+
+/* One-page Chamnongdai workspace */
+.chn-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.chn-top > :only-child { grid-column: 1 / -1; }
+.chn-qr-section > h3 { margin: 0 0 .5rem; color: #671b34; font-size: 1.05rem; }
+.chn-qr-section .panel { margin-bottom: .75rem; }
+.chn-quick h3 { margin: 0 0 .25rem; color: #671b34; font-size: 1.05rem; }
+.chn-quick-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .6rem; }
+.chn-quick .btn-primary { width: 100%; min-height: 46px; }
+@media (max-width: 850px) { .chn-top { grid-template-columns: minmax(0, 1fr); } .chn-quick-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .chn-quick-row label:first-child { grid-column: 1 / -1; } }
+@media print {
+  .chn-page > :not(.chn-top), .chn-top > :not(.chn-qr-section), .chn-qr-section > :not(.qr-panel), .qr-panel > :not(.give-owner-qr), .chn-qr-section .give-owner-qr > :not(.qr-sheet) { display: none !important; }
+}

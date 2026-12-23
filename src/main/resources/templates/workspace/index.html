@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.workspaces}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <div class="page-heading">
         <div><a th:href="@{/dashboard}" th:text="#{ui.dashboard}">← Dashboard</a>
             <h1 th:text="#{ui.workspaces}">Workspaces</h1>

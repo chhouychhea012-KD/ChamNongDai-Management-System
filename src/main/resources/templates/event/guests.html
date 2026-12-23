@@ -1,18 +1,14 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.guests}, ~{::main})}">
-<main class="ui-pilot guest-workspace">
+<main class="product-page module-event ui-pilot guest-workspace">
   <div th:replace="~{fragments/event-nav :: nav}"></div>
-  <details class="guest-tools" th:if="${canGuests or canManage or eventRole == 'RECEPTION'}">
-    <summary th:text="#{ui.guest.operations}"></summary>
-    <nav class="event-tabs" aria-label="Guest operations" th:aria-label="#{ui.guest.operations}">
-      <a th:if="${canGuests}" th:href="@{/events/{e}/attendance(e=${event.id})}"
-        th:text="#{ui.attendance}">Attendance</a>
-      <a th:if="${canManage or eventRole == 'RECEPTION'}" th:href="@{/events/{e}/groups(e=${event.id})}"
-        th:text="#{ui.groups.and.relationships}">Groups and relationships</a>
-      <a th:if="${event.show_invitations and (canManage or eventRole == 'RECEPTION')}" th:href="@{/events/{e}/invitations(e=${event.id})}"
-        th:text="#{ui.invitations.and.rsvp}">Invitations and RSVP</a>
-      <a th:if="${event.show_seating and (canManage or eventRole == 'RECEPTION')}" th:href="@{/events/{e}/seating(e=${event.id})}"
-        th:text="#{ui.seating.plan}">Seating plan</a>
+  <div class="guest-tools" th:if="${canGuests or canManage or eventRole == 'RECEPTION'}">
+    <h2 class="visually-hidden" th:text="#{ui.guest.operations}"></h2>
+    <div class="page-actions" aria-label="Guest operations" th:aria-label="#{ui.guest.operations}">
+      
+      
+      
+      
       <a th:if="${canManage}" th:href="@{/events/{e}/guests/import(e=${event.id})}"
         th:text="#{ui.import.guest.list}">Import guest list</a>
       <a th:if="${canManage}"
@@ -21,8 +17,8 @@
       <a th:if="${canManage}"
         th:href="@{/events/{e}/guests/export.xlsx(e=${event.id},q=${q},side=${filter.side},group=${filter.group},stateCode=${filter.stateCode},sort=${filter.sort})}"
         th:text="#{ui.export.xlsx}">Export XLSX</a>
-    </nav>
-  </details>
+    </div>
+  </div>
   <section class="panel" th:if="${event.status=='ACTIVE' and canGuests}">
     <details>
       <summary th:text="#{ui.scan.a.check.in.card}">Scan a check-in card</summary>
@@ -43,6 +39,54 @@
     </details>
     <script th:src="@{/js/guest-scan.js}" defer></script>
   </section>
+    <section id="guest-editor" class="panel"
+      th:if="${canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
+      <h2 th:text="${editing != null ? #messages.msg('ui.edit.guest') : #messages.msg('ui.register.guest')}"></h2>
+      <form method="post" th:action="@{/events/{id}/guests/save(id=${event.id})}">
+        <input type="hidden" name="id" th:value="${editing != null ? editing.id : ''}">
+        <div class="form-grid">
+          <label class="field">
+            <span th:text="#{ui.guest.name}">Guest name</span>
+            <input class="form-control" type="text" name="name" th:value="${editing != null ? editing.name : ''}"
+              required>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.phone.optional}">Phone (optional)</span>
+            <input class="form-control" type="text" name="phone" th:value="${editing != null ? editing.phone : ''}">
+          </label>
+          <label class="field">
+            <span th:text="#{ui.wedding.side}">Wedding side</span>
+            <select name="side" class="form-select">
+              <option th:each="s : ${ {'BRIDE','GROOM','SHARED'} }" th:value="${s}" th:text="${@uiText.code(s,#locale)}"
+                th:selected="${editing != null and editing.side == s}"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.group}">Group</span>
+            <select class="form-select" name="group">
+              <option value="" th:text="#{ui.none}">None</option>
+              <option th:each="g : ${groups}" th:if="${!g.archived or (editing != null and editing.group_id == g.id)}"
+                th:value="${g.id}" th:text="${#locale.language=='km' and g.name_km!=null ? g.name_km : g.name}"
+                th:selected="${editing != null and editing.group_id == g.id}"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span th:text="#{ui.invited.persons}">Invited persons</span>
+            <input class="form-control" type="number" name="invited" th:value="${editing != null ? editing.invited : 1}"
+              required min="0" max="10000">
+          </label>
+        </div>
+        <label class="mt-2">
+          <input type="checkbox" name="duplicate" value="true">
+          <span th:text="#{ui.allow.legitimate.duplicate.name.phone}">Allow legitimate duplicate name/phone</span>
+        </label>
+        <label class="field">
+          <span th:text="#{ui.reason.for.duplicate.override}">Reason for duplicate override</span>
+          <input class="form-control" name="duplicateReason" maxlength="240">
+        </label>
+        <button class="btn btn-primary mt-3" th:text="#{ui.save.guest}">Save guest</button>
+      </form>
+    </section>
   <section class="panel directory-panel" id="guest-directory">
     <div class="section-head">
       <h2 th:text="#{ui.guest.directory}">Guest directory</h2>
@@ -153,7 +197,7 @@
     <div class="empty-state guest-empty" th:if="${guests.isEmpty() and (q == null or #strings.isEmpty(q))}">
       <span class="memory-empty-icon" aria-hidden="true">&#10084;</span>
       <h3 th:text="#{guest.empty.add}">Add your first guest</h3>
-      <a class="btn btn-primary" href="#guest-editor" th:if="${canGuests}" th:text="#{ui.register.guest}">Register guest</a>
+      <a class="btn btn-primary" href="#guest-editor" th:if="${canGuests and {'DRAFT','PREPARING','READY','ACTIVE'}.contains(event.status)}" th:text="#{ui.register.guest}">Register guest</a>
     </div>
     <p class="directory-empty" th:if="${guests.isEmpty() and q != null and !#strings.isEmpty(q)}" th:text="#{ui.no.guests.match.your.search}"></p>
     <form id="bulk-group" th:if="${canManage}" method="post" class="inline-form"
@@ -183,54 +227,7 @@
     </nav>
   </section>
   <div class="two-col">
-    <section id="guest-editor" class="panel"
-      th:if="${canGuests and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
-      <h2 th:text="${editing != null ? #messages.msg('ui.edit.guest') : #messages.msg('ui.register.guest')}"></h2>
-      <form method="post" th:action="@{/events/{id}/guests/save(id=${event.id})}">
-        <input type="hidden" name="id" th:value="${editing != null ? editing.id : ''}">
-        <div class="form-grid">
-          <label class="field">
-            <span th:text="#{ui.guest.name}">Guest name</span>
-            <input class="form-control" type="text" name="name" th:value="${editing != null ? editing.name : ''}"
-              required>
-          </label>
-          <label class="field">
-            <span th:text="#{ui.phone.optional}">Phone (optional)</span>
-            <input class="form-control" type="text" name="phone" th:value="${editing != null ? editing.phone : ''}">
-          </label>
-          <label class="field">
-            <span th:text="#{ui.wedding.side}">Wedding side</span>
-            <select name="side" class="form-select">
-              <option th:each="s : ${ {'BRIDE','GROOM','SHARED'} }" th:value="${s}" th:text="${@uiText.code(s,#locale)}"
-                th:selected="${editing != null and editing.side == s}"></option>
-            </select>
-          </label>
-          <label class="field">
-            <span th:text="#{ui.group}">Group</span>
-            <select class="form-select" name="group">
-              <option value="" th:text="#{ui.none}">None</option>
-              <option th:each="g : ${groups}" th:if="${!g.archived or (editing != null and editing.group_id == g.id)}"
-                th:value="${g.id}" th:text="${#locale.language=='km' and g.name_km!=null ? g.name_km : g.name}"
-                th:selected="${editing != null and editing.group_id == g.id}"></option>
-            </select>
-          </label>
-          <label class="field">
-            <span th:text="#{ui.invited.persons}">Invited persons</span>
-            <input class="form-control" type="number" name="invited" th:value="${editing != null ? editing.invited : 1}"
-              required min="0" max="10000">
-          </label>
-        </div>
-        <label class="mt-2">
-          <input type="checkbox" name="duplicate" value="true">
-          <span th:text="#{ui.allow.legitimate.duplicate.name.phone}">Allow legitimate duplicate name/phone</span>
-        </label>
-        <label class="field">
-          <span th:text="#{ui.reason.for.duplicate.override}">Reason for duplicate override</span>
-          <input class="form-control" name="duplicateReason" maxlength="240">
-        </label>
-        <button class="btn btn-primary mt-3" th:text="#{ui.save.guest}">Save guest</button>
-      </form>
-    </section>
+
     <section class="panel"
       th:if="${canManage and (event.status == 'DRAFT' or event.status == 'PREPARING' or event.status == 'READY' or event.status == 'ACTIVE')}">
       <h2 th:text="#{ui.guest.groups}">Guest groups</h2>

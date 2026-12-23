@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <title th:text="#{give.pay.title}">Online payment</title>
+    <link rel="stylesheet" th:href="@{/css/give.css}">
+</head>
+
+<body class="give-page">
+    <main class="give-card">
+        <section class="give-unavailable" th:if="${unavailable}">
+            <span class="give-icon" aria-hidden="true">&#9888;</span>
+            <h1 th:text="#{give.unavailable}">This link is not available</h1>
+            <p th:text="#{give.unavailable.help}">Please ask the family for a new QR code.</p>
+        </section>
+
+        <th:block th:unless="${unavailable}">
+            <header class="give-hero">
+                <h1 th:text="#{give.pay.title}">Online payment</h1>
+                <p class="give-date" th:text="${pay.amount} + ' ' + ${pay.currency}">10 USD</p>
+            </header>
+
+            <section class="give-thanks" th:if="${pay.status == 'PAID'}" role="status">
+                <span class="give-icon" aria-hidden="true">&#10084;</span>
+                <h2 th:text="#{give.pay.paid}">Payment confirmed</h2>
+                <p th:text="#{give.pay.paid.body}">The bank has confirmed your payment. Thank you!</p>
+            </section>
+
+            <section class="give-thanks" th:if="${pay.status == 'PROCESSING' or pay.status == 'PENDING'}" role="status">
+                <h2 th:text="#{give.pay.waiting}">Waiting for the bank</h2>
+                <p th:text="#{give.pay.waiting.body}">Your payment is counted only after the bank confirms it.</p>
+                <a class="give-btn" th:if="${pay.redirect_url != null}" th:href="${pay.redirect_url}" rel="noopener noreferrer" th:text="#{give.pay.continue}">Continue to the bank</a>
+                <a class="give-btn give-btn-outline" th:href="@{/give/{t}/pay/{p}(t=${token},p=${payment})}" th:text="#{give.pay.check}">Check status</a>
+            </section>
+
+            <section class="give-unavailable" th:if="${pay.status == 'FAILED' or pay.status == 'CANCELLED' or pay.status == 'EXPIRED'}" role="alert">
+                <span class="give-icon" aria-hidden="true">&#9888;</span>
+                <h2 th:text="#{give.pay.failed}">Payment not completed</h2>
+                <p th:text="#{give.pay.failed.body}">No money was recorded. Your Chamnongdai was still sent to the family.</p>
+                <a class="give-btn give-btn-outline" th:href="@{/give/{t}(t=${token})}" th:text="#{give.pay.back}">Back</a>
+            </section>
+        </th:block>
+    </main>
+</body>
+
+</html>

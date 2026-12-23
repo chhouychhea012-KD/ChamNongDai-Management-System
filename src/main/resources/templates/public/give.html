@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <title th:text="#{give.title}">Record your Chamnongdai</title>
+    <link rel="stylesheet" th:href="@{/css/give.css}">
+    <script th:src="@{/js/give.js}" defer></script>
+</head>
+
+<body class="give-page">
+    <main class="give-card">
+        <form class="give-lang" method="post" th:action="@{/give/{t}/language(t=${token})}">
+            <input type="hidden" name="locale" th:value="${#locale.language == 'km' ? 'en' : 'km'}">
+            <button type="submit" th:text="${#locale.language == 'km' ? 'English' : 'ខ្មែរ'}">ខ្មែរ</button>
+        </form>
+
+        <section class="give-unavailable" th:if="${unavailable}">
+            <span class="give-icon" aria-hidden="true">&#9888;</span>
+            <h1 th:text="#{give.unavailable}">This link is not available</h1>
+            <p th:text="#{give.unavailable.help}">Please ask the family for a new QR code.</p>
+        </section>
+
+        <th:block th:unless="${unavailable}">
+            <header class="give-hero">
+                <p class="give-brand" lang="km">ចំណងដៃ</p>
+                <h1 th:text="${eventInfo.name}">Wedding</h1>
+                <p class="give-couple" th:if="${eventInfo.ceremony_code == 'WEDDING'}"><span th:text="${eventInfo.bride}"></span> <span aria-hidden="true">&#9825;</span> <span th:text="${eventInfo.groom}"></span></p>
+                <p class="give-couple" th:if="${eventInfo.ceremony_code != 'WEDDING' and eventInfo.host_name != null}" th:text="${eventInfo.host_name}"></p>
+                <p class="give-date" th:text="${#dates.format(eventInfo.event_date,'dd MMM yyyy')}">01 Jan 2027</p>
+                <p class="give-welcome" th:text="#{give.welcome}">Thank you for celebrating with us.</p>
+            </header>
+
+            <section class="give-thanks" th:if="${reference != null}" role="status">
+                <span class="give-icon" aria-hidden="true">&#10084;</span>
+                <h2 th:text="#{give.thanks}">Thank you!</h2>
+                <p th:text="#{give.thanks.body}">Your Chamnongdai has been sent to the family.</p>
+                <p class="give-error" role="alert" th:if="${error != null}" th:text="${@uiText.message(error,#locale)}"></p>
+                <p class="give-ref"><span th:text="#{give.reference}">Your reference</span>: <strong th:text="${reference}"></strong></p>
+                <p class="give-note" th:text="#{give.note}"></p>
+                <form method="post" th:if="${offered != null and !#lists.isEmpty(offered)}" th:action="@{/give/{t}/pay(t=${token})}">
+                    <input type="hidden" name="ref" th:value="${reference}">
+                    <p class="give-note" th:text="#{give.pay.lead}">Pay online now</p>
+                    <button class="give-btn" type="submit" name="provider" th:each="p : ${offered}" th:value="${p}"
+                            th:text="${p == 'ABA'} ? #{give.pay.aba} : #{give.pay.acleda}">Pay</button>
+                </form>
+                <a class="give-btn give-btn-outline" th:href="@{/give/{t}(t=${token})}" th:text="#{give.another}">Record another</a>
+            </section>
+
+            <form class="give-form" th:if="${reference == null}" method="post" th:action="@{/give/{t}(t=${token})}" data-give-form
+                th:data-sending="#{give.sending}" novalidate="novalidate">
+                <p class="give-error" role="alert" th:if="${error != null}" th:text="${@uiText.message(error,#locale)}"></p>
+                <input type="hidden" name="requestKey" th:value="${requestKey}">
+
+                <label class="give-field"><span th:text="#{give.name}">Your name</span>
+                    <input name="name" required maxlength="160" autocomplete="name" th:value="${giveForm.name}"></label>
+
+                <fieldset class="give-kinds">
+                    <legend th:text="#{give.kind}">Type of Chamnongdai</legend>
+                    <label class="give-kind"><input type="radio" name="kind" value="NEW" required th:checked="${giveForm.kind != 'RETURN'}">
+                        <span class="give-kind-card"><span class="give-icon" aria-hidden="true">&#10024;</span><strong th:text="#{give.kind.new}">New</strong><small th:text="#{give.kind.new.help}"></small></span></label>
+                    <label class="give-kind"><input type="radio" name="kind" value="RETURN" th:checked="${giveForm.kind == 'RETURN'}">
+                        <span class="give-kind-card"><span class="give-icon" aria-hidden="true">&#8634;</span><strong th:text="#{give.kind.return}">Return</strong><small th:text="#{give.kind.return.help}"></small></span></label>
+                </fieldset>
+
+                <div class="give-row">
+                    <label class="give-field"><span th:text="#{give.amount}">Amount</span>
+                        <input name="amount" required inputmode="decimal" maxlength="32" pattern="[0-9]+([.][0-9]+)?" th:value="${giveForm.amount}"></label>
+                    <label class="give-field give-currency"><span th:text="#{give.currency}">Currency</span>
+                        <select name="currency" required>
+                            <option value="USD" th:selected="${giveForm.currency != 'KHR'}">USD ($)</option>
+                            <option value="KHR" th:selected="${giveForm.currency == 'KHR'}">KHR (៛)</option>
+                        </select></label>
+                </div>
+
+                <label class="give-field"><span th:text="#{give.phone}">Phone number (optional)</span>
+                    <input name="phone" type="tel" maxlength="40" autocomplete="tel" th:value="${giveForm.phone}"></label>
+                <label class="give-field"><span th:text="#{give.message}">Short message (optional)</span>
+                    <textarea name="message" maxlength="300" rows="3" th:text="${giveForm.message}"></textarea></label>
+
+                <button class="give-btn" type="submit" th:text="#{give.submit}">Send my Chamnongdai</button>
+                <p class="give-note" th:text="#{give.note}"></p>
+                <p class="give-note" th:text="#{give.privacy}"></p>
+            </form>
+        </th:block>
+    </main>
+</body>
+
+</html>

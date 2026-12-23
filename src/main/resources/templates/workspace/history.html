@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.private.family.history}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <div class="page-heading">
         <div><a th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
             <h1 th:text="#{ui.private.family.history}">Private family history</h1>
@@ -9,7 +9,15 @@
                 outgoing gifts and entries transcribed from earlier gift books.</p>
         </div>
     </div>
-    <section class="panel">
+    <section id="family-contacts" class="panel family-contacts" th:unless="${#lists.isEmpty(contacts)}">
+        <h2 th:text="#{redesign.contacts}"></h2><div class="contact-grid">
+            <a class="contact-card" th:each="c : ${contacts}" th:href="@{/workspaces/{id}/history(id=${space.id},person=${c.id})}">
+                <span class="avatar" aria-hidden="true" th:text="${#strings.isEmpty(c.name) ? '?' : #strings.substring(c.name,0,1)}"></span>
+                <span><strong th:text="${c.name}"></strong><small th:text="#{ui.gift.history}"></small></span>
+            </a>
+        </div>
+    </section>
+    <section id="gift-history" class="panel">
         <h2 th:text="#{ui.gift.history}">Gift history</h2>
         <form method="get" class="form-grid"><label class="field"><span th:text="#{ui.contact.or.occasion}">Contact or
                     occasion</span><input class="form-control" type="search" name="q" th:value="${q}"></label><label

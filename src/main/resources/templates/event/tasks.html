@@ -1,20 +1,21 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{ui.tasks}, ~{::main})}">
-<main>
+<main class="product-page module-event tasks-workspace">
     <div class="page-heading">
         <div><a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
             <h1 th:text="#{ui.ceremony.tasks}">Ceremony tasks</h1>
         </div>
     </div>
+    <nav class="section-jumps" th:aria-label="#{ui.tasks}"><a href="#task-board" th:text="#{ui.task.board}"></a><a href="#task-calendar" th:text="#{schedule.calendar}"></a><a th:if="${manage and {'DRAFT','PREPARING','READY','ACTIVE'}.contains(event.status)}" href="#new-task" th:text="#{ui.assign.task}"></a><a th:if="${manage}" href="#milestones" th:text="#{ui.milestones}"></a></nav>
+    <section class="panel task-completion" th:if="${!#lists.isEmpty(tasks)}" th:with="finished=${#lists.size(tasks.?[status=='DONE'])}"><span th:text="#{ui.tasks.completed}"></span> <strong th:text="${finished + ' / ' + #lists.size(tasks)}"></strong><progress th:max="${#lists.size(tasks)}" th:value="${finished}" th:aria-label="#{ui.tasks.completed}"></progress></section>
     <div
         th:with="editable=${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE'}">
-        <section th:replace="~{fragments/task-schedule :: calendar}"></section>
-        <section class="panel">
+        <section class="panel task-board" id="task-board">
             <h2 th:text="#{ui.task.board}">Task board</h2>
             <p th:if="${#lists.isEmpty(tasks)}" th:text="#{ui.no.tasks.assigned}">No tasks assigned.</p>
-            <div th:each="column : ${ {'TO_DO','IN_PROGRESS','BLOCKED','DONE'} }">
+            <div class="task-column" th:each="column : ${ {'TO_DO','IN_PROGRESS','BLOCKED','DONE'} }">
                 <h3 th:text="${@uiText.code(column,#locale)}"></h3>
-                <article class="mt-3" th:each="t : ${tasks}" th:if="${t.status==column}" th:id="|task-${t.id}|">
+                <article class="task-card mt-3" th:each="t : ${tasks}" th:if="${t.status==column}" th:id="|task-${t.id}|">
                     <h3 th:text="${t.readiness_check != null ? @uiText.message(t.title,#locale) : t.title}"></h3><a
                         th:href="@{/events/{e}/files/TASK/{target}(e=${event.id},target=${t.id})}"
                         th:text="#{ui.task.evidence}">Task evidence</a>
@@ -115,7 +116,7 @@
             </div>
         </section>
         <section class="panel mt-3" th:if="${manage and editable}">
-            <h2 th:text="#{ui.assign.task}">Assign task</h2>
+            <h2 id="new-task" th:text="#{ui.assign.task}">Assign task</h2>
             <form method="post" th:action="@{/events/{id}/tasks(id=${event.id})}">
                 <div class="form-grid"><label class="field"><span th:text="#{ui.title}">Title</span><input
                             class="form-control" type="text" name="title" required></label><label class="field"><span
@@ -149,7 +150,7 @@
         </section>
     </div>
     <section class="panel mt-3" th:if="${manage}">
-        <h2 th:text="#{ui.milestones}">Milestones</h2>
+        <h2 id="milestones" th:text="#{ui.milestones}">Milestones</h2>
         <p th:each="m : ${milestones}"
             th:text="${m.name+' · '+m.due_date+' · '+m.finished+'/'+m.total+' ' + #messages.msg('ui.tasks.completed')}">
         </p>
@@ -182,6 +183,7 @@
             </div><button class="btn btn-primary mt-3" th:text="#{ui.add.milestone}">Add milestone</button>
         </form>
     </section>
+    <section th:replace="~{fragments/task-schedule :: calendar}"></section>
     <section th:replace="~{fragments/task-schedule :: milestones}"></section>
 </main>
 

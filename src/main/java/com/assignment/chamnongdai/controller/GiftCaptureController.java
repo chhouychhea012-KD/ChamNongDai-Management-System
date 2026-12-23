@@ -24,19 +24,23 @@ public class GiftCaptureController {
     private final EventPageContext pages;
     private final WeddingService weddings;
     private final FinanceService finance;
+    private final com.assignment.chamnongdai.service.GuestIntakeService intake;
 
     public GiftCaptureController(Store db, Access access, EventPageContext pages,
-                                 WeddingService weddings, FinanceService finance) {
+                                 WeddingService weddings, FinanceService finance,
+                                 com.assignment.chamnongdai.service.GuestIntakeService intake) {
         this.db = db;
         this.access = access;
         this.pages = pages;
         this.weddings = weddings;
         this.finance = finance;
+        this.intake = intake;
     }
 
     @GetMapping("/record")
     public String form(@PathVariable long event, @RequestParam(defaultValue="") String q,
-                       @RequestParam(required=false) Long guest, Principal principal, Model model) {
+                       @RequestParam(required=false) Long guest,
+                       @RequestParam(required=false) String declaration, Principal principal, Model model) {
         long actor = access.id(principal);
         access.require(event, actor, "OWNER", "MANAGER", "CASHIER");
         if (q.length() > 160 || (guest != null && guest <= 0)) {
@@ -44,6 +48,17 @@ public class GiftCaptureController {
         }
         pages.populate(event, actor, model);
         long selected = guest == null ? 0 : guest;
+        String declarationId = declaration != null ? declaration : (String) model.asMap().get("declarationId");
+        if (declarationId != null && !declarationId.isBlank()) {
+            try {
+                var declared = intake.pendingDeclaration(event, actor, UUID.fromString(declarationId.trim()));
+                model.addAttribute("declared", declared);
+                model.addAttribute("declarationId", declarationId.trim());
+                if (q.isBlank()) q = (String) declared.get("guest_name");
+            } catch (IllegalArgumentException invalid) {
+                model.addAttribute("error", invalid.getMessage());
+            }
+        }
         model.addAttribute("q", q);
         model.addAttribute("itemCategories",db.rows("SELECT id,name,khmer_name FROM event_item_category WHERE event_id=? AND active ORDER BY name,id",event));
         model.addAttribute("guests", db.rows("""
@@ -96,6 +111,7 @@ public class GiftCaptureController {
                        @RequestParam(defaultValue="") String refKhr, @RequestParam(defaultValue="") String item,
                        @RequestParam(defaultValue="") String note, @RequestParam(required=false) Long usdAccount,
                        @RequestParam(required=false) Long khrAccount, @RequestParam(defaultValue="false") boolean another,
+                       @RequestParam(required=false) String giverKind, @RequestParam(required=false) String declaration,
                        @RequestParam MultiValueMap<String,String> fields, Principal principal, RedirectAttributes flash) {
         List<DigitalLineForm> extra = List.of();
         long actor = access.id(principal);
@@ -107,6 +123,7 @@ public class GiftCaptureController {
                     extra.stream().map(DigitalLineForm::payment).toList(),
                     optionalCategory(fields.getFirst("itemCategory")),itemQuantity(fields.getFirst("itemQuantity")),
                     com.assignment.chamnongdai.service.Rules.optional(fields.getFirst("itemUnit"),8));
+            intake.afterRecord(event, actor, gift, giverKind, declaration);
             flash.addFlashAttribute("success", "Gift saved");
             if (another) {
                 flash.addFlashAttribute("lastGift", gift);
@@ -123,6 +140,8 @@ public class GiftCaptureController {
         flash.addFlashAttribute("itemQuantity",fields.getFirst("itemQuantity"));
         flash.addFlashAttribute("itemUnit",fields.getFirst("itemUnit"));
         flash.addFlashAttribute("requestKey", key);
+        flash.addFlashAttribute("declarationId", declaration);
+        flash.addFlashAttribute("giverKind", giverKind);
         flash.addFlashAttribute("usdAccount", usdAccount);
         flash.addFlashAttribute("khrAccount", khrAccount);
         flash.addFlashAttribute("input", Map.of("cashUsd", cashUsd, "cashKhr", cashKhr,

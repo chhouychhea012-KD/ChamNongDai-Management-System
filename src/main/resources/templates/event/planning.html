@@ -1,16 +1,24 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.budget.and.expenses}, ~{::main})}">
-<main>
+<main class="product-page module-event planning-workspace">
     <div class="page-heading">
         <div><a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
             <h1 th:text="#{ui.budget.and.expenses}">Budget and expenses</h1>
         </div>
     </div>
+<nav class="section-jumps" th:aria-label="#{ui.budget.and.expenses}"><a href="#budget" th:text="#{ui.budget.by.category}"></a><a href="#expenses" th:text="#{ui.expenses.and.payments}"></a><a href="#vendors" th:text="#{ui.vendors}"></a><a href="#quotes" th:text="#{ui.quotations.and.deliveries}"></a></nav>
     <div
         th:with="editable=${event.status=='DRAFT' or event.status=='PREPARING' or event.status=='READY' or event.status=='ACTIVE'}">
         <div th:replace="~{event/planning-reviews :: reviews}"></div>
-        <section class="panel">
+        <section id="budget" class="panel">
+            <div class="budget-visuals" th:unless="${#lists.isEmpty(summary)}">
+                <article class="budget-category" th:each="r : ${summary}">
+                    <div><strong th:text="${r.category}"></strong><span class="status" th:text="${r.currency}"></span></div>
+                    <progress th:if="${r.planned > 0}" th:max="${r.planned}" th:value="${r.committed}" th:aria-label="#{plan.utilization}"></progress>
+                    <dl><div><dt th:text="#{ui.planned}"></dt><dd th:text="${@displayFormat.number(r.planned,currentUser)}"></dd></div><div><dt th:text="#{ui.actually.paid}"></dt><dd th:text="${@displayFormat.number(r.paid,currentUser)}"></dd></div><div><dt th:text="#{ui.available.to.commit}"></dt><dd th:text="${@displayFormat.number(r.available,currentUser)}"></dd></div></dl>
+                </article>
+            </div>
             <h2 th:text="#{ui.budget.by.category}">Budget by category</h2><a
                 th:href="@{/events/{id}/planning/budget-workbook(id=${event.id})}"
                 th:text="#{plan.budget.workbook}"></a>
@@ -54,7 +62,7 @@
                         required></label><button class="btn btn-outline-primary" th:text="#{plan.save}"></button></form>
         </details>
         <div class="two-col">
-            <section class="panel mt-3" th:if="${editable}">
+            <section id="allocate" class="panel mt-3" th:if="${editable}">
                 <h2 th:text="#{ui.submit.budget.allocation}">Submit budget allocation</h2>
                 <form method="post" th:action="@{/events/{id}/planning/budgets(id=${event.id})}">
                     <div class="form-grid"><label class="field"><span th:text="#{ui.category}">Category</span><select
@@ -75,7 +83,7 @@
                         th:text="#{ui.submit.budget.allocation}">Submit budget allocation</button>
                 </form>
             </section>
-            <section class="panel mt-3" th:if="${editable}">
+            <section id="new-expense" class="panel mt-3" th:if="${editable}">
                 <h2 th:text="#{ui.submit.expense}">Submit expense</h2>
                 <form method="post" th:action="@{/events/{id}/planning/expenses(id=${event.id})}">
                     <div class="form-grid"><label class="field"><span th:text="#{ui.category}">Category</span><select
@@ -105,7 +113,7 @@
                 </form>
             </section>
         </div>
-        <section class="panel mt-3">
+        <section id="revisions" class="panel mt-3">
             <h2 th:text="#{ui.budget.revisions}">Budget revisions</h2>
             <p th:if="${#lists.isEmpty(budgets)}" th:text="#{ui.no.budget.revisions}">No budget revisions.</p>
             <article th:each="b : ${budgets}"><strong th:text="${b.category+' · '+b.currency+' '+b.amount}"></strong>
@@ -123,7 +131,7 @@
                 </form>
             </article>
         </section>
-        <section class="panel mt-3">
+        <section id="expenses" class="panel mt-3">
             <h2 th:text="#{ui.expenses.and.payments}">Expenses and payments</h2>
             <p th:if="${#lists.isEmpty(expenses)}" th:text="#{ui.no.submitted.expenses}">No submitted expenses.</p>
             <article class="mt-3" th:each="e : ${expenses}">
@@ -189,12 +197,12 @@
                 </details>
             </article>
         </section>
-        <section class="panel mt-3">
+        <section id="vendors" class="panel mt-3">
             <h2 th:text="#{ui.vendors}">Vendors</h2>
             <p th:if="${#lists.isEmpty(vendors)}" th:text="#{ui.no.event.vendors}">No event vendors.</p>
-            <p th:each="v : ${vendors}"><strong th:text="${v.name}"></strong> · <span th:text="${v.category}"></span>
+            <article class="vendor-card" th:each="v : ${vendors}"><span th:replace="~{fragments/nav-icons :: icon('team')}"></span><strong th:text="${v.name}"></strong> · <span th:text="${v.category}"></span>
                 <span th:text="${v.contact}"></span> <span th:text="${v.address}"></span> <span
-                    th:text="${v.notes}"></span></p>
+                    th:text="${v.notes}"></span></article>
             <form th:if="${editable and role!='FINANCE' and !reusableVendors.isEmpty()}" method="post"
                 th:action="@{/events/{e}/planning/vendors/reuse(e=${event.id})}"><label class="field"><span
                         th:text="#{plan.reuse.vendor}"></span><select name="vendor" class="form-select">
@@ -203,7 +211,7 @@
                     </select></label><button class="btn btn-outline-primary" th:text="#{plan.reuse.vendor}"></button>
             </form>
         </section>
-        <section class="panel mt-3" th:if="${editable and role!='FINANCE'}">
+        <section id="new-vendor" class="panel mt-3" th:if="${editable and role!='FINANCE'}">
             <h2 th:text="#{ui.add.vendor}">Add vendor</h2>
             <form method="post" th:action="@{/events/{id}/planning/vendors(id=${event.id})}">
                 <div class="form-grid"><label class="field"><span th:text="#{ui.business.name}">Business
@@ -220,7 +228,7 @@
                     th:text="#{ui.add.vendor}">Add vendor</button>
             </form>
         </section>
-        <section class="panel mt-3">
+        <section id="quotes" class="panel mt-3">
             <h2 th:text="#{ui.quotations.and.deliveries}">Quotations and deliveries</h2>
             <p th:if="${#lists.isEmpty(quotes)}" th:text="#{ui.no.quotations.recorded}">No quotations recorded.</p>
             <article th:each="r : ${quotes}">

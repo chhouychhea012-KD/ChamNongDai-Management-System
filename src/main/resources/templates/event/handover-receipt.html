@@ -1,7 +1,7 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{cash.transfer.receipt}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a class="no-print" th:href="@{/events/{e}/cash(e=${eid})}" th:text="#{ui.cash}"></a>
     <h1 th:text="#{cash.transfer.receipt}"></h1>
     <dl class="panel">

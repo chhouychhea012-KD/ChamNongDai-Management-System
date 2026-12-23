@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{memory.title}, ~{::main})}">
-<main class="memories-page">
+<main class="product-page module-event memories-page">
     <a class="breadcrumb-link" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.name}"></a>
     <header class="memories-hero">
         <div>
@@ -40,12 +40,15 @@
         <a class="btn btn-outline-primary" href="#memory-upload" th:text="#{memory.add}">Add a photo or video</a>
     </section>
 
-    <section class="memory-gallery-wrap" th:unless="${#lists.isEmpty(memories)}">
+    <section id="memory-gallery" class="memory-gallery-wrap" th:unless="${#lists.isEmpty(memories)}">
+        <span id="photos"></span><span id="videos"></span>
         <div class="memory-filters" role="group" th:aria-label="#{memory.gallery}" hidden>
             <button type="button" class="memory-filter active" data-filter="ALL" th:text="#{memory.filter.all}">All</button>
             <button type="button" class="memory-filter" data-filter="PHOTO" th:text="#{memory.filter.photos}">Photos</button>
             <button type="button" class="memory-filter" data-filter="VIDEO" th:text="#{memory.filter.videos}">Videos</button>
         </div>
+        <label class="field media-search" hidden><span th:text="#{redesign.media.search}"></span><input type="search" class="form-control" data-media-search th:placeholder="#{redesign.media.search}"></label>
+        <p class="media-no-results" role="status" hidden th:text="#{design.no.results}"></p>
         <ul class="memory-gallery" th:aria-label="#{memory.gallery}">
             <li class="memory-item" th:each="memory : ${memories}" th:data-kind="${memory.media_kind}">
                 <a class="memory-tile" target="_blank" rel="noopener"

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.event.audit}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <div th:replace="~{fragments/event-nav :: nav}"></div>
     <section class="panel">
         <h2 th:text="#{ui.event.audit.trail}">Event audit trail</h2>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.title}, ~{::main})}"><main>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{settings.title}, ~{::main})}"><main class="product-page module-settings">
 <h1 th:text="#{settings.title}">Display and operating settings</h1>
 <section class="panel"><h2 th:text="${#messages.msg('settings.scope.'+scope.name)}"></h2>
 <p th:text="#{settings.inherit}"></p>

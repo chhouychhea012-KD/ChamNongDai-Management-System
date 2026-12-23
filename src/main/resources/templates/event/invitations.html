@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.invitations.and.rsvp}, ~{::main})}">
-<main>
+<main class="invitations-workspace product-page module-event">
     <a th:href="@{/events/{e}/guests(e=${event.id})}" class="breadcrumb-link" th:text="${event.name}"></a>
     <h1 th:text="#{ui.invitations.and.rsvp}">Invitations and RSVP</h1>
 
@@ -23,7 +23,7 @@
             alt="Guest invitation QR code" th:alt="#{ui.guest.invitation.qr.code}">
     </section>
     <section th:if="${manager and editable}" class="panel">
-        <details>
+        <details open>
             <summary th:text="#{ui.publish.invitation.details}">Publish invitation details</summary>
             <form method="post" th:action="@{/events/{e}/invitations/publish(e=${event.id})}">
                 <div class="form-grid">

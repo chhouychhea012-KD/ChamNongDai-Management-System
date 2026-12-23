@@ -14,13 +14,17 @@
     <link rel="stylesheet" th:href="@{/css/branding.css}">
     <link rel="stylesheet" th:href="@{/css/presentation.css}">
     <link rel="stylesheet" th:href="@{/css/ceremony-ui.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/lang-switch.css}">
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:if="${publicLanding == true}" th:href="@{/css/wedding-home.css}">
     <link rel="stylesheet" th:if="${superAdminOverview == true}" th:href="@{/css/super-admin.css}">
+    <link rel="stylesheet" th:href="@{/css/product-system.css}">
 </head>
 
 <body
     th:attr="data-large-text=${currentUser?.large_text},data-high-contrast=${currentUser?.high_contrast},data-reduced-motion=${currentUser?.reduced_motion},data-palette=${siteSettings?.palette ?: 'original'}"
-    th:data-saving="#{ui.saving}">
+    th:data-saving="#{ui.saving}" th:data-section-navigation="#{redesign.sections}">
     <a class="visually-hidden-focusable px-3 py-2" href="#page-content" th:text="#{nav.skip}">Skip to content</a>
     <th:block th:if="${superAdminOverview == true}"><header th:replace="~{fragments/super-admin :: topbar}"></header></th:block>
     <th:block th:unless="${superAdminOverview == true}"><header th:replace="~{fragments/header :: header}"></header></th:block>
@@ -32,7 +36,7 @@
         <aside id="workspace-navigation" th:if="${currentUser != null}">
             <nav th:if="${superAdminOverview == true}" th:insert="~{fragments/super-admin :: sidebar}" th:remove="tag"></nav>
             <nav th:if="${adminArea == true and superAdminOverview != true}" th:insert="~{fragments/admin-sidebar :: sidebar}" th:remove="tag"></nav>
-            <nav th:unless="${adminArea == true}" th:insert="~{fragments/sidebar :: sidebar}" th:remove="tag"></nav>
+            <nav th:unless="${adminArea == true or superAdminOverview == true}" th:insert="~{fragments/sidebar :: sidebar}" th:remove="tag"></nav>
         </aside>
         <div class="workspace" id="page-content" tabindex="-1">
             <div class="container-fluid page-wrap">

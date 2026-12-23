@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.workspace.billing}, ~{::main})}">
-<main>
+<main class="product-page module-workspace">
     <a class="breadcrumb-link" th:href="@{/workspaces/{id}(id=${space.id})}" th:text="${space.name}"></a>
     <h1 th:text="#{ui.workspace.billing}">Workspace billing</h1>
     <section class="panel">

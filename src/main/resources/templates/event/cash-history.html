@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{cash.history}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a class="no-print" th:href="@{/events/{e}/cash(e=${eid})}" th:text="#{ui.cash}"></a>
     <h1 th:text="#{cash.history}"></h1>
     <form method="get" class="form-grid no-print"><label class="field"><span th:text="#{ui.status}"></span><select

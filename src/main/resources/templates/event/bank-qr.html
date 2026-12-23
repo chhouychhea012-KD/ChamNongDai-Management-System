@@ -1,6 +1,6 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(#{bank.qr}, ~{::main})}">
-<main>
+<main class="product-page module-event">
     <a th:href="@{/events/{e}/bank(e=${eid})}" th:text="#{digital.legacy}"></a>
     <h1 th:text="#{bank.qr}"></h1>
     <p th:text="#{bank.qr.instructions}"></p>

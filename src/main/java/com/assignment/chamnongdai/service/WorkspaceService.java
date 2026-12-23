@@ -63,10 +63,11 @@ public class WorkspaceService {
 
     public List<Map<String,Object>> directory(long actor) {
         return db.rows("""
-            SELECT w.*, CASE WHEN owner_id=? THEN 'OWNER' ELSE m.role END AS access_role
+            SELECT w.*, CASE WHEN owner_id=? THEN 'OWNER' ELSE m.role END AS access_role,
+                   (w.owner_id=? OR coalesce(m.family_history,false)) AS history_allowed
             FROM workspace w LEFT JOIN workspace_member m ON m.workspace_id=w.id AND m.user_id=?
             WHERE w.owner_id=? OR m.user_id IS NOT NULL ORDER BY w.archived,w.name,w.id
-            """, actor, actor, actor);
+            """, actor, actor, actor, actor);
     }
 
     public Map<String,Object> scope(long workspace, long actor, boolean write) {
