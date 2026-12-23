@@ -12,7 +12,7 @@
         </div>
         <div class="qr-actions">
             <a class="btn btn-outline-primary" th:if="${canRecord and event.status == 'ACTIVE'}" th:href="@{/events/{e}/record(e=${event.id})}" th:text="#{chn.quick.full}">Full record form</a>
-            <a class="btn btn-outline-secondary" th:if="${eventRole == 'OWNER'}" th:href="@{/events/{e}/payments(e=${event.id})}" th:text="#{chn.pay.link}">Online payments</a>
+            <a class="btn btn-outline-secondary" th:if="${eventRole == 'OWNER'}" th:href="@{/events/{e}/online-payments(e=${event.id})}" th:text="#{chn.pay.link}">Online payments</a>
         </div>
     </header>
 

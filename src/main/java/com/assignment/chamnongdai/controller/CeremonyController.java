@@ -16,6 +16,7 @@ public class CeremonyController {
     public CeremonyController(Access access,Store db,CeremonyService ceremonies){this.access=access;this.db=db;this.ceremonies=ceremonies;}
     @GetMapping("/calendar")
     public String calendar(@RequestParam(required=false) LocalDate date,@RequestParam(defaultValue="MONTH") String period,Principal p,Model m) {
+        if (p == null) return "redirect:/login";
         m.addAllAttributes(ceremonies.calendar(access.id(p),date,period));
         return "dashboard/calendar";
     }

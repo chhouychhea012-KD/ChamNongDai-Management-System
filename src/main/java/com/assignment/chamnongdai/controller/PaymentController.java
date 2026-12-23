@@ -52,7 +52,7 @@ public class PaymentController {
         }
     }
 
-    @GetMapping("/events/{event}/payments")
+    @GetMapping("/events/{event}/online-payments")
     public String owner(@PathVariable long event, Principal principal, Model model) {
         long actor = access.id(principal);
         pages.populate(event, actor, model);
@@ -63,7 +63,7 @@ public class PaymentController {
         return "event/payments";
     }
 
-    @PostMapping("/events/{event}/payments/{provider}")
+    @PostMapping("/events/{event}/online-payments/{provider}")
     public String save(@PathVariable long event, @PathVariable String provider, @RequestParam(defaultValue = "") String merchantId,
                        @RequestParam(defaultValue = "") String secret, @RequestParam(defaultValue = "false") boolean enabled,
                        Principal principal, RedirectAttributes redirect) {
@@ -73,6 +73,6 @@ public class PaymentController {
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/events/" + event + "/payments";
+        return "redirect:/events/" + event + "/online-payments";
     }
 }

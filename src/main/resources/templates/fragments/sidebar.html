@@ -25,7 +25,7 @@
 <a th:if="${n.owner}" th:href="@{/events/{id}/qr(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('qr')}"></span><span class="nav-label" th:text="#{single.nav.qr}"></span></a>
 <a th:if="${n.record and n.event.status=='ACTIVE'}" th:href="@{/events/{id}/record(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('plus')}"></span><span class="nav-label" th:text="#{ui.record.gift}"></span></a>
 <a th:if="${n.gifts}" th:href="@{/events/{id}/gifts(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('book')}"></span><span class="nav-label" th:text="#{ui.gift.book}"></span></a>
-<a th:if="${n.owner}" th:href="@{/events/{id}/payments(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{chn.pay.link}"></span></a>
+<a th:if="${n.owner}" th:href="@{/events/{id}/online-payments(id=${n.event.id})}"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{chn.pay.link}"></span></a>
 </div>
 <div class="nav-section"><div class="eyebrow" th:text="#{nav.group.planning}"></div>
 <a th:if="${n.finance}" data-nav-default th:href="@{/events/{id}/planning(id=${n.event.id})} + '#budget'"><span th:replace="~{fragments/nav-icons :: icon('wallet')}"></span><span class="nav-label" th:text="#{single.nav.budget}"></span></a>

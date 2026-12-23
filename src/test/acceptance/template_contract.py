@@ -1,6 +1,7 @@
 """Check every Thymeleaf template against the MVC route and named-fragment contracts."""
 import argparse
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 import re
 
@@ -17,6 +18,28 @@ ROUTE_ROW = re.compile(r"^\| (GET|POST) \| `([^`]+)`", re.M)
 def route_pattern(path):
     pieces = re.split(r"(\{[^{}]+\})", path)
     return re.compile("".join(r"[^/]+" if part.startswith("{") else re.escape(part) for part in pieces))
+
+
+@lru_cache(maxsize=None)
+def static_asset_exists(destination):
+    """Resolve both literal and parameterised static asset references.
+
+    Thymeleaf commonly builds a URL such as ``/images/flags/{code}.svg``.
+    The old check treated the placeholder as a literal filename, so valid
+    bundled assets were reported as missing.  Match placeholders against the
+    actual files under ``static`` instead.
+    """
+    relative = destination.lstrip("/")
+    literal = STATIC / relative
+    if literal.is_file():
+        return True
+    if "{" not in relative:
+        return False
+    pieces = re.split(r"(\{[^{}]+\})", relative)
+    pattern = re.compile("^" + "".join(r"[^/]+" if part.startswith("{") else re.escape(part)
+                                          for part in pieces) + "$")
+    return any(pattern.fullmatch(path.relative_to(STATIC).as_posix())
+               for path in STATIC.rglob("*") if path.is_file())
 
 
 def link_expressions(value):
@@ -87,7 +110,7 @@ def view_index(write=False):
                             if not paths: errors.append(f"{name}: no concrete footer destinations")
                         for destination in paths:
                             if not any(r.fullmatch(destination) for r in routes[method]) and not (
-                                    method=="GET" and (STATIC/destination.lstrip("/")).is_file()):
+                                    method=="GET" and static_asset_exists(destination)):
                                 errors.append(f"{name}: no {method} handler or asset for {destination}")
                             stats[name]["routes"] += 1
                     elif url.startswith("#"):

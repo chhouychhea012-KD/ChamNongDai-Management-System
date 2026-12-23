@@ -45,7 +45,10 @@
             </div>
         </div>
     </div>
-    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <!-- Authenticated workspaces use the full-height dashboard shell; public pages retain the marketing footer. -->
+    <th:block th:if="${currentUser == null}">
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </th:block>
     <script th:src="@{/js/app.js}" defer></script>
     <script th:if="${publicLanding == true}" th:src="@{/js/wedding-home.js}" defer></script>
     <script th:if="${superAdminOverview == true}" th:src="@{/js/super-admin.js}" defer></script>

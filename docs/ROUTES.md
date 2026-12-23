@@ -171,6 +171,7 @@ The application serves Spring MVC pages, forms and file downloads. Each POST use
 | POST | `/events/{event}/bank/accounts/{id}/disable` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
 | POST | `/events/{event}/bank/statement` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
 | GET | `/events/{event}/payments` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
+| GET | `/events/{event}/online-payments` | [PaymentController](../src/main/java/com/assignment/chamnongdai/controller/PaymentController.java) | Event owner payment configuration |
 | GET | `/events/{event}/ledger` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
 | GET | `/events/{event}/reports` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
 | GET | `/events/{event}/reports/csv` | [EventController](../src/main/java/com/assignment/chamnongdai/controller/EventController.java) | Event membership and operation permission |
@@ -390,3 +391,9 @@ The application serves Spring MVC pages, forms and file downloads. Each POST use
 | POST | `/workspaces/{id}/transfer` | [WorkspaceController](../src/main/java/com/assignment/chamnongdai/controller/WorkspaceController.java) | Workspace membership and operation permission |
 | POST | `/workspaces/{id}/transfer/decide` | [WorkspaceController](../src/main/java/com/assignment/chamnongdai/controller/WorkspaceController.java) | Workspace membership and operation permission |
 | POST | `/workspaces/{id}/archive` | [WorkspaceController](../src/main/java/com/assignment/chamnongdai/controller/WorkspaceController.java) | Workspace membership and operation permission |
+| POST | `/events/{event}/chamnongdai/quick` | [ChamnongdaiController](../src/main/java/com/assignment/chamnongdai/controller/ChamnongdaiController.java) | Event membership and operation permission |
+| POST | `/events/{event}/online-payments/{provider}` | [PaymentController](../src/main/java/com/assignment/chamnongdai/controller/PaymentController.java) | Event owner payment configuration |
+| POST | `/payments/callback/{provider}` | [PaymentController](../src/main/java/com/assignment/chamnongdai/controller/PaymentController.java) | Provider callback; rate limited and CSRF exempt |
+| POST | `/navigation/context` | [CustomerNavigationController](../src/main/java/com/assignment/chamnongdai/controller/CustomerNavigationController.java) | Signed-in account and operation permission |
+| POST | `/give/{token}/pay` | [GuestPaymentController](../src/main/java/com/assignment/chamnongdai/controller/GuestPaymentController.java) | Public guest payment initiation |
+| GET | `/give/{token}/pay/{payment}` | [GuestPaymentController](../src/main/java/com/assignment/chamnongdai/controller/GuestPaymentController.java) | Public guest payment status |

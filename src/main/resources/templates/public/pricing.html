@@ -6,11 +6,8 @@
         <h1 th:text="#{nav.pricing}">Plans</h1>
         <p th:text="#{pricing.intro}">Choose the plan that fits your ceremony.</p>
     </header>
-    <section th:if="${plans.isEmpty()}" class="panel empty-state">
-        <p th:text="#{plans.empty}"></p>
-        <a class="btn btn-outline-primary" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
-    </section>
-    <div class="feature-grid plan-grid" th:unless="${plans.isEmpty()}">
+    <aside class="panel pricing-note" th:if="${plansFallback}"><span>✦</span><p th:text="#{pricing.fallback.note}"></p><a class="btn btn-outline-primary" th:href="@{/contact}" th:text="#{pricing.fallback.cta}">Talk to the platform team</a></aside>
+    <div class="feature-grid plan-grid">
         <article class="panel plan-card" th:each="plan : ${plans}">
             <h2 th:text="#{__${'pricing.plan.'+plan.code}__}"></h2>
             <p class="plan-price"><strong th:text="|${plan.currency} ${#numbers.formatDecimal(plan.price,1,'COMMA',2,'POINT')}|"></strong>

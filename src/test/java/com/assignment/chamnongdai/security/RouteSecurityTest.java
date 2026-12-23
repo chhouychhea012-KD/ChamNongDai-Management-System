@@ -117,7 +117,7 @@ class RouteSecurityTest {
         int csrf = 0, privateRoutes = 0, tenantRoutes = 0, adminRoutes = 0;
         for (var route : routes()) {
             String path = route.fixturePath(event, workspace);
-            if (route.method.equals("POST")) {
+            if (route.method.equals("POST") && !route.pattern.equals("/payments/callback/{provider}")) {
                 for (var caller : new Session[] {publicSession, authenticated}) {
                     var result = mvc.perform(post(path).servletPath(path).session(caller.session)).andReturn();
                     assertEquals(403, result.getResponse().getStatus(), "Missing CSRF on " + route.key());
@@ -161,9 +161,9 @@ class RouteSecurityTest {
     }
 
     private static boolean privateRoute(String path) {
-        return !path.startsWith("/invite/") && !Set.of("/", "/about", "/features", "/help", "/faq", "/pricing",
+        return !path.startsWith("/invite/") && !path.startsWith("/give/") && !Set.of("/", "/about", "/features", "/help", "/faq", "/pricing",
                 "/contact", "/terms", "/privacy-policy", "/sitemap.xml", "/shared-receipt", "/language", "/images/platform-logo",
-                "/login", "/logout", "/register", "/forgot-password", "/reset-password", "/verify-email",
+                "/payments/callback/{provider}", "/login", "/logout", "/register", "/forgot-password", "/reset-password", "/verify-email",
                 "/resend-verification").contains(path);
     }
 }

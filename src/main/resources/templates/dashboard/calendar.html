@@ -1,49 +1,109 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
     th:replace="~{fragments/layout :: shell(#{ui.calendar}, ~{::main})}">
-<main class="product-page module-dashboard">
-    <div class="page-heading">
-        <div><a th:href="@{/dashboard}" th:text="#{ui.dashboard}">← Dashboard</a>
+<main class="product-page module-dashboard calendar-page">
+    <div class="page-heading calendar-page-heading">
+        <div>
+            <a class="back-link" th:href="@{/dashboard}" th:text="#{ui.dashboard}">← Dashboard</a>
             <h1 th:text="#{ui.ceremony.calendar}">Ceremony calendar</h1>
             <p th:text="#{ui.dates.and.assignments.in.phnom.penh.time}">Dates and assignments in Phnom Penh time.</p>
         </div>
+        <div class="calendar-heading-badge" aria-hidden="true">⌕</div>
     </div>
-    <section class="panel">
-        <form method="get" class="form-grid"><label class="field"><span th:text="#{ui.date}">Date</span><input
-                    class="form-control" type="date" name="date" th:value="${date}" required></label>
-            <label class="field"><span th:text="#{ui.view}">View</span><select name="period" class="form-select">
-                    <option th:each="p : ${ {'DAY','WEEK','MONTH','YEAR'} }" th:text="${@uiText.code(p,#locale)}"
-                        th:selected="${p==period}" th:value="${p}"></option>
-                </select></label>
-            <div><button class="btn btn-primary" th:text="#{ui.show.calendar}">Show calendar</button></div>
+
+    <section class="panel calendar-panel" aria-labelledby="calendar-controls-title">
+        <div class="calendar-panel-heading">
+            <div>
+                <span class="eyebrow" th:text="#{ui.calendar.overview}">Schedule overview</span>
+                <h2 id="calendar-controls-title" th:text="${from+' – '+until}">1 Jan 2027 – 31 Jan 2027</h2>
+            </div>
+            <span class="calendar-timezone" th:text="#{ui.timezone.phnom.penh}">Asia/Phnom_Penh</span>
+        </div>
+        <form method="get" class="calendar-filters">
+            <label class="field calendar-filter-date">
+                <span th:text="#{ui.date}">Date</span>
+                <input class="form-control" type="date" name="date" th:value="${date}" required>
+            </label>
+            <label class="field">
+                <span th:text="#{ui.view}">View</span>
+                <select name="period" class="form-select">
+                    <option th:each="p : ${ {'DAY','WEEK','MONTH','YEAR'} }" th:text="${#messages.msg('schedule.'+p)}"
+                        th:selected="${p.equals(period)}" th:value="${p}"></option>
+                </select>
+            </label>
+            <button class="btn btn-primary calendar-filter-submit" type="submit" th:text="#{ui.show.calendar}">Show calendar</button>
         </form>
-        <nav class="d-flex gap-3 mt-3"><a th:href="@{/calendar(date=${previous},period=${period})}"
-                th:text="#{ui.previous}">Previous</a><strong th:text="${from+' – '+until}"></strong><a
-                th:href="@{/calendar(date=${next},period=${period})}" th:text="#{ui.next}">Next</a></nav>
-        <p class="mt-3" th:if="${#lists.isEmpty(entries)}" th:text="#{ui.no.events.or.assignments.during.this.period}">
-            No events or assignments during this period.</p>
-        <div class="table-responsive">
-            <table class="table" th:unless="${#lists.isEmpty(entries)}">
-                <thead>
-                    <tr>
-                        <th th:text="#{ui.date}">Date</th>
-                        <th th:text="#{ui.time}">Time</th>
-                        <th th:text="#{ui.activity}">Activity</th>
-                        <th th:text="#{ui.event}">Event</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="e : ${entries}">
-                        <td th:text="${e.day}"></td>
-                        <td th:text="${e.start_time}"></td>
-                        <td><strong th:text="${e.title}"></strong> · <span
-                                th:text="${@uiText.code(e.kind,#locale)}"></span></td>
-                        <td><a th:href="@{/events/{id}(id=${e.event_id})}" th:text="${e.name}"></a></td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="calendar-quick-filters" role="group" th:aria-label="#{ui.calendar.quick.views}">
+            <a th:classappend="${period.equals('DAY') ? ' is-active' : ''}" th:href="@{/calendar(date=${date},period='DAY')}" th:text="#{ui.day}">Day</a>
+            <a th:classappend="${period.equals('WEEK') ? ' is-active' : ''}" th:href="@{/calendar(date=${date},period='WEEK')}" th:text="#{ui.week}">Week</a>
+            <a th:classappend="${period.equals('MONTH') ? ' is-active' : ''}" th:href="@{/calendar(date=${date},period='MONTH')}" th:text="#{ui.month}">Month</a>
         </div>
     </section>
-</main>
 
+    <section class="calendar-summary" aria-label="Calendar summary">
+        <article class="calendar-stat" aria-label="Total calendar items">
+            <span class="calendar-stat-icon" aria-hidden="true">◷</span>
+            <div class="calendar-stat-content"><strong class="calendar-stat-value" th:text="${entryCount}">0</strong><span class="calendar-stat-label" th:text="#{ui.calendar.total.items}">Total items</span></div>
+        </article>
+        <article class="calendar-stat" aria-label="Ceremonies">
+            <span class="calendar-stat-icon" aria-hidden="true">♢</span>
+            <div class="calendar-stat-content"><strong class="calendar-stat-value" th:text="${ceremonyCount}">0</strong><span class="calendar-stat-label" th:text="#{ui.calendar.ceremonies}">Ceremonies</span></div>
+        </article>
+        <article class="calendar-stat" aria-label="Tasks">
+            <span class="calendar-stat-icon" aria-hidden="true">✓</span>
+            <div class="calendar-stat-content"><strong class="calendar-stat-value" th:text="${taskCount}">0</strong><span class="calendar-stat-label" th:text="#{ui.calendar.tasks}">Tasks</span></div>
+        </article>
+        <article class="calendar-stat" aria-label="Staff assignments">
+            <span class="calendar-stat-icon" aria-hidden="true">♧</span>
+            <div class="calendar-stat-content"><strong class="calendar-stat-value" th:text="${scheduleCount}">0</strong><span class="calendar-stat-label" th:text="#{ui.calendar.staff.assignments}">Staff assignments</span></div>
+        </article>
+    </section>
+
+    <section class="panel calendar-results" aria-labelledby="calendar-results-title">
+        <div class="calendar-navigation">
+            <a class="calendar-nav-button" th:href="@{/calendar(date=${previous},period=${period})}" th:aria-label="#{ui.previous}">←</a>
+            <h2 id="calendar-results-title" th:text="${from+' – '+until}">1 Jan 2027 – 31 Jan 2027</h2>
+            <a class="calendar-nav-button" th:href="@{/calendar(date=${next},period=${period})}" th:aria-label="#{ui.next}">→</a>
+        </div>
+
+        <div class="calendar-month-view" th:if="${period.equals('MONTH')}" aria-label="Monthly calendar">
+            <div class="calendar-weekdays" aria-hidden="true">
+                <span th:text="#{calendar.week.sun}">Sun</span><span th:text="#{calendar.week.mon}">Mon</span><span th:text="#{calendar.week.tue}">Tue</span>
+                <span th:text="#{calendar.week.wed}">Wed</span><span th:text="#{calendar.week.thu}">Thu</span><span th:text="#{calendar.week.fri}">Fri</span><span th:text="#{calendar.week.sat}">Sat</span>
+            </div>
+            <div class="calendar-grid">
+                <article class="calendar-day" th:each="day : ${days}"
+                    th:classappend="${(!day.inPeriod ? ' is-outside' : '') + (day.date.equals(date) ? ' is-selected' : '')}">
+                    <header><time th:text="${day.date.dayOfMonth}">1</time><span th:if="${day.count > 0}" th:text="${day.count}">1</span></header>
+                    <ul th:if="${day.count > 0}">
+                        <li th:each="e : ${day.entries}" th:classappend="${' kind-'+e.kind.toLowerCase().replace(' ','-')}">
+                            <a th:href="@{/events/{id}(id=${e.event_id})}"><strong th:text="${e.title}">Ceremony</strong><small th:text="${@uiText.code(e.kind,#locale)}">Ceremony</small></a>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+
+        <div class="calendar-agenda" th:if="${!period.equals('MONTH') and !period.equals('YEAR')}">
+            <article class="calendar-agenda-day" th:each="day : ${days}" th:classappend="${day.date.equals(date) ? ' is-selected' : ''}">
+                <header><time th:text="${day.date.dayOfMonth}">1</time><div><strong th:text="${day.date}">2027-01-01</strong><span th:text="${day.count+' '+#messages.msg('ui.calendar.items')}">0 items</span></div></header>
+                <ul th:if="${day.count > 0}">
+                    <li th:each="e : ${day.entries}"><a th:href="@{/events/{id}(id=${e.event_id})}"><span class="calendar-agenda-time" th:text="${e.start_time == null ? '—' : e.start_time}">—</span><span><strong th:text="${e.title}">Ceremony</strong><small th:text="${@uiText.code(e.kind,#locale)+' · '+e.name}">Ceremony · Event</small></span></a></li>
+                </ul>
+                <p th:if="${day.count == 0}" class="calendar-day-empty" th:text="#{ui.calendar.no.items}">No items scheduled</p>
+            </article>
+        </div>
+
+        <div class="calendar-year-view" th:if="${period.equals('YEAR')}">
+            <div class="table-responsive" th:if="${!#lists.isEmpty(entries)}">
+                <table class="table"><thead><tr><th th:text="#{ui.date}">Date</th><th th:text="#{ui.time}">Time</th><th th:text="#{ui.activity}">Activity</th><th th:text="#{ui.event}">Event</th></tr></thead>
+                    <tbody><tr th:each="e : ${entries}"><td th:text="${e.day}"></td><td th:text="${e.start_time}"></td><td><strong th:text="${e.title}"></strong> · <span th:text="${@uiText.code(e.kind,#locale)}"></span></td><td><a th:href="@{/events/{id}(id=${e.event_id})}" th:text="${e.name}"></a></td></tr></tbody>
+                </table>
+            </div>
+            <p th:if="${#lists.isEmpty(entries)}" class="calendar-empty" th:text="#{ui.no.events.or.assignments.during.this.period}">No events or assignments during this period.</p>
+        </div>
+
+        <p class="calendar-empty" th:if="${#lists.isEmpty(entries) and !period.equals('YEAR')}" th:text="#{ui.no.events.or.assignments.during.this.period}">No events or assignments during this period.</p>
+    </section>
+</main>
 </html>

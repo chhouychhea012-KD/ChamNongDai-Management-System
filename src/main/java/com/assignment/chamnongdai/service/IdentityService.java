@@ -69,7 +69,7 @@ public class IdentityService {
             """,target,actor)!=1) throw new IllegalArgumentException("Only a pending account invitation can be revoked.");
         db.update("UPDATE account_token SET used_at=now() WHERE user_id=? AND used_at IS NULL",target);
         db.update("UPDATE account_session SET revoked_at=now() WHERE user_id=? AND revoked_at IS NULL",target);
-        AuditTrail.record(db,null,actor,"ACCOUNT_INVITATION_REVOKED","Pending invitation revoked","ACCOUNT",target,"CANCELLED",
+        AuditTrail.record(db,null,actor,"ACCOUNT_INVITATION_REVOKED",Long.toString(target),"ACCOUNT",target,"CANCELLED",
                 java.util.Map.of("lifecycle","PENDING","enabled",true),java.util.Map.of("lifecycle","DEACTIVATED","enabled",false),null);
     }
     @Transactional

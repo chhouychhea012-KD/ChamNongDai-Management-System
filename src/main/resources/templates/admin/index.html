@@ -8,24 +8,30 @@
       <p th:text="#{ui.accounts.ceremonies.and.support}">Accounts, ceremonies and support</p>
     </div>
   </header>
+  <nav class="admin-section-nav" th:aria-label="#{ui.platform.administration}">
+    <a href="#registration-title"><span aria-hidden="true">◷</span><span th:text="#{admin.registration.trend}">Registrations over the past seven days</span></a>
+    <a href="#event-status-title"><span aria-hidden="true">◇</span><span th:text="#{ui.event.status}">Event status</span></a>
+    <a href="#directory-title"><span aria-hidden="true">♙</span><span th:text="#{ui.user.directory}">User directory</span></a>
+    <a th:if="${currentUser.role == 'SUPER_ADMIN'}" href="#invite-account"><span aria-hidden="true">＋</span><span th:text="#{ui.invite.an.account}">Invite an account</span></a>
+  </nav>
   <div class="metric-grid summary-cards">
-    <article class="metric">
-      <small th:text="#{ui.enabled.accounts}">Enabled accounts</small>
+    <article class="metric admin-metric admin-metric-accounts">
+      <div class="admin-metric-heading"><span class="admin-metric-icon" aria-hidden="true">♙</span><small th:text="#{ui.enabled.accounts}">Enabled accounts</small></div>
       <strong th:text="${stats.enabled}"></strong>
       <p th:text="#{format.accounts.total(${#strings.toString(stats.users)})}"></p>
     </article>
-    <article class="metric">
-      <small th:text="#{ui.new.accounts}">New accounts</small>
+    <article class="metric admin-metric admin-metric-new">
+      <div class="admin-metric-heading"><span class="admin-metric-icon" aria-hidden="true">✦</span><small th:text="#{ui.new.accounts}">New accounts</small></div>
       <strong th:text="${stats.new_users}"></strong>
       <p th:text="#{ui.last.7.days}">Last 7 days</p>
     </article>
-    <article class="metric">
-      <small th:text="#{ui.workspaces}">Workspaces</small>
+    <article class="metric admin-metric admin-metric-workspaces">
+      <div class="admin-metric-heading"><span class="admin-metric-icon" aria-hidden="true">⌂</span><small th:text="#{ui.workspaces}">Workspaces</small></div>
       <strong th:text="${stats.workspaces}"></strong>
       <p th:text="#{format.events(${#strings.toString(stats.weddings)})}"></p>
     </article>
-    <article class="metric">
-      <small th:text="#{ui.open.support.requests}">Open support requests</small>
+    <article class="metric admin-metric admin-metric-support">
+      <div class="admin-metric-heading"><span class="admin-metric-icon" aria-hidden="true">✉</span><small th:text="#{ui.open.support.requests}">Open support requests</small></div>
       <strong th:text="${stats.waiting}"></strong>
       <a th:href="@{/admin/support}" th:text="#{ui.open.inbox}">Open inbox</a>
     </article>
@@ -186,7 +192,7 @@
         th:text="#{ui.next}">Next</a>
     </nav>
   </section>
-  <section class="panel" th:if="${currentUser.role == 'SUPER_ADMIN'}">
+  <section class="panel" id="invite-account" th:if="${currentUser.role == 'SUPER_ADMIN'}">
     <h2 th:text="#{ui.invite.an.account}">Invite an account</h2>
     <p th:unless="${mailAvailable}" th:text="#{mail.off}"></p>
     <form th:if="${mailAvailable}" th:action="@{/admin/users/create}" method="post">

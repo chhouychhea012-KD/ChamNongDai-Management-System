@@ -162,7 +162,14 @@ progress::-moz-progress-bar { background: var(--rose); border-radius: 99px; }
 .module-settings .subpanel { padding: 20px; }
 .module-settings .subpanel form { gap: 12px; }
 /* The platform stays visually distinct from the customer wedding workspace. */
-.admin-sidebar { background: #f3eef0; border-inline-start: 3px solid var(--rose-dark); }
+.admin-sidebar { background: linear-gradient(180deg, #f6f0f2 0%, #f8f5f0 100%); border-inline-start: 0; border-inline-end: 1px solid var(--line); padding: 24px 12px; gap: 20px; }
+.admin-sidebar .navigation-group { gap: 3px; }
+.admin-sidebar .navigation-group > .eyebrow { padding: 0 12px; margin-bottom: 5px; color: #897179; font-size: .65rem; letter-spacing: .08em; }
+.admin-sidebar a { min-height: 42px; padding: 9px 12px; color: var(--ink); border-radius: 10px; font-size: .84rem; font-weight: 600; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.admin-sidebar a:hover { background: #f4e7eb; color: var(--rose-dark); }
+.admin-sidebar .admin-home { font-size: .9rem; font-weight: 750; color: var(--rose-dark); background: #f2e5e9; box-shadow: inset 3px 0 var(--rose); }
+.admin-sidebar .nav-icon { flex: 0 0 1.25rem; color: var(--rose); }
+.admin-sidebar .sidebar-bottom { margin-top: auto; padding: 18px 8px 0; border-top: 1px solid var(--line); }
 .module-admin > h1, .module-admin .page-heading h1 { color: var(--rose-dark); }
 .module-admin .metric { border-top: 3px solid var(--gold); }
 .module-admin .panel { box-shadow: none; }

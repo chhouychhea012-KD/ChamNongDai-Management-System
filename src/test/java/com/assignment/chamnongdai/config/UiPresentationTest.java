@@ -153,7 +153,9 @@ class UiPresentationTest {
         assertTrue(signedIn.contains("href=\"/dashboard\""));
         assertFalse(signedIn.contains("href=\"/register\""));
         assertTrue(signedIn.contains("action=\"/logout\""));
-        assertFalse(render("dashboard/index", dashboard(), Locale.ENGLISH, null).contains("/css/wedding-home.css"));
+        String dashboard = render("dashboard/index", dashboard(), Locale.ENGLISH, null);
+        assertFalse(dashboard.contains("/css/wedding-home.css"));
+        assertFalse(dashboard.contains("class=\"site-footer\""), "Authenticated dashboard must not render the public footer");
     }
 
     @Test void landingMessagesResolveInBothLanguagesWithoutPlaceholders() throws Exception {
@@ -173,12 +175,6 @@ class UiPresentationTest {
         for (String key : khmer.stringPropertyNames()) if (key.startsWith("landing.") || key.startsWith("wedding.home.")) assertTrue(keys.contains(key), "English is missing " + key);
         for (Locale locale : List.of(Locale.ENGLISH, Locale.forLanguageTag("km"))) {
             String html = render("public/home", base(), locale, "home-keys-" + locale.getLanguage());
-            if (model.get("currentUser")!=null && !template.startsWith("fragments/")) {
-                int sidebars=html.split("class=\"sidebar ",-1).length-1+html.split("class=\"sa-sidebar\"",-1).length-1;
-                assertEquals(1,sidebars,"Exactly one sidebar in "+template);
-                assertFalse(html.contains("class=\"event-tabs\""));
-                assertFalse(html.contains("dashboard-directory"));
-            }
             assertFalse(html.contains("??"), "Unresolved message placeholder in " + locale);
         }
     }
@@ -290,7 +286,7 @@ class UiPresentationTest {
                 assertFalse(html.contains("dash-card"));
                 assertFalse(html.contains("/events/42/invitations"));
                 assertFalse(html.contains("/events/42/seating"));
-                assertEquals(role.equals("OWNER"),html.contains("/events/42/payments"));
+                assertEquals(role.equals("OWNER"),html.contains("/events/42/online-payments"));
                 assertEquals(role.equals("OWNER"),html.contains("/events/42/memories"));
                 assertEquals(Set.of("OWNER","MANAGER","FINANCE").contains(role),html.contains("/events/42/planning"));
                 assertEquals(Set.of("OWNER","MANAGER","FINANCE","CASHIER").contains(role),html.contains("/events/42/gifts"));
@@ -384,6 +380,26 @@ class UiPresentationTest {
         }
     }
 
+    @Test void calendarViewsRenderTheSharedScheduleModelInBothLanguages() throws Exception {
+        var entry=Map.<String,Object>of("event_id",42L,"day",LocalDate.of(2027,1,10),"kind","Ceremony",
+            "title","Presentation ceremony","name","Fixture wedding","start_time","09:00");
+        var model=base(); model.put("currentUser",user()); model.put("date",LocalDate.of(2027,1,10));
+        model.put("period","MONTH"); model.put("from",LocalDate.of(2027,1,1)); model.put("until",LocalDate.of(2027,1,31));
+        model.put("previous",LocalDate.of(2026,12,1)); model.put("next",LocalDate.of(2027,2,1));
+        model.put("entries",List.of(entry)); model.put("entryCount",1); model.put("ceremonyCount",1); model.put("taskCount",0); model.put("scheduleCount",0);
+        model.put("days",List.of(Map.of("date",LocalDate.of(2026,12,27),"inPeriod",false,"entries",List.of(),"count",0),
+            Map.of("date",LocalDate.of(2027,1,10),"inPeriod",true,"entries",List.of(entry),"count",1)));
+        for (Locale locale : List.of(Locale.ENGLISH,Locale.forLanguageTag("km"))) {
+            model.put("period","MONTH");
+            String month=render("dashboard/calendar",model,locale,null);
+            assertTrue(month.contains("calendar-month-view"), "month view missing"); assertTrue(month.contains("Presentation ceremony"), "event missing");
+            assertTrue(month.contains("calendar-weekdays"), "weekday row missing"); assertFalse(month.contains("??"), "translation missing");
+            model.put("period","WEEK");
+            String week=render("dashboard/calendar",model,locale,null);
+            assertTrue(week.contains("calendar-agenda")); assertTrue(week.contains("09:00"));
+        }
+    }
+
     private Map<String,Object> weddingPage() {
         var model=base(); model.put("currentUser",user());
         var event=new HashMap<String,Object>();
@@ -430,8 +446,8 @@ class UiPresentationTest {
             model.put("configs",List.of(Map.of("provider","ABA","implemented",false,"merchantId","","hasSecret",false,"enabled",false),
                 Map.of("provider","ACLEDA","implemented",false,"merchantId","","hasSecret",false,"enabled",false)));
             String payments=render("event/payments",model,locale,"payments-"+locale.getLanguage());
-            assertTrue(payments.contains("/events/42/payments/ABA"));
-            assertTrue(payments.contains("/events/42/payments/ACLEDA"));
+            assertTrue(payments.contains("/events/42/online-payments/ABA"));
+            assertTrue(payments.contains("/events/42/online-payments/ACLEDA"));
             assertEquals(2,payments.split("disabled=\"disabled\"",-1).length-1);
             assertTrue(payments.contains("type=\"password\""));
             assertTrue(payments.contains("name=\"_csrf\""));

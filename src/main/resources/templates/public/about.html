@@ -7,17 +7,32 @@
         <p class="plain-copy" th:text="${document.body}"></p>
         <a class="btn btn-primary" th:href="@{/register}" th:text="#{ui.get.started}"></a>
     </section>
-    <section class="panel about" th:if="${document == null}"><span class="eyebrow" th:text="#{ui.our.purpose}">OUR PURPOSE</span>
-        <h1 th:text="#{ui.preserve.the.tradition.simplify.the.process}">Preserve the tradition. Simplify the process.
-        </h1>
-        <p th:text="#{ui.chamnongdai.brings.the.cambodian.wedding.gift.book.into.a.secure}">ChamNongDai brings the
-            Cambodian wedding gift book into a secure, searchable digital workspace.</p>
-        <p th:text="#{ui.record.actual.cash.received.verify.bank.payments.manually.and.keep}">Record actual cash
-            received, verify bank payments manually, and keep financial records private to authorized family and staff.
-        </p>
-        <p th:text="#{ui.wedding.gifts.are.voluntary.this.system.does.not.treat.gifts}">Wedding gifts are voluntary.
-            This system does not treat gifts as debts or obligations.</p><a class="btn btn-primary"
-            th:href="@{/register}" th:text="#{ui.get.started}">Get started</a>
+    <section class="about-page" th:if="${document == null}">
+        <div class="about-hero panel">
+            <div class="about-hero-copy">
+                <span class="eyebrow" th:text="#{about.eyebrow}">Our purpose</span>
+                <h1 th:text="#{about.title}">Preserve the tradition. Simplify the process.</h1>
+                <p class="about-lead" th:text="#{about.lead}"></p>
+                <div class="welcome-actions">
+                    <a class="btn btn-primary" th:href="@{/register}" th:text="#{ui.get.started}">Get started</a>
+                    <a class="btn btn-outline-primary" th:href="@{/features}" th:text="#{nav.features}">Explore features</a>
+                </div>
+            </div>
+            <div class="about-hero-mark" aria-hidden="true"><span>♥</span><strong>ចំណងដៃ</strong><small>ChamNongDai</small></div>
+        </div>
+        <div class="about-value-grid">
+            <article class="panel about-value-card"><span class="about-value-icon">✦</span><h2 th:text="#{about.card.guests.title}"></h2><p th:text="#{about.card.guests.body}"></p></article>
+            <article class="panel about-value-card"><span class="about-value-icon">◇</span><h2 th:text="#{about.card.finance.title}"></h2><p th:text="#{about.card.finance.body}"></p></article>
+            <article class="panel about-value-card"><span class="about-value-icon">♡</span><h2 th:text="#{about.card.memory.title}"></h2><p th:text="#{about.card.memory.body}"></p></article>
+        </div>
+        <section class="about-workflow">
+            <div class="section-heading page-intro"><span class="eyebrow" th:text="#{about.workflow.eyebrow}"></span><h2 th:text="#{about.workflow.title}"></h2></div>
+            <div class="about-steps">
+                <article class="panel about-step"><span>01</span><h3 th:text="#{about.workflow.step1}"></h3><p th:text="#{about.workflow.step1.body}"></p></article>
+                <article class="panel about-step"><span>02</span><h3 th:text="#{about.workflow.step2}"></h3><p th:text="#{about.workflow.step2.body}"></p></article>
+                <article class="panel about-step"><span>03</span><h3 th:text="#{about.workflow.step3}"></h3><p th:text="#{about.workflow.step3.body}"></p></article>
+            </div>
+        </section>
     </section>
 </main>
 

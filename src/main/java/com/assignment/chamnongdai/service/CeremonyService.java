@@ -23,6 +23,14 @@ public class CeremonyService {
     private ZoneId eventZone(long event) {
         return ZoneId.of((String)db.one("SELECT ceremony_timezone(?) AS zone",event).get("zone"));
     }
+    private LocalDate calendarDate(Object raw) {
+        if (raw == null) throw new IllegalArgumentException("Calendar entry has no date");
+        if (raw instanceof LocalDate local) return local;
+        if (raw instanceof java.sql.Date sqlDate) return sqlDate.toLocalDate();
+        if (raw instanceof java.sql.Timestamp timestamp) return timestamp.toInstant().atZone(ZONE).toLocalDate();
+        String value=raw.toString();
+        return LocalDate.parse(value.length() >= 10 ? value.substring(0,10) : value);
+    }
 
     private OffsetDateTime localTime(LocalDateTime value,ZoneId zone) {
         if (value==null) return null;
@@ -158,13 +166,14 @@ public class CeremonyService {
     }
     public Map<String,Object> calendar(long actor,LocalDate date,String period) {
         if(date==null) date=LocalDate.now(ZONE);
-        LocalDate from=switch(Rules.choice(period,"DAY","WEEK","MONTH","YEAR")) {
+        String view=Rules.choice(period==null?"MONTH":period.toUpperCase(Locale.ROOT),"DAY","WEEK","MONTH","YEAR");
+        LocalDate from=switch(view) {
             case "DAY" -> date;
             case "WEEK" -> date.minusDays(date.getDayOfWeek().getValue()-1L);
             case "MONTH" -> date.withDayOfMonth(1);
             default -> date.withDayOfYear(1);
         };
-        LocalDate until=switch(period) {
+        LocalDate until=switch(view) {
             case "DAY" -> from.plusDays(1);
             case "WEEK" -> from.plusWeeks(1);
             case "MONTH" -> from.plusMonths(1);
@@ -184,7 +193,37 @@ public class CeremonyService {
                       JOIN station st ON st.id=s.station_id WHERE w.role IN ('OWNER','MANAGER') OR s.staff_id=?
             ) SELECT * FROM entries WHERE day>=? AND day<? ORDER BY day,start_time NULLS FIRST,event_id,title
             """,actor,actor,actor,actor,actor,from,until);
-        return Map.of("date",date,"period",period,"from",from,"until",until.minusDays(1),"entries",entries,
-            "previous",from.minusDays(1),"next",until);
+        Map<LocalDate,List<Map<String,Object>>> byDay=new LinkedHashMap<>();
+        for(var entry:entries) {
+            LocalDate day=calendarDate(entry.get("day"));
+            byDay.computeIfAbsent(day,ignored->new ArrayList<>()).add(entry);
+        }
+
+        // The month view is a complete Sunday-to-Saturday grid.  Day/week views
+        // use the same day records, which keeps the filtering and navigation
+        // semantics identical across all views.
+        LocalDate gridFrom=from;
+        LocalDate gridUntil=until.minusDays(1);
+        if("MONTH".equals(view)) {
+            gridFrom=from.minusDays(from.getDayOfWeek().getValue()%7L);
+            gridUntil=until.minusDays(1);
+            gridUntil=gridUntil.plusDays(6L-gridUntil.getDayOfWeek().getValue()%7L);
+        }
+        List<Map<String,Object>> days=new ArrayList<>();
+        for(LocalDate day=gridFrom; !day.isAfter(gridUntil); day=day.plusDays(1)) {
+            var dayEntries=byDay.getOrDefault(day,List.of());
+            days.add(Map.of("date",day,"inPeriod",!day.isBefore(from)&&!day.isAfter(until.minusDays(1)),
+                "entries",dayEntries,"count",dayEntries.size()));
+        }
+        long ceremonyCount=entries.stream().filter(e->"Ceremony".equals(e.get("kind"))).count();
+        long taskCount=entries.stream().filter(e->"Task".equals(e.get("kind"))).count();
+        long scheduleCount=entries.stream().filter(e->"Staff schedule".equals(e.get("kind"))).count();
+        long span=until.toEpochDay()-from.toEpochDay();
+        var result=new LinkedHashMap<String,Object>();
+        result.put("date",date); result.put("period",view); result.put("from",from); result.put("until",until.minusDays(1));
+        result.put("entries",entries); result.put("days",days); result.put("entryCount",entries.size());
+        result.put("ceremonyCount",ceremonyCount); result.put("taskCount",taskCount); result.put("scheduleCount",scheduleCount);
+        result.put("previous",from.minusDays(span)); result.put("next",until);
+        return result;
     }
 }

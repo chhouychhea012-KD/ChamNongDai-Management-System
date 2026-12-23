@@ -40,6 +40,33 @@ body:has(.ui-pilot) {
 .ui-pilot .metric strong { font-size: clamp(1.85rem, 3vw, 2.7rem); line-height: 1.15; }
 .ui-pilot .metric :is(p, a) { margin: auto 0 0; padding-top: .6rem; font-size: .83rem; }
 .ui-pilot .metric a { font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+.module-admin.admin-overview { gap: 1.4rem; }
+.module-admin.admin-overview .page-heading { align-items: end; margin-bottom: 0; }
+.module-admin.admin-overview .page-heading h1 { color: var(--rose-dark); font-size: clamp(1.85rem, 3.2vw, 2.65rem); letter-spacing: -.045em; }
+.module-admin.admin-overview .page-heading p { margin-bottom: 0; color: var(--muted); font-size: .95rem; }
+.admin-section-nav { display: flex; flex-wrap: wrap; gap: .55rem; margin: -.15rem 0 .15rem; }
+.admin-section-nav a { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.55rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: .7rem; color: var(--rose-dark); background: #fff; box-shadow: 0 2px 7px rgb(54 34 25 / 3%); font-size: .78rem; font-weight: 650; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+.admin-section-nav a > span:first-child { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; color: var(--rose); font-size: .95rem; line-height: 1; }
+.admin-section-nav a:hover { border-color: #c89aab; background: var(--ceremony-soft); transform: translateY(-1px); }
+.module-admin.admin-overview .summary-cards { gap: 1rem; margin-bottom: 0; }
+.module-admin.admin-overview .admin-metric { min-height: 154px; padding: 1.2rem 1.25rem; border-top: 3px solid var(--metric-accent, var(--gold)); border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgb(54 34 25 / 5%); }
+.module-admin.admin-overview .admin-metric-accounts { --metric-accent: #b58a42; }
+.module-admin.admin-overview .admin-metric-new { --metric-accent: #8a2846; }
+.module-admin.admin-overview .admin-metric-workspaces { --metric-accent: #427363; }
+.module-admin.admin-overview .admin-metric-support { --metric-accent: #6d55a6; }
+.admin-metric-heading { display: flex; align-items: center; gap: .65rem; width: 100%; }
+.admin-metric-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: 0 0 2.25rem; border: 1px solid color-mix(in srgb, var(--metric-accent) 22%, white); border-radius: .7rem; color: var(--metric-accent); background: color-mix(in srgb, var(--metric-accent) 9%, white); font-size: 1rem; line-height: 1; }
+.module-admin.admin-overview .admin-metric small { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.module-admin.admin-overview .admin-metric strong { margin-top: .9rem; color: var(--ink); font-size: clamp(2rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -.045em; }
+.module-admin.admin-overview .admin-metric p, .module-admin.admin-overview .admin-metric a { margin-top: auto; padding-top: .65rem; color: var(--muted); font-size: .78rem; }
+.module-admin.admin-overview .admin-metric a { color: var(--rose); font-weight: 700; }
+.module-admin.admin-overview .overview-panels { gap: 1rem; }
+.module-admin.admin-overview .overview-panels > .panel { padding: 1.35rem; border-radius: 16px; box-shadow: 0 4px 16px rgb(54 34 25 / 4%); }
+.module-admin.admin-overview .overview-panels h2 { margin-bottom: .25rem; font-size: 1.12rem; }
+.module-admin.admin-overview .overview-panels > .panel > p { margin-bottom: .85rem; font-size: .82rem; }
+.module-admin.admin-overview .directory-panel { padding: 1.35rem; }
+.module-admin.admin-overview .directory-panel > h2 { font-size: 1.12rem; }
+.module-admin.admin-overview .admin-metric :is(p, a) { overflow-wrap: anywhere; }
 .ui-pilot .overview-panels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 1rem; }
 .ui-pilot .registration-panel h2 { margin-bottom: .35rem; }
 .ui-pilot .registration-panel p { font-size: .87rem; }

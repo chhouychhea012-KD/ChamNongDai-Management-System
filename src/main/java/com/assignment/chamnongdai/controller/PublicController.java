@@ -8,8 +8,10 @@ import com.assignment.chamnongdai.service.Rules;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.security.Principal;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -57,8 +59,23 @@ public class PublicController {
         model.addAttribute("topics",help.stream().filter(t -> (t[0]+" "+t[1]).toLowerCase(Locale.ROOT).contains(query)).toList());
         return "public/page";
     }
-    @GetMapping("/pricing") public String pricing(Model model) {
-        model.addAttribute("plans",platform.publicPlans()); return "public/pricing";
+    @GetMapping("/pricing") public String pricing(Model model,Locale locale) {
+        var plans=platform.publicPlans();
+        boolean fallback=plans.isEmpty();
+        if (fallback) {
+            boolean khmer="km".equals(locale.getLanguage());
+            plans=List.of(
+                plan("FREE",BigDecimal.ZERO,"USD","EVENT",khmer?"សម្រាប់ការរៀបចំមូលដ្ឋាន និងពិធីតូចៗ។":"For a simple ceremony and a clear guest list.",1,100,3,2),
+                plan("PERSONAL",new BigDecimal("19"),"USD","MONTH",khmer?"សម្រាប់គូស្វាមីភរិយាដែលចង់រក្សាទុកកំណត់ត្រាពេញលេញ។":"For couples who want the complete ceremony workspace.",5,1000,10,20),
+                plan("PRO",new BigDecimal("49"),"USD","MONTH",khmer?"សម្រាប់ក្រុមទទួលភ្ញៀវ និងការត្រួតពិនិត្យហិរញ្ញវត្ថុ។":"For reception teams with finance review and reporting.",20,5000,40,100)
+            );
+        }
+        model.addAttribute("plans",plans); model.addAttribute("plansFallback",fallback); return "public/pricing";
+    }
+    private static Map<String,Object> plan(String code,BigDecimal price,String currency,String period,String details,
+        int events,int guests,int staff,int exports) {
+        return Map.of("code",code,"price",price,"currency",currency,"period",period,"details",details,
+            "event_limit",events,"guest_limit",guests,"staff_limit",staff,"export_limit",exports);
     }
     @GetMapping(value="/sitemap.xml",produces="application/xml")
     @ResponseBody

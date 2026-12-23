@@ -37,6 +37,10 @@ public class ViewAdvice {
                     && java.util.Set.of("ADMIN", "SUPER_ADMIN").contains(user.get("role"))) {
                 long actor = ((Number)user.get("id")).longValue();
                 model.addAttribute("adminArea", true);
+                String adminSection = request.getParameter("section");
+                if (path.equals("/admin")) adminSection = adminSection == null || adminSection.isBlank() ? "overview" : adminSection;
+                else adminSection = path.substring("/admin/".length()).split("/")[0];
+                model.addAttribute("adminSection", adminSection);
                 model.addAttribute("readAudit", platform.permitted(actor, "audit.read"));
                 model.addAttribute("exportAudit", platform.permitted(actor, "audit.export"));
             }
